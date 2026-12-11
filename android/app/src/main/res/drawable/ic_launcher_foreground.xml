@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist briefing card + lightning bolt icon -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,26h44c3.31,0 6,2.69 6,6v44c0,3.31 -2.69,6 -6,6H32c-3.31,0 -6,-2.69 -6,-6V32c0,-3.31 2.69,-6 6,-6z" />
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M36,38h20v6H36zM36,49h36v4H36zM36,58h36v4H36zM36,67h24v4H36z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M65,33l-7,11h5l-2,8 8,-12h-5z" />
+</vector>

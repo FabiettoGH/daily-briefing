@@ -1,0 +1,90 @@
+package com.dailybriefing.app.data.local
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.dailybriefing.app.data.model.ArchiveIndex
+import com.dailybriefing.app.data.model.LatestBriefing
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import java.io.File
+
+private val Context.briefingDataStore by preferencesDataStore(name = "daily_briefing_store")
+
+class BriefingStore(private val context: Context) {
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
+
+    private val htmlCacheDir: File
+        get() = File(context.filesDir, "html_cache").apply {
+            if (!exists()) mkdirs()
+        }
+
+    val latestBriefingFlow: Flow<LatestBriefing?> = context.briefingDataStore.data.map { prefs ->
+        prefs[KEY_LATEST_JSON]?.let { decodeLatestOrNull(it) }
+    }
+
+    val archiveIndexFlow: Flow<ArchiveIndex?> = context.briefingDataStore.data.map { prefs ->
+        prefs[KEY_INDEX_JSON]?.let { decodeIndexOrNull(it) }
+    }
+
+    suspend fun getCachedLatest(): LatestBriefing? {
+        val raw = context.briefingDataStore.data.first()[KEY_LATEST_JSON] ?: return null
+        return decodeLatestOrNull(raw)
+    }
+
+    suspend fun getCachedIndex(): ArchiveIndex? {
+        val raw = context.briefingDataStore.data.first()[KEY_INDEX_JSON] ?: return null
+        return decodeIndexOrNull(raw)
+    }
+
+    suspend fun saveLatestJson(rawJson: String) {
+        context.briefingDataStore.edit { prefs ->
+            prefs[KEY_LATEST_JSON] = rawJson
+            prefs[KEY_LAST_SYNC_MS] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun saveIndexJson(rawJson: String) {
+        context.briefingDataStore.edit { prefs ->
+            prefs[KEY_INDEX_JSON] = rawJson
+        }
+    }
+
+    suspend fun saveHtml(cacheKey: String, htmlContent: String) = withContext(Dispatchers.IO) {
+        val file = File(htmlCacheDir, "${sanitizeKey(cacheKey)}.html")
+        file.writeText(htmlContent, Charsets.UTF_8)
+    }
+
+    suspend fun getCachedHtml(cacheKey: String): String? = withContext(Dispatchers.IO) {
+        val file = File(htmlCacheDir, "${sanitizeKey(cacheKey)}.html")
+        if (file.exists()) file.readText(Charsets.UTF_8) else null
+    }
+
+    private fun decodeLatestOrNull(raw: String): LatestBriefing? = runCatching {
+        json.decodeFromString(LatestBriefing.serializer(), raw)
+    }.getOrNull()
+
+    private fun decodeIndexOrNull(raw: String): ArchiveIndex? = runCatching {
+        json.decodeFromString(ArchiveIndex.serializer(), raw)
+    }.getOrNull()
+
+    private fun sanitizeKey(key: String): String {
+        return key.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+    }
+
+    companion object {
+        private val KEY_LATEST_JSON = stringPreferencesKey("latest_json")
+        private val KEY_INDEX_JSON = stringPreferencesKey("index_json")
+        private val KEY_LAST_SYNC_MS = longPreferencesKey("last_sync_epoch_ms")
+    }
+}

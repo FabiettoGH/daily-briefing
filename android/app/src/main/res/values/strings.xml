@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">每日简报</string>
+    <string name="widget_name">科技与影视早晚报</string>
+    <string name="widget_description">首屏 3 列数字看板 + 3 条核心速读，支持 4x2 与 4x3 尺寸</string>
+</resources>

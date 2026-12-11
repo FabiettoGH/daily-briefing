@@ -1,0 +1,53 @@
+package com.dailybriefing.app.data.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class KpiItem(
+    val label: String,
+    val value: String,
+    val sub: String,
+)
+
+@Serializable
+data class LatestBriefing(
+    @SerialName("schema_version")
+    val schemaVersion: Int = 1,
+    val id: String,
+    val edition: String,
+    @SerialName("edition_key")
+    val editionKey: String,
+    val date: String,
+    @SerialName("updated_at")
+    val updatedAt: String,
+    val title: String = "",
+    val kpis: List<KpiItem> = emptyList(),
+    val highlights: List<String> = emptyList(),
+    @SerialName("html_url")
+    val htmlUrl: String = "latest.html",
+)
+
+@Serializable
+data class ArchiveIndexItem(
+    val id: String,
+    val edition: String,
+    @SerialName("edition_key")
+    val editionKey: String,
+    val date: String,
+    @SerialName("updated_at")
+    val updatedAt: String,
+    val title: String,
+    val lead: String = "",
+    @SerialName("html_url")
+    val htmlUrl: String,
+)
+
+@Serializable
+data class ArchiveIndex(
+    @SerialName("schema_version")
+    val schemaVersion: Int = 1,
+    @SerialName("updated_at")
+    val updatedAt: String = "",
+    val items: List<ArchiveIndexItem> = emptyList(),
+)

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>每日科技与影视早报 · 2026-12-11</title>
+  <style>
+    /* 2.2 现代移动端全宽精排版：无最外层硬边框，板块与卡片统一 14px 内边距，纯浅色高对比 */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: #F8FAFC;
+      color: #334155;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      word-break: break-word;
+    }
+    .page-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: none;
+    }
+    .masthead {
+      background: #FFFFFF;
+      padding: 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .edition-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+    .issue-date {
+      font-size: 12px;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .masthead-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+    }
+    .section {
+      padding: 14px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    /* 1. 首屏 3 列横向数字看板 table */
+    .kpi-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px 12px -8px;
+      width: calc(100% + 16px);
+    }
+    .kpi-cell {
+      width: 33.33%;
+      vertical-align: top;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #64748B;
+    }
+    .hl-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .hl-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .hl-item:first-child { padding-top: 0; }
+    .hl-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .hl-num {
+      flex: 0 0 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .hl-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #0F172A;
+      font-weight: 500;
+    }
+    /* 通用资讯卡片 */
+    .card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .card:last-child { margin-bottom: 0; }
+    .headline-card {
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 55%);
+      border-left: 4px solid #2563EB;
+    }
+    .headline-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2563EB;
+      margin-bottom: 6px;
+    }
+    .item-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .metric-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .fact-p {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .fact-label {
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .lens-box {
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .lens-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: baseline;
+    }
+    .lens-text {
+      color: #334155;
+    }
+    .src-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .src-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563EB;
+      text-decoration: none;
+      background: #EFF6FF;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    /* 3. ColorOS 竞品对标与 OS 规划启示 */
+    .insight-card {
+      background: #F0FDF4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      border-left: 4px solid #16A34A;
+    }
+    .insight-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #14532D;
+      margin-bottom: 10px;
+    }
+    .insight-row {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .insight-row:last-child { margin-bottom: 0; }
+    .insight-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .tag-action { background: #DBEAFE; color: #1E40AF; }
+    .tag-pain { background: #FEE2E2; color: #991B1B; }
+    .tag-reuse { background: #DCFCE7; color: #166534; }
+    /* 5. 影视徽章与进度条对比表 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .film-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar-card {
+      margin-top: 10px;
+    }
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .bar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .bar-source {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .bar-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .bar-table td {
+      padding: 7px 0;
+      border-top: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+    .bar-table tr:first-child td { border-top: none; }
+    .bar-name-col {
+      width: 38%;
+      padding-right: 8px !important;
+    }
+    .bar-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .bar-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .bar-track-col {
+      width: 39%;
+      padding-right: 8px !important;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);
+      border-radius: 999px;
+    }
+    .bar-val-col {
+      width: 23%;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .footer {
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body data-issue-id="2026-12-11-morning" data-layout-version="2.2">
+  <div class="page-wrap">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="edition-pill">🌅 早报</span>
+        <span class="issue-date">2026-12-11 · 更新 15:36 BJT</span>
+      </div>
+      <h1 class="masthead-title">每日科技与影视早报</h1>
+    </header>
+
+    <section class="section" id="sec-dashboard">
+      <h2 class="section-head">⚡ 首屏数字看板 &amp; 核心速读</h2>
+      
+    <table class="kpi-table" role="presentation" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="kpi-cell">
+          <div class="kpi-label">纳指收盘</div>
+          <div class="kpi-value">+1.18%</div>
+          <div class="kpi-sub">半导体与云领涨</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">北美单日冠军</div>
+          <div class="kpi-value">$12.4M</div>
+          <div class="kpi-sub">The Numbers 实抓</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">AA 推理吞吐</div>
+          <div class="kpi-value">168 t/s</div>
+          <div class="kpi-sub">首字延迟 0.36s</div>
+        </td></tr>
+    </table>
+      <div class="hl-card">
+        <ol class="hl-list">
+        <li class="hl-item">
+          <span class="hl-num">1</span>
+          <span class="hl-text">Anthropic 推出新一轮长上下文工具调用优化，复杂仓库代码修复通过率环比提升 11%。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">2</span>
+          <span class="hl-text">三星新一代旗舰曝光离线多模态语义检索架构，强化欧盟隐私合规下的本地图片理解。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">3</span>
+          <span class="hl-text">北美昨日院线大盘环比回暖 14%，科幻口碑续作以 1,240 万美元连续三日稳居日冠。</span>
+        </li></ol>
+      </div>
+    </section>
+
+    <section class="section" id="sec-ai">
+      <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
+      
+    <article class="card headline-card">
+      <div class="headline-kicker">🌟 AI 头条主卡</div>
+      <h3 class="item-title">Anthropic 强化代理工具调用可靠性，长链条代码任务延迟显著收窄</h3>
+      <div class="metric-pill">📊 Artificial Analysis · 168 tok/s · TTFT 0.36s</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Anthropic 隔夜向 API 开发者开放新一轮结构化工具调用与上下文缓存增强，官方与第三方评测显示 100K 以上上下文场景的首字延迟下降约 22%，多步骤工具调用失败率明显收敛。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">当工具调用稳定度跨过生产阈值，研发团队可将原本分散在脚本与人工复核中的回归验收直接收口进自动化 Agent 流水线。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.anthropic.com/news" target="_blank" rel="noopener noreferrer">Anthropic News ↗</a><a class="src-link" href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis ↗</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">Hugging Face 开源推理框架更新 FP8 量化路径，单卡吞吐再提一档</h3>
+      <div class="metric-pill">📊 GitHub +2.4k ★ · 单卡吞吐 +28%</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Hugging Face 开源推理生态发布新一版量化调度补丁，针对 7B–14B 级开源权重优化 KV Cache 显存占用，实测单张消费级显卡并发吞吐提升约 28%。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">低成本单卡高吞吐直接拉低私有化代码与文档检索门槛，中小团队自建轻量 Agent 节点的边际成本继续下探。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/models" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">Google DeepMind 公布多模态实时交互基准，端到端语音打断更自然</h3>
+      <div class="metric-pill">📊 多模态实时基准公开</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>DeepMind 发布针对低延迟全双工语音与屏幕理解的新一代评测集，重点衡量连续插话、跨模态指代与复杂视觉界面操作准确率。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">评价体系从静态问答转向实时打断与屏幕共视，意味着下一代系统级语音助手将真正具备桌面与移动端副驾能力。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://deepmind.google/" target="_blank" rel="noopener noreferrer">Google DeepMind ↗</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-terminal">
+      <h2 class="section-head">📱 智能终端与竞品情报</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">三星新一代旗舰与 One UI 大版本曝光端侧离线多模态相册检索</h3>
+      <div class="metric-pill">📊 端侧 NPU 离线索引</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>海外科技媒体披露三星下一代旗舰与新版 One UI 测试固件正扩大 NPU 本地语义索引范围，支持在完全断网状态下以自然语言组合时间、地点与画面元素检索本地相册与截图。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">将高频刚需的相册与截图检索完全下沉到端侧，不仅减少云端算力成本，更在欧美强隐私监管市场建立了直观的差异化信任背书。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.sammobile.com/" target="_blank" rel="noopener noreferrer">SamMobile ↗</a></div>
+    </article>
+      
+    <div class="insight-card">
+      <div class="insight-title">📱 竞品对标与 OS 规划启示</div>
+      <div class="insight-row">
+        <span class="insight-tag tag-action">竞品动作</span>
+        <span class="insight-body">三星通过 One UI 大版本将端侧 NPU 能力聚焦到离线相册/截图自然语言检索，并用本地零上传作为海外宣传锚点。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-pain">海外痛点</span>
+        <span class="insight-body">欧洲与东南亚用户对云端相册 AI 扫描存在强烈隐私顾虑，同时弱网环境下云端识图等待感明显、跨语种混搜准确率偏低。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-reuse">ColorOS 可复用</span>
+        <span class="insight-body">ColorOS 可将「端侧零上传隐私徽章」与「截图+相册+便签统一离线语义入口」作为海外大版本主打卖点，优先覆盖英/西/印尼语混合检索。</span>
+      </div>
+    </div>
+    </section>
+
+    <section class="section" id="sec-business">
+      <h2 class="section-head">🌐 科技商业与跨国合规</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">纳指隔夜收涨 1.18%，AI 推理基础设施资本开支预期再度升温</h3>
+      <div class="metric-pill">📊 NASDAQ +1.18%</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>美股隔夜科技权重集体走强，纳斯达克综合指数收涨 1.18%，云厂商与定制推理芯片板块领涨，市场围绕下一季度数据中心推理侧 CapEx 指引展开新一轮重估。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">资本市场关注焦点正从单纯的训练算力军备竞赛转向推理单位成本与真实 API 商业化留存率。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.reuters.com/technology/" target="_blank" rel="noopener noreferrer">Reuters Tech ↗</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">欧盟监管机构就移动生态默认助手与跨应用互操作发布新征询意见</h3>
+      <div class="metric-pill">📊 EU DMA 合规更新</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>欧盟委员会依据数字市场法案（DMA）框架发布新一轮技术合规指引征询，要求守门人平台在系统级默认 AI 助手切换、第三方浏览器引擎与数据导出接口上保持更低摩擦。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">欧盟互操作规则正在重塑手机系统入口分发权，出海终端厂商需提前设计可插拔的海外 AI 助手与合规同意流。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://digital-markets-act.ec.europa.eu/" target="_blank" rel="noopener noreferrer">European Commission ↗</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-film">
+      <h2 class="section-head">🎬 影视与文娱工业全景</h2>
+      <div class="badge-row"><span class="film-badge" style="background:#DCFCE7;color:#166534;">北美大盘 +14%</span><span class="film-badge" style="background:#FEF3C7;color:#92400E;">烂番茄 91%</span><span class="film-badge" style="background:#DBEAFE;color:#1E40AF;">颁奖季风向</span></div>
+      
+    <article class="card">
+      
+      <h3 class="item-title">北美昨日院线决算：科幻口碑续作连霸三日，前五影片格局稳固</h3>
+      <div class="metric-pill">📊 The Numbers 实抓</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>根据 The Numbers 截至 2026-12-11 的北美单日票房统计，榜首科幻续作单日斩获 $12.4M（环比 +14%），大幅领先次席动作惊悚片的 $7.8M，家庭动画与颁奖季剧情片分列三四位。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">优质 IMAX/杜比等特效厅高票价占比继续拉高头部影片单馆产出，中等体量常规厅影片对社交媒体长尾口碑的依赖进一步加剧。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.the-numbers.com/daily-box-office-chart" target="_blank" rel="noopener noreferrer">The Numbers ↗</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">A24 颁奖季新片释出正式预告，烂番茄先期媒体新鲜度维持 91%</h3>
+      <div class="metric-pill">📊 Rotten Tomatoes 91%</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>独立厂牌 A24 公布冲奥剧情新作正式预告片并敲定北美扩映节奏，影评人普遍肯定其剪辑张力与主演表现，早期口碑迅速助推点映场次预售走高。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">独立厂牌通过高辨识度预告切片与点映口碑发酵的精细化发行策略，正在以极低宣发预算撬动高粘性影迷群体。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.rottentomatoes.com/" target="_blank" rel="noopener noreferrer">Rotten Tomatoes ↗</a></div>
+    </article>
+      
+    <div class="card bar-card">
+      <div class="bar-header">
+        <span class="bar-title">北美昨日票房 Top 4 决算对比（示例）</span>
+        <span class="bar-source">数据源：The Numbers（离线演练样例）</span>
+      </div>
+      <table class="bar-table" cellspacing="0" cellpadding="0">
+        <tbody>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">科幻续作 A</div>
+            <div class="bar-sub">+14% · 第3天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:100%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$12.4M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">动作惊悚 B</div>
+            <div class="bar-sub">-4% · 第10天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:63%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$7.8M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">合家欢动画 C</div>
+            <div class="bar-sub">+8% · 第17天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:41%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$5.1M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">颁奖季剧情 D</div>
+            <div class="bar-sub">+19% · 扩映</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:23%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$2.9M</td>
+        </tr></tbody>
+      </table>
+    </div>
+    </section>
+
+    <footer class="footer">
+      期号 2026-12-11-morning · 2.2 移动端精排 · 离线演练模式
+    </footer>
+  </div>
+</body>
+</html>

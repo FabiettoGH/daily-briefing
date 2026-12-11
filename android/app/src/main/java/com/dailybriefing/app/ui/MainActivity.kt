@@ -1,0 +1,193 @@
+package com.dailybriefing.app.ui
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dailybriefing.app.ui.components.ArchiveSheet
+import com.dailybriefing.app.ui.components.BriefingWebView
+import com.dailybriefing.app.ui.theme.DailyBriefingTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            DailyBriefingTheme {
+                BriefingScreen()
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BriefingScreen(
+    vm: BriefingViewModel = viewModel(),
+) {
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    var showArchiveSheet by remember { mutableStateOf(false) }
+
+    Scaffold(
+        containerColor = Color(0xFFF8FAFC),
+        topBar = {
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                        titleContentColor = Color(0xFF0F172A),
+                        actionIconContentColor = Color(0xFF1E293B),
+                    ),
+                    title = {
+                        Column {
+                            Text(
+                                text = state.headerTitle,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (state.headerSubtitle.isNotBlank()) {
+                                Text(
+                                    text = state.headerSubtitle,
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF64748B),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    },
+                    actions = {
+                        TextButton(onClick = { showArchiveSheet = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.History,
+                                contentDescription = "历史归档",
+                                tint = Color(0xFF2563EB),
+                            )
+                            Spacer(modifier = Modifier.padding(horizontal = 2.dp))
+                            Text(
+                                text = "历史归档",
+                                color = Color(0xFF2563EB),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        IconButton(
+                            onClick = { vm.refreshCurrent(initial = false) },
+                            enabled = !state.isRefreshing,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Refresh,
+                                contentDescription = "刷新",
+                            )
+                        }
+                    },
+                )
+                HorizontalDivider(color = Color(0xFFE2E8F0))
+            }
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(Color(0xFFF8FAFC)),
+        ) {
+            when {
+                state.isLoading && state.htmlContent.isBlank() -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        CircularProgressIndicator(color = Color(0xFF2563EB))
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "正在加载最新早晚报...",
+                            color = Color(0xFF64748B),
+                            fontSize = 14.sp,
+                        )
+                    }
+                }
+
+                state.htmlContent.isBlank() && state.errorMessage != null -> {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(
+                            text = state.errorMessage ?: "加载失败",
+                            color = Color(0xFF334155),
+                            fontSize = 14.sp,
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Button(onClick = { vm.refreshCurrent(initial = true) }) {
+                            Text("重试")
+                        }
+                    }
+                }
+
+                else -> {
+                    BriefingWebView(
+                        htmlContent = state.htmlContent,
+                        baseUrl = state.baseUrl,
+                        renderVersion = state.renderVersion,
+                        isRefreshing = state.isRefreshing,
+                        onRefresh = { vm.refreshCurrent(initial = false) },
+                    )
+                }
+            }
+        }
+    }
+
+    if (showArchiveSheet) {
+        ArchiveSheet(
+            items = state.archiveItems,
+            selectedIssueId = state.selectedIssueId,
+            onSelect = { item ->
+                showArchiveSheet = false
+                vm.selectArchiveItem(item)
+            },
+            onDismiss = { showArchiveSheet = false },
+        )
+    }
+}

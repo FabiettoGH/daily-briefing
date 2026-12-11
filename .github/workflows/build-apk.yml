@@ -1,0 +1,70 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "可选：覆盖内置 GitHub Pages BASE_URL（留空则自动指向当前仓库 Pages）"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve BRIEFING_BASE_URL
+        id: url
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.base_url }}" ]; then
+            BASE_URL="${{ inputs.base_url }}"
+          else
+            OWNER_LOWER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+            REPO_NAME="${{ github.event.repository.name }}"
+            BASE_URL="https://${OWNER_LOWER}.github.io/${REPO_NAME}/"
+          fi
+          echo "base_url=${BASE_URL}" >> "$GITHUB_OUTPUT"
+          echo "Building APK with BRIEFING_BASE_URL=${BASE_URL}"
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Assemble installable Debug APK
+        run: ./gradlew :app:assembleDebug -PBRIEFING_BASE_URL="${{ steps.url.outputs.base_url }}" --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p app/build/outputs/artifact
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/artifact/DailyBriefing-debug.apk
+
+      - name: Upload APK to GitHub Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DailyBriefing-APK
+          path: android/app/build/outputs/artifact/DailyBriefing-debug.apk
+          retention-days: 30
