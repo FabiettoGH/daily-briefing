@@ -14,10 +14,12 @@
 ## 快速部署清单
 
 1. **配置 GitHub Secrets**（Repository → Settings → Secrets and variables → Actions → **Secrets**）：
-   - `GEMINI_API_KEY`：Google AI Studio 申请的 Gemini API Key。
+   - `GEMINI_API_KEY`（必填）：Google AI Studio 申请的 Gemini API Key。
+   - `TMDB_API_KEY`（可选，个人非商用免费）：用于为影视板块自动拉取官方高清电影剧照与竖版海报（不填则自动回退至信源 `og:image` + 内联 SVG 图表）。
 2. **可选配置 Variables**（同一页面 → **Variables**）：
    - `GEMINI_MODEL`：默认 `gemini-3.5-flash-lite`（可按需改为 `gemini-3.8-flash`、`gemini-2.5-flash-lite` 等）。
    - `ENABLE_GOOGLE_SEARCH`：默认 `true`（开启 Google Search Grounding；若使用未绑卡的纯免费层 Key 且模型不支持 API 侧 Search Grounding，可设为 `false` 降级运行）。
+   - `ENABLE_MEDIA_ENRICHMENT`：默认 `true`（开启真实信源 `og:image` / HF 论文图 / TMDB 海报提取与 WebP 压缩内联；**严禁且不含任何 AI 生图**）。
 3. **开启 GitHub Pages**（Repository → Settings → Pages）：
    - Build and deployment → Source 选择 **GitHub Actions**。
 4. **验证与获取 APK**：

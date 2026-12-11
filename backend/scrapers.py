@@ -1,14 +1,15 @@
-"""Authoritative web scrapers injecting verified hard-fact context into Gemini prompts.
+"""Authoritative web scrapers injecting verified hard-fact context and real thumbnails into the pipeline.
 
 - Morning: https://www.the-numbers.com/daily-box-office-chart (NA daily box office chart)
-- Evening: https://huggingface.co/papers (Hugging Face Daily Papers)
+- Evening: https://huggingface.co/papers (Hugging Face Daily Papers + paper thumbnails)
 """
 
 from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from urllib.parse import urljoin
 
 import httpx
 from bs4 import BeautifulSoup
@@ -55,17 +56,19 @@ class HfPaperItem:
     url: str
     upvotes: str
     summary: str = ""
+    thumbnail_url: str = ""
 
 
 @dataclass(frozen=True)
 class ScrapedContext:
-    """Container for hard-fact scraped text injected directly into the LLM prompt."""
+    """Container for hard-fact scraped text and verified thumbnail URLs."""
 
     source_name: str
     source_url: str
     success: bool
     formatted_context: str
     item_count: int
+    thumbnails: dict[str, str] = field(default_factory=dict)
 
 
 def _clean(text: str) -> str:
@@ -100,10 +103,6 @@ def parse_the_numbers_html(html_text: str, limit: int = 10) -> tuple[str, list[B
         if len(tds) < 6:
             continue
         cells = [_clean(td.get_text(" ", strip=True)) for td in tds]
-        # Typical The Numbers columns:
-        # [0]=Rank, [1]=PrevRank, [2]=Movie, [3]=Distributor, [4]=Gross,
-        # [5]=%YD, [6]=%LW, [7]=Theaters, [8]=PerTheater, [9]=TotalGross, [10]=Days
-        # Some variants omit PrevRank or %LW; detect movie column heuristically.
         rank = cells[0]
         if not re.match(r"^\d+$", rank):
             continue
@@ -159,7 +158,7 @@ def parse_the_numbers_html(html_text: str, limit: int = 10) -> tuple[str, list[B
 
 
 def parse_hf_papers_html(html_text: str, limit: int = 10) -> list[HfPaperItem]:
-    """Parse trending daily papers from https://huggingface.co/papers HTML."""
+    """Parse trending daily papers and their real preview thumbnails from https://huggingface.co/papers."""
     soup = BeautifulSoup(html_text, "lxml")
     items: list[HfPaperItem] = []
     seen_urls: set[str] = set()
@@ -192,6 +191,13 @@ def parse_hf_papers_html(html_text: str, limit: int = 10) -> list[HfPaperItem]:
         if p_tag is not None:
             summary = _clean(p_tag.get_text(" ", strip=True))[:180]
 
+        thumb_url = ""
+        for img in article.find_all("img", src=True):
+            src = str(img.get("src") or "").strip()
+            if src and "avatar" not in src.lower():
+                thumb_url = urljoin(HF_PAPERS_URL, src)
+                break
+
         items.append(
             HfPaperItem(
                 rank=len(items) + 1,
@@ -199,6 +205,7 @@ def parse_hf_papers_html(html_text: str, limit: int = 10) -> list[HfPaperItem]:
                 url=full_url,
                 upvotes=upvotes,
                 summary=summary,
+                thumbnail_url=thumb_url,
             )
         )
         if len(items) >= limit:
@@ -226,6 +233,7 @@ def _fetch_hf_papers_api_fallback(client: httpx.Client, limit: int = 10) -> list
             continue
         upvotes = str(paper.get("upvotes", entry.get("upvotes", "N/A")))
         summary = _clean(str(entry.get("summary") or paper.get("summary") or ""))[:180]
+        thumbnail = str(entry.get("thumbnail") or paper.get("thumbnail") or "").strip()
         url = f"https://huggingface.co/papers/{paper_id}" if paper_id else HF_PAPERS_URL
         items.append(
             HfPaperItem(
@@ -234,6 +242,7 @@ def _fetch_hf_papers_api_fallback(client: httpx.Client, limit: int = 10) -> list
                 url=url,
                 upvotes=upvotes,
                 summary=summary,
+                thumbnail_url=thumbnail,
             )
         )
     return items
@@ -297,7 +306,7 @@ def fetch_the_numbers_box_office(timeout: float = 20.0, limit: int = 10) -> Scra
 
 
 def fetch_huggingface_daily_papers(timeout: float = 20.0, limit: int = 10) -> ScrapedContext:
-    """Fetch and format Hugging Face Daily Papers for the evening briefing."""
+    """Fetch and format Hugging Face Daily Papers (plus real paper thumbnails) for the evening briefing."""
     items: list[HfPaperItem] = []
     error_detail = ""
     try:
@@ -331,12 +340,16 @@ def fetch_huggingface_daily_papers(timeout: float = 20.0, limit: int = 10) -> Sc
         "| 排名 | 论文标题 | Upvotes | 链接 | 摘要速览 |",
         "|---|---|---|---|---|",
     ]
+    thumbnails: dict[str, str] = {}
     for item in items:
         summary_text = item.summary.replace("|", "/") if item.summary else "-"
         title_text = item.title.replace("|", "/")
         lines.append(
             f"| {item.rank} | {title_text} | {item.upvotes} | {item.url} | {summary_text} |"
         )
+        if item.thumbnail_url:
+            thumbnails[item.url] = item.thumbnail_url
+
     lines.append(
         "【数据纪律】晚报 AI 板块应优先从中挑选高价值端侧/开源/工程论文并引用精确 Upvotes 与原始链接，严禁编造论文标题或数据。"
     )
@@ -346,6 +359,7 @@ def fetch_huggingface_daily_papers(timeout: float = 20.0, limit: int = 10) -> Sc
         success=True,
         item_count=len(items),
         formatted_context="\n".join(lines),
+        thumbnails=thumbnails,
     )
 
 

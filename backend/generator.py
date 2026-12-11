@@ -215,6 +215,17 @@ def build_mock_briefing(edition_key: EditionKey, date_str: str) -> BriefingConte
                             "sources": [{"title": "Google DeepMind", "url": "https://deepmind.google/"}],
                         },
                     ],
+                    "ai_chart": {
+                        "title": "主流推理模型吞吐速度横向对比（示例）",
+                        "source": "数据源：Artificial Analysis 公开评测（离线演练样例）",
+                        "unit": "tok/s",
+                        "items": [
+                            {"label": "Flash-Lite 推理版", "value": 168, "value_text": "168 tok/s", "note": "TTFT 0.36s"},
+                            {"label": "FP8 量化 14B 开源", "value": 132, "value_text": "132 tok/s", "note": "单卡消费级 GPU"},
+                            {"label": "长上下文 Agent 模型", "value": 98, "value_text": "98 tok/s", "note": "100K+ 上下文"},
+                            {"label": "旗舰深度推理模型", "value": 64, "value_text": "64 tok/s", "note": "复杂代码修复"},
+                        ],
+                    },
                 },
                 "terminal_section": {
                     "items": [
@@ -340,6 +351,17 @@ def build_mock_briefing(edition_key: EditionKey, date_str: str) -> BriefingConte
                         "sources": [{"title": "Hacker News", "url": "https://news.ycombinator.com/"}],
                     },
                 ],
+                "ai_chart": {
+                    "title": "Hugging Face 今日论文热度 Top 4（示例）",
+                    "source": "数据源：Hugging Face Daily Papers（离线演练样例）",
+                    "unit": "Upvotes",
+                    "items": [
+                        {"label": "端侧视觉 Token 剪枝", "value": 196, "value_text": "196 ↑", "note": "显存直降 40%"},
+                        {"label": "消费级卡推测解码", "value": 142, "value_text": "142 ↑", "note": "14B 加速 2.3x"},
+                        {"label": "轻量多语种 OCR", "value": 108, "value_text": "108 ↑", "note": "移动端 1.8B"},
+                        {"label": "本地 Agent 沙箱", "value": 87, "value_text": "87 ↑", "note": "零依赖部署"},
+                    ],
+                },
             },
             "terminal_section": {
                 "items": [

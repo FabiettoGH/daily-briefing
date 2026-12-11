@@ -68,8 +68,10 @@ jobs:
       - name: Run briefing generator
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           ENABLE_GOOGLE_SEARCH: ${{ vars.ENABLE_GOOGLE_SEARCH }}
+          ENABLE_MEDIA_ENRICHMENT: ${{ vars.ENABLE_MEDIA_ENRICHMENT }}
           SITE_BASE_URL: ${{ steps.meta.outputs.base_url }}
         run: |
           python -m backend.main --edition "${{ steps.meta.outputs.edition }}"

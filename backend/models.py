@@ -1,4 +1,4 @@
-"""Pydantic data contracts shared across generation, HTML rendering, dedup, and publishing."""
+"""Pydantic data contracts shared across generation, media enrichment, HTML rendering, dedup, and publishing."""
 
 from __future__ import annotations
 
@@ -30,6 +30,15 @@ def _sanitize_url(value: str) -> str:
     if parsed.scheme.lower() in _HTTP_SCHEMES and parsed.netloc:
         return url
     return ""
+
+
+def _sanitize_data_uri(value: str | None) -> str | None:
+    if not value:
+        return None
+    val = value.strip()
+    if val.startswith("data:image/"):
+        return val
+    return None
 
 
 class KpiItem(BaseModel):
@@ -69,6 +78,46 @@ class SourceLink(BaseModel):
         return cleaned
 
 
+class ChartBarItem(BaseModel):
+    """Single factual bar in a data-driven SVG chart."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    label: str = Field(..., min_length=1, max_length=28)
+    value: float = Field(..., ge=0)
+    value_text: str = Field(..., min_length=1, max_length=20)
+    note: str = Field(default="", max_length=28)
+
+    @field_validator("label", "value_text", "note", mode="before")
+    @classmethod
+    def _strip_fields(cls, v: object) -> str:
+        return _clean_text(str(v or ""))
+
+    @field_validator("value", mode="before")
+    @classmethod
+    def _coerce_value(cls, v: object) -> float:
+        try:
+            return max(0.0, float(v))  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            return 0.0
+
+
+class ChartSpec(BaseModel):
+    """Structured data-driven chart payload rendered as inline SVG (no AI images)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    title: str = Field(..., min_length=4, max_length=44)
+    source: str = Field(..., min_length=2, max_length=48)
+    unit: str = Field(default="", max_length=16)
+    items: list[ChartBarItem] = Field(..., min_length=2, max_length=5)
+
+    @field_validator("title", "source", "unit", mode="before")
+    @classmethod
+    def _strip_meta(cls, v: object) -> str:
+        return _clean_text(str(v or ""))
+
+
 class LensItem(BaseModel):
     """News item following the dual-lens format: 【事实速递】 + capsule tag insight."""
 
@@ -84,6 +133,9 @@ class LensItem(BaseModel):
         description="可选量化指标徽章（如 Artificial Analysis / GitHub / HF 数据）",
     )
     sources: list[SourceLink] = Field(default_factory=list, max_length=3)
+    # Populated strictly by backend/media.py from real scraped og:image / HF / TMDB sources
+    image_data_uri: str | None = Field(default=None, exclude=False)
+    image_caption: str | None = Field(default=None, max_length=60)
 
     @field_validator("title", "fact", "lens_analysis", mode="before")
     @classmethod
@@ -96,7 +148,6 @@ class LensItem(BaseModel):
         raw = _clean_text(str(v or "")).strip("[]【】")
         if raw in LENS_TAGS:
             return raw
-        # Fallback mapping for slight model phrasing variations
         if "交互" in raw:
             return "交互范式"
         if "合规" in raw or "商业" in raw or "监管" in raw:
@@ -105,13 +156,20 @@ class LensItem(BaseModel):
             return "终端卡位"
         return "工作流重塑"
 
-    @field_validator("metric_badge", mode="before")
+    @field_validator("metric_badge", "image_caption", mode="before")
     @classmethod
-    def _clean_metric(cls, v: object) -> str | None:
+    def _clean_optional(cls, v: object) -> str | None:
         if v is None:
             return None
         cleaned = _clean_text(str(v))
-        return cleaned[:48] if cleaned else None
+        return cleaned[:60] if cleaned else None
+
+    @field_validator("image_data_uri", mode="before")
+    @classmethod
+    def _validate_image_uri(cls, v: object) -> str | None:
+        if v is None:
+            return None
+        return _sanitize_data_uri(str(v))
 
     @field_validator("sources", mode="before")
     @classmethod
@@ -136,6 +194,10 @@ class AiSection(BaseModel):
 
     headline: LensItem = Field(..., description="🌟 AI 头条主卡")
     items: list[LensItem] = Field(..., min_length=2, max_length=3, description="其余 2-3 条 AI 资讯")
+    ai_chart: ChartSpec | None = Field(
+        default=None,
+        description="可选：基于 GitHub/HF/Artificial Analysis 真实量化数据的横向柱状图",
+    )
 
 
 class ColorOsInsight(BaseModel):
@@ -199,6 +261,8 @@ class FilmBarRow(BaseModel):
     metric_text: str = Field(..., min_length=1, max_length=20)
     percent: int = Field(..., ge=5, le=100)
     sub_note: str = Field(default="", max_length=28)
+    # Populated strictly by backend/media.py from TMDB official posters when TMDB_API_KEY is set
+    poster_data_uri: str | None = Field(default=None)
 
     @field_validator("name", "metric_text", "sub_note", mode="before")
     @classmethod
@@ -213,6 +277,13 @@ class FilmBarRow(BaseModel):
         except (TypeError, ValueError):
             return 50
         return max(5, min(100, num))
+
+    @field_validator("poster_data_uri", mode="before")
+    @classmethod
+    def _validate_poster(cls, v: object) -> str | None:
+        if v is None:
+            return None
+        return _sanitize_data_uri(str(v))
 
 
 class FilmSection(BaseModel):

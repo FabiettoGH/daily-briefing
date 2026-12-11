@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-11T16:28:33+08:00",
+  "updated_at": "2026-12-11T17:17:50+08:00",
   "items": [
     {
       "id": "2026-12-11-morning",
       "edition": "早报",
       "edition_key": "morning",
       "date": "2026-12-11",
-      "updated_at": "2026-12-11T16:28:33+08:00",
+      "updated_at": "2026-12-11T17:17:50+08:00",
       "title": "每日科技与影视早报 · 2026-12-11",
       "lead": "Anthropic 推出新一轮长上下文工具调用优化，复杂仓库代码修复通过率环比提升 11%。",
       "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-11-morning.html"
@@ -17,7 +17,7 @@
       "edition": "晚报",
       "edition_key": "evening",
       "date": "2026-12-10",
-      "updated_at": "2026-12-11T16:28:33+08:00",
+      "updated_at": "2026-12-11T17:17:50+08:00",
       "title": "每日科技与影视晚报 · 2026-12-10",
       "lead": "Hugging Face 今日论文榜首提出端侧视觉 Token 压缩新法，推理显存直降四成。",
       "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-10-evening.html"

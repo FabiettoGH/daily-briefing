@@ -101,7 +101,7 @@ JSON_OUTPUT_SCHEMA_GUIDE = """### 必须严格遵循的 JSON Schema 结构
       "lens_tag": "工作流重塑",
       "lens_analysis": "从胶囊标签出发的洞察分析",
       "metric_badge": "如: Artificial Analysis #1 · 142 tok/s",
-      "sources": [{"title": "来源站点名称", "url": "https://..."}]
+      "sources": [{"title": "来源文章名（优先具体文章/论文/仓库页，便于抓取真实配图）", "url": "https://..."}]
     },
     "items": [
       {
@@ -110,9 +110,19 @@ JSON_OUTPUT_SCHEMA_GUIDE = """### 必须严格遵循的 JSON Schema 结构
         "lens_tag": "交互范式",
         "lens_analysis": "深度洞察",
         "metric_badge": "可选量化徽章或 null",
-        "sources": [{"title": "来源名", "url": "https://..."}]
+        "sources": [{"title": "来源文章/论文/仓库页", "url": "https://..."}]
       }
-    ]
+    ],
+    "ai_chart": {
+      "title": "本期 AI 量化数据横向对比（基于真实实测/榜单数字，无确凿数据则填 null）",
+      "source": "数据源：Artificial Analysis / Hugging Face / GitHub",
+      "unit": "tok/s 或 Upvotes 或 Stars",
+      "items": [
+        {"label": "项目或模型 A", "value": 168, "value_text": "168 tok/s", "note": "延迟 0.36s"},
+        {"label": "项目或模型 B", "value": 124, "value_text": "124 tok/s", "note": "延迟 0.52s"},
+        {"label": "项目或模型 C", "value": 92, "value_text": "92 tok/s", "note": "开源权重"}
+      ]
+    }
   },
   "terminal_section": {
     "items": [
