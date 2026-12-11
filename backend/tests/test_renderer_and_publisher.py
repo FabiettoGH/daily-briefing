@@ -48,13 +48,16 @@ def test_renderer_meets_2_2_visual_spec_and_escapes_html() -> None:
 
 
 def test_publisher_writes_valid_schemas_and_keeps_latest_14(tmp_path: Path) -> None:
-    from dataclasses import replace
-
-    cfg = replace(
-        Settings.from_env(repo_root=tmp_path),
+    cfg = Settings.from_env(repo_root=tmp_path)
+    cfg = Settings(
+        repo_root=cfg.repo_root,
+        data_dir=cfg.data_dir,
+        public_dir=cfg.public_dir,
+        archive_dir=cfg.archive_dir,
+        dedup_ledger_path=cfg.dedup_ledger_path,
         gemini_api_key="",
+        gemini_model=cfg.gemini_model,
         enable_google_search=False,
-        enable_media_enrichment=False,
         site_base_url="https://fabiettogh.github.io/daily-briefing/",
     )
 

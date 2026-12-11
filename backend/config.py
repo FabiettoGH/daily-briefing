@@ -39,14 +39,11 @@ class Settings:
     gemini_api_key: str
     gemini_model: str
     enable_google_search: bool
-    enable_media_enrichment: bool
-    tmdb_api_key: str
     site_base_url: str
     dedup_retention_days: int = 7
     archive_max_items: int = 14
     http_timeout_seconds: float = 20.0
     max_generation_attempts: int = 3
-    max_images_per_edition: int = 4
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "Settings":
@@ -67,8 +64,6 @@ class Settings:
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
             gemini_model=model_env or DEFAULT_GEMINI_MODEL,
             enable_google_search=_parse_bool(os.getenv("ENABLE_GOOGLE_SEARCH"), True),
-            enable_media_enrichment=_parse_bool(os.getenv("ENABLE_MEDIA_ENRICHMENT"), True),
-            tmdb_api_key=os.getenv("TMDB_API_KEY", "").strip(),
             site_base_url=raw_base,
         )
 

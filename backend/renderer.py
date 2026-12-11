@@ -1,15 +1,13 @@
-"""Deterministic 2.2 Modern Mobile Full-Width Light HTML Renderer (Rich Real-Media + SVG Charts)."""
+"""Deterministic 2.2 Modern Mobile Full-Width Light HTML Renderer."""
 
 from __future__ import annotations
 
 import html
 from typing import Iterable
 
-from backend.charts import ChartDatum, render_horizontal_bar_svg, render_share_strip_svg
 from backend.config import EDITION_LABELS, EditionKey
 from backend.models import (
     BriefingContent,
-    ChartSpec,
     ColorOsInsight,
     FilmBadge,
     FilmBarRow,
@@ -44,21 +42,6 @@ def _render_sources(sources: Iterable[SourceLink]) -> str:
     return f'<div class="src-row">{anchors}</div>'
 
 
-def _render_card_media(item: LensItem) -> str:
-    if not item.image_data_uri:
-        return ""
-    caption_html = (
-        f'<figcaption class="media-cap">{_esc(item.image_caption)}</figcaption>'
-        if item.image_caption
-        else ""
-    )
-    return f"""
-      <figure class="card-media">
-        <img class="media-img" src="{_esc(item.image_data_uri)}" alt="{_esc(item.title)}" loading="lazy" />
-        {caption_html}
-      </figure>"""
-
-
 def _render_lens_card(item: LensItem, *, is_headline: bool = False) -> str:
     bg, fg = LENS_TAG_STYLES.get(item.lens_tag, ("#DBEAFE", "#1D4ED8"))
     card_cls = "card headline-card" if is_headline else "card"
@@ -68,14 +51,12 @@ def _render_lens_card(item: LensItem, *, is_headline: bool = False) -> str:
         if item.metric_badge
         else ""
     )
-    media_html = _render_card_media(item)
     sources_html = _render_sources(item.sources)
     return f"""
     <article class="{card_cls}">
       {headline_tag}
       <h3 class="item-title">{_esc(item.title)}</h3>
       {metric_html}
-      {media_html}
       <p class="fact-p"><span class="fact-label">【事实速递】</span>{_esc(item.fact)}</p>
       <div class="lens-box">
         <span class="lens-pill" style="background:{bg};color:{fg};">[{_esc(item.lens_tag)}]</span>
@@ -113,29 +94,6 @@ def _render_highlights(highlights: list[str]) -> str:
     return f'<ol class="hl-list">{items_html}</ol>'
 
 
-def _render_ai_chart(chart: ChartSpec | None) -> str:
-    if chart is None or len(chart.items) < 2:
-        return ""
-    data = [
-        ChartDatum(
-            label=row.label,
-            value=row.value,
-            value_text=row.value_text,
-            note=row.note,
-            highlight=(idx == 0),
-        )
-        for idx, row in enumerate(chart.items)
-    ]
-    return render_horizontal_bar_svg(
-        title=chart.title,
-        subtitle=chart.source,
-        items=data,
-        accent_color="#2563EB",
-        secondary_color="#93C5FD",
-        unit_label=chart.unit,
-    )
-
-
 def _render_coloros_insight(insight: ColorOsInsight) -> str:
     return f"""
     <div class="insight-card">
@@ -166,49 +124,14 @@ def _render_film_badges(badges: list[FilmBadge]) -> str:
     return f'<div class="badge-row">{pills}</div>'
 
 
-def _render_film_share_svg(title: str, source: str, rows: list[FilmBarRow]) -> str:
-    if len(rows) < 2:
-        return ""
-    data = [
-        ChartDatum(
-            label=row.name,
-            value=float(row.percent),
-            value_text=row.metric_text,
-            note=row.sub_note,
-            highlight=(idx == 0),
-        )
-        for idx, row in enumerate(rows)
-    ]
-    return render_share_strip_svg(
-        title=f"{title} · 格局分布",
-        subtitle=source,
-        items=data,
-    )
-
-
 def _render_progress_table(
     title: str,
     source: str,
     rows: list[FilmBarRow],
 ) -> str:
-    has_posters = any(bool(r.poster_data_uri) for r in rows)
-    row_html_parts: list[str] = []
-    for row in rows:
-        poster_cell = ""
-        if has_posters:
-            if row.poster_data_uri:
-                poster_cell = (
-                    f'<td class="bar-poster-col">'
-                    f'<img class="poster-thumb" src="{_esc(row.poster_data_uri)}" alt="{_esc(row.name)}" />'
-                    f"</td>"
-                )
-            else:
-                poster_cell = '<td class="bar-poster-col"><div class="poster-empty">🎬</div></td>'
-
-        row_html_parts.append(
-            f"""
+    row_html = "".join(
+        f"""
         <tr>
-          {poster_cell}
           <td class="bar-name-col">
             <div class="bar-name">{_esc(row.name)}</div>
             {f'<div class="bar-sub">{_esc(row.sub_note)}</div>' if row.sub_note else ''}
@@ -220,8 +143,8 @@ def _render_progress_table(
           </td>
           <td class="bar-val-col">{_esc(row.metric_text)}</td>
         </tr>"""
-        )
-
+        for row in rows
+    )
     return f"""
     <div class="card bar-card">
       <div class="bar-header">
@@ -229,7 +152,7 @@ def _render_progress_table(
         <span class="bar-source">{_esc(source)}</span>
       </div>
       <table class="bar-table" cellspacing="0" cellpadding="0">
-        <tbody>{"".join(row_html_parts)}</tbody>
+        <tbody>{row_html}</tbody>
       </table>
     </div>"""
 
@@ -266,15 +189,9 @@ def render_briefing_html(
     ai_cards = _render_lens_card(content.ai_section.headline, is_headline=True) + "".join(
         _render_lens_card(item) for item in content.ai_section.items
     )
-    ai_chart_html = _render_ai_chart(content.ai_section.ai_chart)
     terminal_cards = "".join(_render_lens_card(item) for item in content.terminal_section.items)
     business_cards = "".join(_render_lens_card(item) for item in content.business_section.items)
     film_cards = "".join(_render_lens_card(item) for item in content.film_section.items)
-    film_share_svg = _render_film_share_svg(
-        content.film_section.comparison_title,
-        content.film_section.comparison_source,
-        content.film_section.comparison_rows,
-    )
 
     footer_note = f" · {_esc(data_source_note)}" if data_source_note else ""
 
@@ -470,39 +387,6 @@ def render_briefing_html(
       border-radius: 6px;
       margin-bottom: 8px;
     }}
-    /* 真实信源配图容器（无 AI 生图） */
-    .card-media {{
-      margin: 4px 0 10px 0;
-      padding: 0;
-    }}
-    .media-img {{
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 10px;
-      background: #F1F5F9;
-      border: 1px solid #E2E8F0;
-    }}
-    .media-cap {{
-      margin-top: 5px;
-      font-size: 11px;
-      line-height: 1.4;
-      color: {muted_color};
-      text-align: right;
-    }}
-    /* 数据驱动内联 SVG 图表卡 */
-    .chart-card {{
-      background: {card_bg};
-      border-radius: 12px;
-      padding: 8px 6px;
-      margin-top: 10px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-    }}
-    .inline-svg {{
-      display: block;
-      width: 100%;
-      height: auto;
-    }}
     .fact-p {{
       margin: 0 0 10px 0;
       font-size: {body_size}px;
@@ -581,7 +465,7 @@ def render_briefing_html(
     .tag-action {{ background: #DBEAFE; color: #1E40AF; }}
     .tag-pain {{ background: #FEE2E2; color: #991B1B; }}
     .tag-reuse {{ background: #DCFCE7; color: #166534; }}
-    /* 5. 影视徽章、海报与进度条对比表 */
+    /* 5. 影视徽章与进度条对比表 */
     .badge-row {{
       display: flex;
       flex-wrap: wrap;
@@ -626,30 +510,8 @@ def render_briefing_html(
       vertical-align: middle;
     }}
     .bar-table tr:first-child td {{ border-top: none; }}
-    .bar-poster-col {{
-      width: 44px;
-      padding-right: 8px !important;
-    }}
-    .poster-thumb {{
-      display: block;
-      width: 36px;
-      height: 52px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid #E2E8F0;
-      background: #F1F5F9;
-    }}
-    .poster-empty {{
-      width: 36px;
-      height: 52px;
-      line-height: 52px;
-      text-align: center;
-      border-radius: 6px;
-      background: #F1F5F9;
-      font-size: 15px;
-    }}
     .bar-name-col {{
-      width: 36%;
+      width: 38%;
       padding-right: 8px !important;
     }}
     .bar-name {{
@@ -665,7 +527,7 @@ def render_briefing_html(
       margin-top: 2px;
     }}
     .bar-track-col {{
-      width: 36%;
+      width: 39%;
       padding-right: 8px !important;
     }}
     .bar-track {{
@@ -681,7 +543,7 @@ def render_briefing_html(
       border-radius: 999px;
     }}
     .bar-val-col {{
-      width: 24%;
+      width: 23%;
       text-align: right;
       font-size: 13px;
       font-weight: 800;
@@ -720,7 +582,6 @@ def render_briefing_html(
     <section class="section" id="sec-ai">
       <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
       {ai_cards}
-      {ai_chart_html}
     </section>
 
     <section class="section" id="sec-terminal">
@@ -738,7 +599,6 @@ def render_briefing_html(
       <h2 class="section-head">🎬 影视与文娱工业全景</h2>
       {_render_film_badges(content.film_section.badges)}
       {film_cards}
-      {film_share_svg}
       {_render_progress_table(
           content.film_section.comparison_title,
           content.film_section.comparison_source,

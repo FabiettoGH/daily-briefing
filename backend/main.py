@@ -10,7 +10,6 @@ from datetime import date
 from backend.config import EditionKey, Settings, make_issue_id, now_beijing
 from backend.dedup import format_dedup_prompt_block, load_ledger, update_ledger
 from backend.generator import build_mock_briefing, generate_briefing
-from backend.media import enrich_briefing_media
 from backend.publisher import publish_edition
 from backend.renderer import render_briefing_html
 from backend.scrapers import fetch_edition_context
@@ -48,11 +47,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Skip live web scraping (automatically implied when --mock is set).",
     )
-    parser.add_argument(
-        "--skip-media",
-        action="store_true",
-        help="Skip online og:image / TMDB media downloading (automatically implied when --mock is set).",
-    )
     return parser.parse_args(argv)
 
 
@@ -62,7 +56,6 @@ def run_pipeline(
     date_override: str | None = None,
     mock: bool = False,
     skip_scrape: bool = False,
-    skip_media: bool = False,
     settings: Settings | None = None,
 ) -> str:
     cfg = settings or Settings.from_env()
@@ -84,14 +77,12 @@ def run_pipeline(
     )
 
     # 2. Scrape authoritative context (The Numbers for morning / HF Daily Papers for evening)
-    scraped_thumbnails: dict[str, str] = {}
     if mock or skip_scrape:
         scraped_note = "离线演练模式" if mock else "跳过抓取"
         scraped_context = "（已跳过在线抓取）"
     else:
         scraped = fetch_edition_context(edition_key, timeout=cfg.http_timeout_seconds)
         scraped_context = scraped.formatted_context
-        scraped_thumbnails = scraped.thumbnails
         scraped_note = (
             f"{scraped.source_name} 实抓 {scraped.item_count} 条"
             if scraped.success
@@ -111,17 +102,7 @@ def run_pipeline(
             dedup_block=dedup_block,
         )
 
-    # 4. Enrich with real authoritative media (og:image / HF thumbnails / TMDB posters — zero AI images)
-    if not mock and not skip_media and cfg.enable_media_enrichment:
-        media_count = enrich_briefing_media(
-            content,
-            tmdb_api_key=cfg.tmdb_api_key,
-            scraped_thumbnails=scraped_thumbnails,
-            max_card_images=cfg.max_images_per_edition,
-        )
-        scraped_note = f"{scraped_note} · 实图 {media_count} 张"
-
-    # 5. Render 2.2 mobile full-width light HTML (including data-driven inline SVG charts)
+    # 4. Render 2.2 mobile full-width light HTML
     rendered_html = render_briefing_html(
         content,
         issue_id=issue_id,
@@ -131,7 +112,7 @@ def run_pipeline(
         data_source_note=scraped_note,
     )
 
-    # 6. Publish static files to public/
+    # 5. Publish static files to public/
     publish_edition(
         cfg,
         content=content,
@@ -142,7 +123,8 @@ def run_pipeline(
         updated_at=updated_at,
     )
 
-    # 7. Update 7-day deduplication ledger
+    # 6. Update 7-day deduplication ledger (skip mutating ledger in mock mode only if desired;
+    #    here we keep mock clean unless explicitly running real editions)
     if not mock:
         update_ledger(
             cfg.dedup_ledger_path,
@@ -167,7 +149,6 @@ def main(argv: list[str] | None = None) -> int:
             date_override=args.date_override,
             mock=args.mock,
             skip_scrape=args.skip_scrape,
-            skip_media=args.skip_media,
         )
         return 0
     except Exception:
