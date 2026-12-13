@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "id": "2026-12-14-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-14-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-14",
-  "updated_at": "2026-12-14T01:50:00+08:00",
-  "title": "每日科技与影视早报 · 2026-12-14",
+  "updated_at": "2026-12-14T01:53:56+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-14",
   "kpis": [
     {
-      "label": "环球影业北美票房",
-      "value": "$2B+",
-      "sub": "2026年首家破20亿制片厂"
+      "label": "复仇者预售",
+      "value": "125万张",
+      "sub": "韩国影史级预售领跑"
     },
     {
-      "label": "Mozilla漏洞修复",
-      "value": "146个",
-      "sub": "GPT-6 Cyber三周测试挖掘"
+      "label": "海力士回购抛售",
+      "value": "31019股",
+      "sub": "12月17日启动减持"
     },
     {
-      "label": "开源Agent工具星数",
-      "value": "38,721",
-      "sub": "context-mode单日增1067星"
+      "label": "HF论文榜首",
+      "value": "134票",
+      "sub": "3D Coding登顶榜首"
     }
   ],
   "highlights": [
-    "OpenAI推出新旗舰GPT-6.3 Astra，Mozilla用其挖出146个浏览器漏洞。",
-    "三星One UI 9.5上线第三方VoIP通话录音，全面打通海外高频社交体验。",
-    "环球影业北美累计票房率先突破20亿美元，《公历元年》1400万美元夺冠。"
+    "开源3D Coding综述以134票领跑HF榜，纯代码表征生成范式引发热议。",
+    "苹果规划iOS 28多任务重塑与首款智能眼镜，三星推进手势入眠识别检测。",
+    "《复仇者联盟：毁灭日》韩国预售破125万张，沙丘3多国预售超越前作。"
   ],
-  "html_url": "archive/2026-12-14-morning.html"
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html"
 }
