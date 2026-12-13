@@ -87,12 +87,30 @@ def parse_the_numbers_html(html_text: str, limit: int = 10) -> tuple[str, list[B
     if target_table is None:
         for table in soup.find_all("table"):
             headers = [_clean(th.get_text(" ", strip=True)).lower() for th in table.find_all("th")]
-            if any("movie" in h for h in headers) and any("gross" in h for h in headers):
+            if any(("movie" in h or "title" in h) for h in headers) and any("gross" in h for h in headers):
                 target_table = table
                 break
 
     if target_table is None:
         return chart_heading, []
+
+    header_cells = [_clean(th.get_text(" ", strip=True)).lower().replace("\xa0", " ")
+                    for th in target_table.find_all("th")]
+
+    def _col(*keys: str) -> int | None:
+        for idx, h in enumerate(header_cells):
+            if any(k in h for k in keys):
+                return idx
+        return None
+
+    c_title = _col("title", "movie")
+    c_gross = _col("gross") if header_cells and header_cells[_col("gross") or 0].startswith("gross") else None
+    c_daily = _col("daily change", "%yd")
+    c_theaters = _col("theaters") if _col("theaters") is not None and "average" not in header_cells[_col("theaters")] else None
+    c_avg = _col("average", "per theater")
+    c_total = _col("total")
+    c_days = _col("days")
+    named_layout = None not in (c_title, c_gross) and len(header_cells) >= 8
 
     rows: list[BoxOfficeRow] = []
     for tr in target_table.find_all("tr"):
@@ -100,6 +118,17 @@ def parse_the_numbers_html(html_text: str, limit: int = 10) -> tuple[str, list[B
         if len(tds) < 6:
             continue
         cells = [_clean(td.get_text(" ", strip=True)) for td in tds]
+        if named_layout and len(cells) == len(header_cells) and re.match(r"^\d+$", cells[0]):
+            def _get(i: int | None) -> str:
+                return cells[i] if i is not None and i < len(cells) else "-"
+            rows.append(BoxOfficeRow(
+                rank=cells[0], movie=_get(c_title), distributor="-", gross=_get(c_gross),
+                change_pct=_get(c_daily) or "-", theaters=_get(c_theaters), per_theater=_get(c_avg),
+                total_gross=_get(c_total), days=_get(c_days),
+            ))
+            if len(rows) >= limit:
+                break
+            continue
         # Typical The Numbers columns:
         # [0]=Rank, [1]=PrevRank, [2]=Movie, [3]=Distributor, [4]=Gross,
         # [5]=%YD, [6]=%LW, [7]=Theaters, [8]=PerTheater, [9]=TotalGross, [10]=Days

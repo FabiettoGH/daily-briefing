@@ -12,7 +12,7 @@ from backend.dedup import format_dedup_prompt_block, load_ledger, update_ledger
 from backend.generator import build_mock_briefing, generate_briefing
 from backend.publisher import publish_edition
 from backend.renderer import render_briefing_html
-from backend.scrapers import fetch_edition_context
+from backend.feeds import fetch_multi_source_context
 
 logging.basicConfig(
     level=logging.INFO,
@@ -76,17 +76,17 @@ def run_pipeline(
         retention_days=cfg.dedup_retention_days,
     )
 
-    # 2. Scrape authoritative context (The Numbers for morning / HF Daily Papers for evening)
+    # 2. Collect real-time multi-source context (RSS/Trending/The Numbers/HF/Douban/Google News ...)
     if mock or skip_scrape:
         scraped_note = "离线演练模式" if mock else "跳过抓取"
         scraped_context = "（已跳过在线抓取）"
     else:
-        scraped = fetch_edition_context(edition_key, timeout=cfg.http_timeout_seconds)
+        scraped = fetch_multi_source_context(edition_key, timeout=cfg.http_timeout_seconds)
         scraped_context = scraped.formatted_context
         scraped_note = (
             f"{scraped.source_name} 实抓 {scraped.item_count} 条"
             if scraped.success
-            else f"{scraped.source_name} 降级至搜索核实"
+            else "在线信源抓取失败（仅依据已知事实）"
         )
         logger.info("Scraper finished: %s", scraped_note)
 

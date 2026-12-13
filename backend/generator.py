@@ -1,10 +1,11 @@
-"""Gemini content generation via google-genai SDK with Google Search Grounding."""
+"""Gemini content generation via google-genai SDK (optional Search Grounding; default: grounded by injected multi-source context)."""
 
 from __future__ import annotations
 
 import json
 import logging
 import re
+import time
 from typing import Any
 
 from pydantic import ValidationError
@@ -14,6 +15,8 @@ from backend.models import BriefingContent, SourceLink
 from backend.prompts import SYSTEM_INSTRUCTION, build_user_prompt
 
 logger = logging.getLogger(__name__)
+
+FALLBACK_MODEL = "gemini-3.5-flash-lite"
 
 
 def extract_json_object(raw_text: str) -> str:
@@ -104,12 +107,16 @@ def generate_briefing(
         dedup_block=dedup_block,
     )
 
-    tools = [types.Tool(google_search=types.GoogleSearch())] if settings.enable_google_search else None
-    config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_INSTRUCTION,
-        temperature=0.35,
-        tools=tools,
-    )
+    use_grounding = settings.enable_google_search
+    model_name = settings.gemini_model
+
+    def make_config() -> "types.GenerateContentConfig":
+        kwargs: dict[str, Any] = {"system_instruction": SYSTEM_INSTRUCTION, "temperature": 0.35}
+        if use_grounding:
+            kwargs["tools"] = [types.Tool(google_search=types.GoogleSearch())]
+        else:
+            kwargs["response_mime_type"] = "application/json"
+        return types.GenerateContentConfig(**kwargs)
 
     prompt_to_send = base_prompt
     last_error: Exception | None = None
@@ -117,31 +124,37 @@ def generate_briefing(
     for attempt in range(1, settings.max_generation_attempts + 1):
         logger.info(
             "Calling Gemini model=%s (grounding=%s, attempt=%d/%d)...",
-            settings.gemini_model,
-            settings.enable_google_search,
+            model_name,
+            use_grounding,
             attempt,
             settings.max_generation_attempts,
         )
         try:
             response = client.models.generate_content(
-                model=settings.gemini_model,
+                model=model_name,
                 contents=prompt_to_send,
-                config=config,
+                config=make_config(),
             )
         except Exception as exc:
             err_msg = str(exc)
-            if settings.enable_google_search and (
-                "grounding" in err_msg.lower()
-                or "billing" in err_msg.lower()
-                or "permission_denied" in err_msg.lower()
-                or "403" in err_msg
+            low = err_msg.lower()
+            last_error = exc
+            if use_grounding and (
+                "grounding" in low or "billing" in low or "permission_denied" in low or "403" in err_msg
+                or "google_search" in low
             ):
-                logger.error(
-                    "Gemini call with Google Search Grounding failed (%s). "
-                    "Tip: Verify that your Gemini API project enables Grounding with Google Search "
-                    "(or set ENABLE_GOOGLE_SEARCH=false / switch GEMINI_MODEL).",
-                    exc,
-                )
+                logger.warning("Search Grounding unavailable (%s); retrying without it.", err_msg[:200])
+                use_grounding = False
+                continue
+            transient = any(k in low for k in ("429", "resource_exhausted", "503", "unavailable", "500", "504", "deadline", "overloaded"))
+            if transient and attempt < settings.max_generation_attempts:
+                wait = 15 * attempt
+                if attempt >= 2 and model_name != FALLBACK_MODEL:
+                    logger.warning("Switching to fallback model %s", FALLBACK_MODEL)
+                    model_name = FALLBACK_MODEL
+                logger.warning("Transient Gemini error (%s); retrying in %ds.", err_msg[:200], wait)
+                time.sleep(wait)
+                continue
             raise
 
         raw_text = getattr(response, "text", None) or ""

@@ -18,7 +18,7 @@ EDITION_LABELS: dict[EditionKey, str] = {
     "evening": "晚报",
 }
 
-DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
 
 
 def _parse_bool(value: str | None, default: bool) -> bool:
@@ -43,7 +43,7 @@ class Settings:
     dedup_retention_days: int = 7
     archive_max_items: int = 14
     http_timeout_seconds: float = 20.0
-    max_generation_attempts: int = 3
+    max_generation_attempts: int = 4
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "Settings":
@@ -63,7 +63,7 @@ class Settings:
             dedup_ledger_path=data_dir / "dedup_ledger.json",
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
             gemini_model=model_env or DEFAULT_GEMINI_MODEL,
-            enable_google_search=_parse_bool(os.getenv("ENABLE_GOOGLE_SEARCH"), True),
+            enable_google_search=_parse_bool(os.getenv("ENABLE_GOOGLE_SEARCH"), False),
             site_base_url=raw_base,
         )
 

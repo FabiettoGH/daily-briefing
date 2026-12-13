@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "id": "2026-12-11-morning",
+  "id": "2026-12-14-morning",
   "edition": "早报",
   "edition_key": "morning",
-  "date": "2026-12-11",
-  "updated_at": "2026-12-11T16:28:33+08:00",
-  "title": "每日科技与影视早报 · 2026-12-11",
+  "date": "2026-12-14",
+  "updated_at": "2026-12-14T01:50:00+08:00",
+  "title": "每日科技与影视早报 · 2026-12-14",
   "kpis": [
     {
-      "label": "纳指收盘",
-      "value": "+1.18%",
-      "sub": "半导体与云领涨"
+      "label": "环球影业北美票房",
+      "value": "$2B+",
+      "sub": "2026年首家破20亿制片厂"
     },
     {
-      "label": "北美单日冠军",
-      "value": "$12.4M",
-      "sub": "The Numbers 实抓"
+      "label": "Mozilla漏洞修复",
+      "value": "146个",
+      "sub": "GPT-6 Cyber三周测试挖掘"
     },
     {
-      "label": "AA 推理吞吐",
-      "value": "168 t/s",
-      "sub": "首字延迟 0.36s"
+      "label": "开源Agent工具星数",
+      "value": "38,721",
+      "sub": "context-mode单日增1067星"
     }
   ],
   "highlights": [
-    "Anthropic 推出新一轮长上下文工具调用优化，复杂仓库代码修复通过率环比提升 11%。",
-    "三星新一代旗舰曝光离线多模态语义检索架构，强化欧盟隐私合规下的本地图片理解。",
-    "北美昨日院线大盘环比回暖 14%，科幻口碑续作以 1,240 万美元连续三日稳居日冠。"
+    "OpenAI推出新旗舰GPT-6.3 Astra，Mozilla用其挖出146个浏览器漏洞。",
+    "三星One UI 9.5上线第三方VoIP通话录音，全面打通海外高频社交体验。",
+    "环球影业北美累计票房率先突破20亿美元，《公历元年》1400万美元夺冠。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-11-morning.html"
+  "html_url": "archive/2026-12-14-morning.html"
 }

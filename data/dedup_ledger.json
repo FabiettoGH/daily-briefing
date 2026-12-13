@@ -1,5 +1,18 @@
 {
   "schema_version": 1,
   "retention_days": 7,
-  "entries": []
+  "entries": [
+    {
+      "id": "2026-12-14-morning",
+      "date": "2026-12-14",
+      "edition_key": "morning",
+      "topics": [
+        "OpenAI 发布新旗舰模型 GPT-6.3 Astra 且 Mozilla 实测挖出 146 个漏洞",
+        "GitHub 工具 context-mode 爆火减少 Agent 99% 上下文冗余",
+        "Google Gemini API 费率翻倍与 Gemini Live 重构",
+        "三星 One UI 9.5 支持 WhatsApp 与 Telegram VoIP 系统通话录音",
+        "环球影业 2026 北美票房突破 20 亿美元与天使影业《公历元年》夺冠"
+      ]
+    }
+  ]
 }

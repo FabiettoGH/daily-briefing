@@ -195,7 +195,7 @@ class FilmBarRow(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    name: str = Field(..., min_length=1, max_length=32)
+    name: str = Field(..., min_length=1, max_length=60)
     metric_text: str = Field(..., min_length=1, max_length=20)
     percent: int = Field(..., ge=5, le=100)
     sub_note: str = Field(default="", max_length=28)
