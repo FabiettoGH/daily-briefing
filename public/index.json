@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-14T10:02:43+08:00",
+  "updated_at": "2026-12-14T17:04:50+08:00",
   "items": [
     {
       "id": "2026-12-14-evening",
@@ -10,17 +10,23 @@
       "updated_at": "2026-12-14T10:02:43+08:00",
       "title": "每日科技与影视晚报 · 2026-12-14",
       "lead": "Hugging Face 今日论文榜出炉，3D 编码与开放世界机器人智能体论文领跑社区关注热度。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html"
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html",
+      "audio_url": null,
+      "audio_duration_sec": null,
+      "audio_size_bytes": null
     },
     {
       "id": "2026-12-14-morning",
       "edition": "早报",
       "edition_key": "morning",
       "date": "2026-12-14",
-      "updated_at": "2026-12-14T09:33:42+08:00",
+      "updated_at": "2026-12-14T17:04:50+08:00",
       "title": "每日科技与影视早报 · 2026-12-14",
-      "lead": "OpenAI公布未发布AI生成的12篇数学论文，宣称证明abc猜想。",
-      "html_url": "archive/2026-12-14-morning.html"
+      "lead": "OpenAI正式发布新旗舰模型GPT-6.3 Astra用于高难度计算与任务处理。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a",
+      "audio_duration_sec": 594,
+      "audio_size_bytes": 12936626
     }
   ]
 }

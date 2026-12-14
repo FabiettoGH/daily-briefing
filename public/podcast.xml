@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>每日科技与影视早晚报 · AI 精讲播客</title>
+    <link>https://fabiettogh.github.io/daily-briefing/</link>
+    <atom:link href="https://fabiettogh.github.io/daily-briefing/podcast.xml" rel="self" type="application/rss+xml" />
+    <language>zh-CN</language>
+    <description>每日 AI 前沿、智能终端、科技商业与影视票房的核查精讲播客，每天早晚各一期。</description>
+    <itunes:author>DailyBriefing</itunes:author>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:category text="Technology" />
+    <item>
+      <title>每日科技与影视早报 · 2026-12-14</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html</link>
+      <guid isPermaLink="false">2026-12-14-morning</guid>
+      <pubDate>Mon, 14 Dec 2026 17:04:50 +0800</pubDate>
+      <description>OpenAI正式发布新旗舰模型GPT-6.3 Astra用于高难度计算与任务处理。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a" length="12936626" type="audio/mp4" />
+      <itunes:duration>09:54</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+  </channel>
+</rss>
