@@ -1,25 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-14T01:53:56+08:00",
+  "updated_at": "2026-12-14T09:33:42+08:00",
   "items": [
-    {
-      "id": "2026-12-14-evening",
-      "edition": "晚报",
-      "edition_key": "evening",
-      "date": "2026-12-14",
-      "updated_at": "2026-12-14T01:53:56+08:00",
-      "title": "每日科技与影视晚报 · 2026-12-14",
-      "lead": "开源3D Coding综述以134票领跑HF榜，纯代码表征生成范式引发热议。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html"
-    },
     {
       "id": "2026-12-14-morning",
       "edition": "早报",
       "edition_key": "morning",
       "date": "2026-12-14",
-      "updated_at": "2026-12-14T01:50:00+08:00",
+      "updated_at": "2026-12-14T09:33:42+08:00",
       "title": "每日科技与影视早报 · 2026-12-14",
-      "lead": "OpenAI推出新旗舰GPT-6.3 Astra，Mozilla用其挖出146个浏览器漏洞。",
+      "lead": "OpenAI公布未发布AI生成的12篇数学论文，宣称证明abc猜想。",
       "html_url": "archive/2026-12-14-morning.html"
     }
   ]

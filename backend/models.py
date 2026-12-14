@@ -10,10 +10,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.config import EditionKey
 
-LensTag = Literal["工作流重塑", "交互范式", "商业合规", "终端卡位"]
+LensTag = Literal["工作流重塑", "交互范式", "商业合规", "终端卡位", "档期口碑"]
 BadgeTone = Literal["gold", "green", "blue", "red", "slate"]
 
-LENS_TAGS: tuple[str, ...] = ("工作流重塑", "交互范式", "商业合规", "终端卡位")
+LENS_TAGS: tuple[str, ...] = ("工作流重塑", "交互范式", "商业合规", "终端卡位", "档期口碑")
 
 _HTTP_SCHEMES = {"http", "https"}
 
@@ -77,7 +77,7 @@ class LensItem(BaseModel):
     title: str = Field(..., min_length=4, max_length=70, description="资讯短标题")
     fact: str = Field(..., min_length=20, max_length=320, description="客观事实速递")
     lens_tag: LensTag = Field(..., description="胶囊标签，四选一")
-    lens_analysis: str = Field(..., min_length=15, max_length=220, description="对应标签视角下的深度洞察")
+    lens_analysis: str = Field(..., min_length=15, max_length=140, description="对应标签视角下的深度洞察")
     metric_badge: str | None = Field(
         default=None,
         max_length=48,
@@ -97,6 +97,8 @@ class LensItem(BaseModel):
         if raw in LENS_TAGS:
             return raw
         # Fallback mapping for slight model phrasing variations
+        if "口碑" in raw or "档期" in raw or "票房" in raw or "影" in raw:
+            return "档期口碑"
         if "交互" in raw:
             return "交互范式"
         if "合规" in raw or "商业" in raw or "监管" in raw:

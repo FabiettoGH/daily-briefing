@@ -22,11 +22,13 @@ import httpx
 from bs4 import BeautifulSoup
 
 from backend.config import EditionKey
+from backend.market import fetch_market_snapshot, format_market_block
 from backend.scrapers import (
     DEFAULT_HEADERS,
+    THE_NUMBERS_URL,
     ScrapedContext,
     fetch_huggingface_daily_papers,
-    fetch_the_numbers_box_office,
+    parse_the_numbers_html,
 )
 
 logger = logging.getLogger(__name__)
@@ -128,15 +130,19 @@ def parse_feed(xml_text: str, source: str, limit: int = 6, max_age_hours: float 
         published = _parse_datetime(date_tag.get_text(strip=True) if date_tag else None)
         if cutoff and published and published < cutoff:
             continue
+        pub_tag = node.find("source")
+        pub_name = _clean(pub_tag.get_text(" ", strip=True)) if pub_tag is not None else ""
+        if pub_name and title.endswith(f" - {pub_name}"):
+            title = title[: -len(f" - {pub_name}")].strip()
         desc_tag = node.find("description") or node.find("summary") or node.find("content")
         summary = _html_to_text(desc_tag.get_text() if desc_tag else "")
         hn = re.search(r"Points:\s*(\d+)\s*#\s*Comments:\s*(\d+)", summary)
         if hn:  # Hacker News RSS boilerplate -> keep only the signal
             summary = f"HN {hn.group(1)} 分 / {hn.group(2)} 评论"
         summary = summary[:SUMMARY_MAX_CHARS]
-        if summary == title:
-            summary = ""
-        items.append(FeedItem(title=title, url=url, source=source, published=published, summary=summary))
+        if summary == title or (pub_name and url.startswith("https://news.google.com/")):
+            summary = ""  # Google News descriptions only repeat the headline
+        items.append(FeedItem(title=title, url=url, source=pub_name or source, published=published, summary=summary))
     items.sort(key=lambda i: i.published or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
     return items[:limit]
 
@@ -197,8 +203,8 @@ def parse_hf_trending_models(json_text: str, limit: int = 8) -> list[FeedItem]:
     return items
 
 
-def parse_douban_nowplaying(html_text: str, limit: int = 8) -> list[FeedItem]:
-    """Douban now-playing list: ranked by rating among films with enough votes."""
+def parse_douban_rows(html_text: str, limit: int = 8) -> list[dict]:
+    """Structured Douban now-playing rows (most-discussed first, only rated films)."""
     soup = BeautifulSoup(html_text, "lxml")
     rows = []
     for li in soup.select("#nowplaying li.list-item"):
@@ -208,18 +214,33 @@ def parse_douban_nowplaying(html_text: str, limit: int = 8) -> list[FeedItem]:
             votes = int(li.get("data-votecount") or 0)
         except ValueError:
             continue
+        release = (li.get("data-release") or "").strip()
         if not title or score <= 0 or votes < 2000:
             continue
+        if release.isdigit() and int(release) < datetime.now(timezone.utc).year - 1:
+            continue  # skip re-releases of old classics
         rows.append((votes, score, title, li))
     rows.sort(key=lambda r: r[0], reverse=True)  # most-discussed first
+    return [
+        {
+            "title": title, "score": score, "votes": votes,
+            "subject": li.get("data-subject", ""), "region": li.get("data-region", ""),
+            "duration": li.get("data-duration", ""),
+        }
+        for votes, score, title, li in rows[:limit]
+    ]
+
+
+def parse_douban_nowplaying(html_text: str, limit: int = 8) -> list[FeedItem]:
+    """Douban now-playing list as prompt items."""
     items = []
-    for votes, score, title, li in rows[:limit]:
-        sid = li.get("data-subject", "")
+    for r in parse_douban_rows(html_text, limit):
+        sid = r["subject"]
         items.append(FeedItem(
-            title=title,
+            title=r["title"],
             url=f"https://movie.douban.com/subject/{sid}/" if sid else "https://movie.douban.com/",
             source="豆瓣正在热映",
-            summary=f"豆瓣评分 {score} | {votes} 人评价 | {li.get('data-region', '')} | {li.get('data-duration', '')}",
+            summary=f"豆瓣评分 {r['score']} | {r['votes']} 人评价 | {r['region']} | {r['duration']}",
         ))
     return items
 
@@ -347,33 +368,178 @@ def format_items(results: dict[str, list[tuple[SourceSpec, list[FeedItem]]]]) ->
                 n_items += 1
                 when = f" ({it.published.astimezone(timezone.utc).strftime('%m-%d %H:%M UTC')})" if it.published else ""
                 extra = f" — {it.summary}" if it.summary else ""
-                lines.append(f"- {it.title}{extra}{when} <{it.url}>")
+                pub = f" 〔{it.source}〕" if it.source and spec.url.startswith("https://news.google.com/") else ""
+                lines.append(f"- {it.title}{pub}{extra}{when} <{it.url}>")
         lines.append("")
     return "\n".join(lines).strip(), n_sources, n_items
 
 
+def _money(n: int) -> str:
+    if n >= 1_000_000:
+        return f"${n / 1_000_000 + 1e-9:.2f}M"
+    if n >= 1_000:
+        return f"${n / 1_000:.0f}K"
+    return f"${n}"
+
+
+def _to_int(text: str) -> int:
+    digits = re.sub(r"[^\d]", "", text or "")
+    return int(digits) if digits else 0
+
+
+def build_box_office_comparison(heading: str, rows: list) -> dict | None:
+    """Deterministic NA daily top-5 table (no LLM involvement)."""
+    top = [(r, _to_int(r.gross)) for r in rows[:5]]
+    top = [(r, g) for r, g in top if g > 0]
+    if len(top) < 3:
+        return None
+    biggest = top[0][1]
+    m = re.search(r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+([A-Za-z]+ \d{1,2}, \d{4})", heading or "")
+    when = ""
+    if m:
+        try:
+            when = datetime.strptime(m.group(1), "%B %d, %Y").strftime("%m-%d")
+        except ValueError:
+            when = ""
+    return {
+        "title": f"北美日票房 Top{len(top)}" + (f" · {when}" if when else ""),
+        "source": "The Numbers · 北美日榜",
+        "rows": [
+            {
+                "name": r.movie[:60],
+                "metric_text": _money(g),
+                "percent": max(5, round(g / biggest * 100)),
+                "sub_note": f"{r.change_pct} · 第{r.days}天"[:28],
+            }
+            for r, g in top
+        ],
+    }
+
+
+def build_douban_comparison(rows: list[dict]) -> dict | None:
+    top = rows[:5]
+    if len(top) < 3:
+        return None
+    return {
+        "title": "豆瓣热映口碑 Top5",
+        "source": "豆瓣正在热映 · 按评价人数",
+        "rows": [
+            {
+                "name": r["title"][:60],
+                "metric_text": f"{r['score']}分",
+                "percent": max(5, min(100, round(r["score"] * 10))),
+                "sub_note": f"{r['votes']:,} 人评价"[:28],
+            }
+            for r in top
+        ],
+    }
+
+
+def _signed(q) -> str:
+    return q.short
+
+
+def _kpi_line(label: str, value: str, sub: str) -> str:
+    return f"- {label}｜{value}｜{sub}"
+
+
 def fetch_multi_source_context(edition_key: EditionKey, timeout: float = 20.0) -> ScrapedContext:
-    """Collect all real-time sources + the edition's dedicated hard-data scraper."""
+    """Collect all real-time sources, hard data (market/box office/papers) and KPI candidates."""
     blocks: list[str] = []
     extra_sources = 0
+    extra_items = 0
+    kpis: list[str] = []
+    comparison: dict | None = None
 
-    # Dedicated hard-data scraper (box-office table for morning / HF papers for evening)
-    dedicated = (
-        fetch_the_numbers_box_office(timeout=timeout)
-        if edition_key == "morning"
-        else fetch_huggingface_daily_papers(timeout=timeout)
-    )
-    if dedicated.success:
-        blocks.append(f"## 【硬数据】{dedicated.source_name}\n{dedicated.formatted_context}")
-        extra_sources = 1
+    # --- market snapshot (hard numbers) ---
+    quotes = fetch_market_snapshot(edition_key, timeout=timeout)
+    market_block = format_market_block(quotes)
+    if market_block:
+        blocks.append(market_block)
+        extra_sources += 1
+        extra_items += len(quotes)
+        by_label = {q.label: q for q in quotes}
+        if edition_key == "morning":
+            for label, tag in (("纳斯达克综合指数", "纳指收盘"), ("标普500", "标普收盘"), ("英伟达", "英伟达收盘")):
+                q = by_label.get(label)
+                if q:
+                    kpis.append(_kpi_line(tag, q.short, f"{q.price:,.2f} · {q.as_of[5:10]}"))
+        else:
+            for label, tag in (("恒生科技指数", "恒生科技"), ("上证指数", "上证指数"), ("创业板指", "创业板指")):
+                q = by_label.get(label)
+                if q:
+                    kpis.append(_kpi_line(tag, q.short, f"{q.price:,.2f}点"))
+
+    # --- edition-specific hard data ---
+    if edition_key == "morning":
+        try:
+            resp = httpx.get(THE_NUMBERS_URL, headers=DEFAULT_HEADERS, timeout=timeout, follow_redirects=True)
+            resp.raise_for_status()
+            heading, bo_rows = parse_the_numbers_html(resp.text, limit=10)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("The Numbers failed: %s", exc)
+            heading, bo_rows = "", []
+        if bo_rows:
+            lines = [f"## 【硬数据】The Numbers 北美日票房榜（{heading}）  <{THE_NUMBERS_URL}>"]
+            for r in bo_rows:
+                lines.append(
+                    f"- #{r.rank} {r.movie}｜日票房 {r.gross}｜较前日 {r.change_pct}｜影院数 {r.theaters}｜累计 {r.total_gross}｜上映第{r.days}天"
+                )
+            blocks.append("\n".join(lines))
+            extra_sources += 1
+            extra_items += len(bo_rows)
+            comparison = build_box_office_comparison(heading, bo_rows)
+            top = bo_rows[0]
+            kpis.append(_kpi_line("北美日冠", _money(_to_int(top.gross)), f"累计{_money(_to_int(top.total_gross))}"))
+    else:
+        paper_ctx = fetch_huggingface_daily_papers(timeout=timeout)
+        if paper_ctx.success:
+            blocks.append(f"## 【硬数据】{paper_ctx.source_name}\n{paper_ctx.formatted_context}")
+            extra_sources += 1
+            extra_items += paper_ctx.item_count
 
     results = collect_items(edition_key, timeout=timeout)
+
+    # GitHub Trending -> AI KPI candidate
+    for groups in results.values():
+        for spec, items in groups:
+            if spec.kind == "github_trending" and items:
+                best = None
+                for it in items:
+                    if _is_unsafe(it):
+                        continue
+                    m = re.search(r"今日 \+([\d,]+) Stars", it.summary)
+                    if m and (best is None or _to_int(m.group(1)) > best[0]):
+                        best = (_to_int(m.group(1)), m.group(1), it)
+                if best:
+                    kpis.append(_kpi_line("GitHub 今日飙升", f"+{best[1]}★", best[2].title.split("/")[-1][:14]))
+                break
+
+    # Evening: Douban structured rows (hard data + deterministic comparison table)
+    if edition_key == "evening":
+        for groups in results.values():
+            for spec, items in groups:
+                if spec.kind == "douban_nowplaying":
+                    try:
+                        resp = httpx.get(spec.url, headers=DEFAULT_HEADERS, timeout=timeout, follow_redirects=True)
+                        rows = parse_douban_rows(resp.text, 8)
+                    except Exception as exc:  # noqa: BLE001
+                        logger.warning("Douban structured fetch failed: %s", exc)
+                        rows = []
+                    comparison = build_douban_comparison(rows)
+                    if rows:
+                        best = max(rows, key=lambda r: r["score"])
+                        kpis.append(_kpi_line("豆瓣热映最高分", f"{best['score']}分", best["title"][:14]))
+
     text, n_sources, n_items = format_items(results)
     if text:
         blocks.append(text)
 
+    if kpis:
+        blocks.insert(0, "## 【KPI 候选】（首屏 kpis 必须从中挑 3 项，label/value/sub 原样使用，格式：label｜value｜sub）\n" + "\n".join(kpis))
+
     total_sources = n_sources + extra_sources
-    total_items = n_items + (dedicated.item_count if dedicated.success else 0)
+    total_items = n_items + extra_items
     if not blocks:
         return ScrapedContext(
             source_name="多源实抓",
@@ -388,4 +554,5 @@ def fetch_multi_source_context(edition_key: EditionKey, timeout: float = 20.0) -
         success=True,
         formatted_context="\n\n".join(blocks),
         item_count=total_items,
+        extras={"comparison": comparison, "kpi_candidates": kpis},
     )

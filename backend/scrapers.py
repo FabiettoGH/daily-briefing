@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import httpx
 from bs4 import BeautifulSoup
@@ -66,6 +66,7 @@ class ScrapedContext:
     success: bool
     formatted_context: str
     item_count: int
+    extras: dict = field(default_factory=dict)
 
 
 def _clean(text: str) -> str:

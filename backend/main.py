@@ -10,6 +10,7 @@ from datetime import date
 from backend.config import EditionKey, Settings, make_issue_id, now_beijing
 from backend.dedup import format_dedup_prompt_block, load_ledger, update_ledger
 from backend.generator import build_mock_briefing, generate_briefing
+from backend.postprocess import apply_postprocess, verify_briefing
 from backend.publisher import publish_edition
 from backend.renderer import render_briefing_html
 from backend.feeds import fetch_multi_source_context
@@ -80,9 +81,11 @@ def run_pipeline(
     if mock or skip_scrape:
         scraped_note = "离线演练模式" if mock else "跳过抓取"
         scraped_context = "（已跳过在线抓取）"
+        scraped_extras = {}
     else:
         scraped = fetch_multi_source_context(edition_key, timeout=cfg.http_timeout_seconds)
         scraped_context = scraped.formatted_context
+        scraped_extras = scraped.extras
         scraped_note = (
             f"{scraped.source_name} 实抓 {scraped.item_count} 条"
             if scraped.success
@@ -101,6 +104,9 @@ def run_pipeline(
             scraped_context=scraped_context,
             dedup_block=dedup_block,
         )
+        # 3b. Independent fact-check pass + deterministic fixes (real tables, source whitelist/URLs)
+        content = verify_briefing(cfg, content, scraped_context)
+        content = apply_postprocess(content, scraped_context, scraped_extras)
 
     # 4. Render 2.2 mobile full-width light HTML
     rendered_html = render_briefing_html(

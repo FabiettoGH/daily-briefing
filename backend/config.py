@@ -44,6 +44,7 @@ class Settings:
     archive_max_items: int = 14
     http_timeout_seconds: float = 20.0
     max_generation_attempts: int = 4
+    enable_verification: bool = True
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "Settings":
@@ -65,6 +66,7 @@ class Settings:
             gemini_model=model_env or DEFAULT_GEMINI_MODEL,
             enable_google_search=_parse_bool(os.getenv("ENABLE_GOOGLE_SEARCH"), False),
             site_base_url=raw_base,
+            enable_verification=_parse_bool(os.getenv("ENABLE_VERIFICATION"), True),
         )
 
 

@@ -7,23 +7,11 @@
       "date": "2026-12-14",
       "edition_key": "morning",
       "topics": [
-        "OpenAI 发布新旗舰模型 GPT-6.3 Astra 且 Mozilla 实测挖出 146 个漏洞",
-        "GitHub 工具 context-mode 爆火减少 Agent 99% 上下文冗余",
-        "Google Gemini API 费率翻倍与 Gemini Live 重构",
-        "三星 One UI 9.5 支持 WhatsApp 与 Telegram VoIP 系统通话录音",
-        "环球影业 2026 北美票房突破 20 亿美元与天使影业《公历元年》夺冠"
-      ]
-    },
-    {
-      "id": "2026-12-14-evening",
-      "date": "2026-12-14",
-      "edition_key": "evening",
-      "topics": [
-        "3D Coding 论文登顶 Hugging Face 今日论文榜单第一",
-        "Qwen4-35B-A3B 量化模型生态下载破千万与 ponytail 热门",
-        "古尔曼曝光苹果 iOS 28 多任务重构与 2027 智能眼镜蓝图",
-        "SK 海力士股价回撤近 60% 与 12 月 17 日减持 3.1 万股",
-        "复联毁灭日与沙丘3亚洲预售大爆发（韩国预售125万张）"
+        "OpenAI 未发布 AI 撰写 12 篇数学论文宣称证明 abc 猜想",
+        "开源项目 context-mode 插件沙盒隔离上下文 Star 增长",
+        "Anthropic 调研 49 万 Claude 用户呼吁 AI 安全",
+        "华为面向海外启动 EMUI 16 Beta 测试招募",
+        "北美周日票房 The Hunger Games 夺冠与维伦纽瓦谈邦德"
       ]
     }
   ]
