@@ -14,7 +14,7 @@ import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote
 
@@ -22,10 +22,12 @@ import httpx
 from bs4 import BeautifulSoup
 
 from backend.config import EditionKey
-from backend.market import fetch_market_snapshot, format_market_block
+from backend.market import fetch_market_snapshot, filter_noteworthy_quotes, format_market_block
 from backend.scrapers import (
     DEFAULT_HEADERS,
     THE_NUMBERS_URL,
+    THE_NUMBERS_WEEKEND_URL,
+    BoxOfficeRow,
     ScrapedContext,
     fetch_huggingface_daily_papers,
     parse_the_numbers_html,
@@ -248,10 +250,30 @@ def parse_douban_nowplaying(html_text: str, limit: int = 8) -> list[FeedItem]:
 # --------------------------------------------------------------------------- source plans
 
 
-def build_source_plan(edition_key: EditionKey) -> list[SourceSpec]:
+def build_source_plan(
+    edition_key: EditionKey,
+    reference_date: datetime | object | None = None,
+) -> list[SourceSpec]:
+    from datetime import date as _date
+
+    if reference_date is None:
+        from backend.config import now_beijing
+
+        ref_day = now_beijing().date()
+    elif isinstance(reference_date, datetime):
+        ref_day = reference_date.date()
+    elif isinstance(reference_date, _date):
+        ref_day = reference_date
+    else:
+        from backend.config import now_beijing
+
+        ref_day = now_beijing().date()
+
+    is_monday = ref_day.weekday() == 0
     gn = google_news_url
+
     if edition_key == "morning":
-        return [
+        plan = [
             # AI
             SourceSpec("AI", "OpenAI News", "https://openai.com/news/rss.xml", limit=4, max_age_hours=72),
             SourceSpec("AI", "Google DeepMind Blog", "https://deepmind.google/blog/rss.xml", limit=3, max_age_hours=96),
@@ -267,15 +289,31 @@ def build_source_plan(edition_key: EditionKey) -> list[SourceSpec]:
             SourceSpec("终端", "GSMArena", "https://www.gsmarena.com/rss-news-reviews.php3", limit=6),
             SourceSpec("终端", "Android Authority", "https://www.androidauthority.com/feed/", limit=5),
             SourceSpec("终端", "The Verge", "https://www.theverge.com/rss/index.xml", limit=5),
-            # Business
-            SourceSpec("商业", "美股科技股收盘", gn("(Nasdaq OR \"Wall Street\") stocks close tech when:1d"), limit=6),
+            # Business (focus on real business/chips/M&A/antitrust; stocks only when noteworthy)
+            SourceSpec(
+                "商业",
+                "全球科技商业/芯片/并购",
+                gn("(OpenAI OR Anthropic OR Nvidia OR Apple OR TSMC OR Meta) (earnings OR acquisition OR chip OR antitrust OR valuation) when:2d"),
+                limit=6,
+                max_age_hours=60,
+            ),
             SourceSpec("商业", "AI/反垄断/数据监管(欧美)", gn("(antitrust OR \"EU AI Act\" OR \"App Store\" OR privacy) regulation tech when:2d"), limit=5, max_age_hours=60),
             SourceSpec("商业", "Ars Technica", "https://arstechnica.com/feed/", limit=4),
-            # Film
-            SourceSpec("影视", "Deadline", "https://www.deadline.com/feed/", limit=6),
-            SourceSpec("影视", "Variety", "https://variety.com/feed/", limit=5),
+            # Film: Awards, Festivals, Critics Top-10 Lists & Industry Trade
+            SourceSpec("影视", "Next Best Picture (颁奖/影评人协会)", "https://www.nextbestpicture.com/feed", limit=6, max_age_hours=72),
+            SourceSpec("影视", "AwardsWatch (颁奖季/电影节)", "https://awardswatch.com/feed/", limit=6, max_age_hours=72),
+            SourceSpec("影视", "IndieWire Awards", "https://www.indiewire.com/c/awards/feed/", limit=5, max_age_hours=72),
+            SourceSpec("影视", "RogerEbert (年度十佳/影评)", "https://www.rogerebert.com/feed", limit=4, max_age_hours=96),
+            SourceSpec("影视", "The Film Stage (电影节/片单)", "https://thefilmstage.com/feed/", limit=4, max_age_hours=96),
+            SourceSpec("影视", "Deadline", "https://www.deadline.com/feed/", limit=5),
             SourceSpec("影视", "The Hollywood Reporter", "https://www.hollywoodreporter.com/feed/", limit=4),
         ]
+        if is_monday:
+            plan.append(
+                SourceSpec("影视", "周末票房汇总(新闻)", gn("(中国内地 OR 全球 OR 北美) 周末票房 when:2d", "zh"), limit=5, max_age_hours=60)
+            )
+        return plan
+
     return [
         # AI
         SourceSpec("AI", "GitHub Trending (今日)", "https://github.com/trending?since=daily", kind="github_trending", limit=8),
@@ -290,18 +328,37 @@ def build_source_plan(edition_key: EditionKey) -> list[SourceSpec]:
         SourceSpec("终端", "GSMArena", "https://www.gsmarena.com/rss-news-reviews.php3", limit=6),
         SourceSpec("终端", "9to5Google", "https://9to5google.com/feed/", limit=4),
         SourceSpec("终端", "新机发布/曝光(中文)", gn("手机 发布 OR 曝光 OR 系统更新 when:1d", "zh"), limit=6),
-        # Business
-        SourceSpec("商业", "港股/A股科技股收盘", gn("港股 恒生科技 收盘 when:1d", "zh"), limit=5),
-        SourceSpec("商业", "A股 收盘 科技", gn("A股 收盘 半导体 OR 人工智能 when:1d", "zh"), limit=4),
-        SourceSpec("商业", "日韩台科技股", gn("(Samsung OR TSMC OR Sony OR SK hynix) shares when:1d"), limit=5),
+        # Business (real tech business, chips, earnings & regulation; skip routine daily ticks)
+        SourceSpec(
+            "商业",
+            "科技商业/财报/芯片(中文)",
+            gn("(腾讯 OR 阿里 OR 小米 OR 华为 OR 字节 OR 百度 OR 半导体 OR 台积电) (财报 OR 融资 OR 并购 OR 芯片 OR 监管) when:2d", "zh"),
+            limit=6,
+            max_age_hours=60,
+        ),
+        SourceSpec(
+            "商业",
+            "日韩台半导体/供应链",
+            gn('(Samsung OR TSMC OR Sony OR "SK hynix") (chip OR earnings OR AI OR factory OR regulation) when:2d'),
+            limit=5,
+            max_age_hours=60,
+        ),
         SourceSpec("商业", "欧盟/亚太科技监管", gn("(EU OR Japan OR Korea OR India) tech regulation AI when:2d"), limit=5, max_age_hours=60),
         SourceSpec("商业", "BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", limit=4),
-        # Film
+        # Film: Douban word-of-mouth + Chinese/International Awards, Festivals & Top-10
         SourceSpec("影视", "豆瓣正在热映(按热度)", "https://movie.douban.com/cinema/nowplaying/shanghai/", kind="douban_nowplaying", limit=8, max_age_hours=0),
-        SourceSpec("影视", "中国内地票房/日榜(新闻)", gn("票房 日榜 OR 单日票房 OR 实时票房 when:2d", "zh"), limit=8, max_age_hours=60),
-        SourceSpec("影视", "中国/亚洲影市(英文)", gn("(China OR \"Hong Kong\" OR Japan OR Korea) box office when:2d"), limit=5, max_age_hours=60),
+        SourceSpec(
+            "影视",
+            "华语/国际电影节与颁奖(中文)",
+            gn('("金马奖" OR "金像奖" OR "金鸡奖" OR "戛纳电影节" OR "威尼斯电影节" OR "柏林电影节" OR "奥斯卡" OR "金球奖" OR "年度十佳") (提名 OR 获奖 OR 入围 OR 揭晓 OR 榜单) when:3d', "zh"),
+            limit=6,
+            max_age_hours=72,
+        ),
+        SourceSpec("影视", "Next Best Picture (国际颁奖/影评)", "https://www.nextbestpicture.com/feed", limit=4, max_age_hours=72),
+        SourceSpec("影视", "AwardsWatch (颁奖季/电影节)", "https://awardswatch.com/feed/", limit=4, max_age_hours=72),
+        SourceSpec("影视", "RogerEbert (年度十佳/影评)", "https://www.rogerebert.com/feed", limit=4, max_age_hours=96),
+        SourceSpec("影视", "IndieWire", "https://www.indiewire.com/feed/", limit=4, max_age_hours=60),
         SourceSpec("影视", "Variety", "https://variety.com/feed/", limit=4),
-        SourceSpec("影视", "Deadline", "https://www.deadline.com/feed/", limit=3),
     ]
 
 
@@ -387,23 +444,29 @@ def _to_int(text: str) -> int:
     return int(digits) if digits else 0
 
 
-def build_box_office_comparison(heading: str, rows: list) -> dict | None:
-    """Deterministic NA daily top-5 table (no LLM involvement)."""
+def build_box_office_comparison(heading: str, rows: list, *, weekend: bool = False) -> dict | None:
+    """Deterministic NA box-office top-5 table (weekend wrap or special anomaly)."""
     top = [(r, _to_int(r.gross)) for r in rows[:5]]
     top = [(r, g) for r, g in top if g > 0]
     if len(top) < 3:
         return None
     biggest = top[0][1]
-    m = re.search(r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+([A-Za-z]+ \d{1,2}, \d{4})", heading or "")
+    m = re.search(r"([A-Za-z]+ \d{1,2}, \d{4})", heading or "")
     when = ""
     if m:
         try:
             when = datetime.strptime(m.group(1), "%B %d, %Y").strftime("%m-%d")
         except ValueError:
             when = ""
+    if weekend:
+        title = f"北美周末票房 Top{len(top)}" + (f" · {when}周末" if when else "")
+        source = "The Numbers · 北美周末榜"
+    else:
+        title = f"北美日票房 Top{len(top)}" + (f" · {when}" if when else "")
+        source = "The Numbers · 北美日榜"
     return {
-        "title": f"北美日票房 Top{len(top)}" + (f" · {when}" if when else ""),
-        "source": "The Numbers · 北美日榜",
+        "title": title,
+        "source": source,
         "rows": [
             {
                 "name": r.movie[:60],
@@ -414,6 +477,36 @@ def build_box_office_comparison(heading: str, rows: list) -> dict | None:
             for r, g in top
         ],
     }
+
+
+BOX_OFFICE_MILESTONES: tuple[int, ...] = (
+    1_000_000_000,
+    500_000_000,
+    300_000_000,
+    200_000_000,
+    100_000_000,
+)
+
+
+def find_noteworthy_box_office(rows: list[BoxOfficeRow]) -> list[str]:
+    """Detect genuinely special box-office milestones, huge debuts, or surges on non-weekend days."""
+    reasons: list[str] = []
+    for idx, row in enumerate(rows[:5]):
+        gross = _to_int(row.gross)
+        total = _to_int(row.total_gross)
+        days = _to_int(row.days)
+        if gross > 0 and total > 0:
+            for m in BOX_OFFICE_MILESTONES:
+                if (total - gross) < m <= total:
+                    reasons.append(f"{row.movie} 累计票房突破 {_money(m)}")
+                    break
+        if idx == 0 and 0 < days <= 3 and gross >= 15_000_000:
+            reasons.append(f"新片 {row.movie} 单日开画冲至 {_money(gross)}")
+        if idx < 3 and gross >= 3_000_000:
+            pct_m = re.match(r"^\+\s*(\d+)%", (row.change_pct or "").strip())
+            if pct_m and int(pct_m.group(1)) >= 50:
+                reasons.append(f"{row.movie} 单日环比大涨 {row.change_pct}")
+    return reasons
 
 
 def build_douban_comparison(rows: list[dict]) -> dict | None:
@@ -443,64 +536,113 @@ def _kpi_line(label: str, value: str, sub: str) -> str:
     return f"- {label}｜{value}｜{sub}"
 
 
-def fetch_multi_source_context(edition_key: EditionKey, timeout: float = 20.0) -> ScrapedContext:
-    """Collect all real-time sources, hard data (market/box office/papers) and KPI candidates."""
+def fetch_multi_source_context(
+    edition_key: EditionKey,
+    timeout: float = 20.0,
+    reference_date: date | None = None,
+) -> ScrapedContext:
+    """Collect real-time sources, significance-gated market/box-office data, awards, and KPIs."""
+    from backend.config import now_beijing
+
+    ref_day = reference_date or now_beijing().date()
+    is_weekend_summary = edition_key == "morning" and ref_day.weekday() == 0
+
     blocks: list[str] = []
     extra_sources = 0
     extra_items = 0
     kpis: list[str] = []
     comparison: dict | None = None
 
-    # --- market snapshot (hard numbers) ---
+    # --- 1. Market snapshot: ONLY surface if index >= +-1.5% or stock >= +-3.0% ---
     quotes = fetch_market_snapshot(edition_key, timeout=timeout)
-    market_block = format_market_block(quotes)
+    noteworthy_quotes = filter_noteworthy_quotes(quotes)
+    market_block = format_market_block(quotes, only_noteworthy=True)
     if market_block:
         blocks.append(market_block)
         extra_sources += 1
-        extra_items += len(quotes)
-        by_label = {q.label: q for q in quotes}
-        if edition_key == "morning":
-            for label, tag in (("纳斯达克综合指数", "纳指收盘"), ("标普500", "标普收盘"), ("英伟达", "英伟达收盘")):
-                q = by_label.get(label)
-                if q:
-                    kpis.append(_kpi_line(tag, q.short, f"{q.price:,.2f} · {q.as_of[5:10]}"))
-        else:
-            for label, tag in (("恒生科技指数", "恒生科技"), ("上证指数", "上证指数"), ("创业板指", "创业板指")):
-                q = by_label.get(label)
-                if q:
-                    kpis.append(_kpi_line(tag, q.short, f"{q.price:,.2f}点"))
+        extra_items += len(noteworthy_quotes)
+        for q in noteworthy_quotes[:2]:
+            kpis.append(_kpi_line(q.label[:10], q.short, f"{q.price:,.2f} · 显著异动"))
+    else:
+        blocks.append(
+            "## 【行情策略】今日海内外主要指数与追踪科技股涨跌幅均平淡（指数 <±1.5%、个股 <±3.0%），"
+            "暂无值得播报的股市异动，请勿在正文或看板编造或硬凑常规收盘涨跌。"
+        )
 
-    # --- edition-specific hard data ---
+    # --- 2. Edition-specific hard data ---
     if edition_key == "morning":
+        chart_url = THE_NUMBERS_WEEKEND_URL if is_weekend_summary else THE_NUMBERS_URL
         try:
-            resp = httpx.get(THE_NUMBERS_URL, headers=DEFAULT_HEADERS, timeout=timeout, follow_redirects=True)
+            resp = httpx.get(chart_url, headers=DEFAULT_HEADERS, timeout=timeout, follow_redirects=True)
             resp.raise_for_status()
             heading, bo_rows = parse_the_numbers_html(resp.text, limit=10)
         except Exception as exc:  # noqa: BLE001
-            logger.warning("The Numbers failed: %s", exc)
+            logger.warning("The Numbers failed (%s): %s", chart_url, exc)
             heading, bo_rows = "", []
-        if bo_rows:
-            lines = [f"## 【硬数据】The Numbers 北美日票房榜（{heading}）  <{THE_NUMBERS_URL}>"]
+
+        if is_weekend_summary and not bo_rows:
+            # Fallback to daily chart on Monday if weekend page is temporarily unavailable
+            try:
+                resp = httpx.get(THE_NUMBERS_URL, headers=DEFAULT_HEADERS, timeout=timeout, follow_redirects=True)
+                resp.raise_for_status()
+                heading, bo_rows = parse_the_numbers_html(resp.text, limit=10)
+                chart_url = THE_NUMBERS_URL
+            except Exception:  # noqa: BLE001
+                pass
+
+        if is_weekend_summary and bo_rows:
+            is_wknd = chart_url == THE_NUMBERS_WEEKEND_URL
+            label_prefix = "周末票房" if is_wknd else "日票房"
+            lines = [f"## 【硬数据 · 每周一次周末票房汇总】The Numbers 北美{label_prefix}榜（{heading}）  <{chart_url}>"]
             for r in bo_rows:
                 lines.append(
-                    f"- #{r.rank} {r.movie}｜日票房 {r.gross}｜较前日 {r.change_pct}｜影院数 {r.theaters}｜累计 {r.total_gross}｜上映第{r.days}天"
+                    f"- #{r.rank} {r.movie}｜{label_prefix} {r.gross}｜变动 {r.change_pct}｜影院数 {r.theaters}｜累计 {r.total_gross}｜上映第{r.days}天"
                 )
             blocks.append("\n".join(lines))
             extra_sources += 1
             extra_items += len(bo_rows)
-            comparison = build_box_office_comparison(heading, bo_rows)
+            comparison = build_box_office_comparison(heading, bo_rows, weekend=is_wknd)
             top = bo_rows[0]
-            kpis.append(_kpi_line("北美日冠", _money(_to_int(top.gross)), f"累计{_money(_to_int(top.total_gross))}"))
+            kpis.append(_kpi_line("周末北美冠军", _money(_to_int(top.gross)), f"累计{_money(_to_int(top.total_gross))}"))
+        elif bo_rows:
+            anomalies = find_noteworthy_box_office(bo_rows)
+            if anomalies:
+                lines = [
+                    f"## 【硬数据 · 特别票房异动】{'；'.join(anomalies)}（{heading}）  <{THE_NUMBERS_URL}>"
+                ]
+                for r in bo_rows[:5]:
+                    lines.append(
+                        f"- #{r.rank} {r.movie}｜日票房 {r.gross}｜较前日 {r.change_pct}｜累计 {r.total_gross}｜上映第{r.days}天"
+                    )
+                blocks.append("\n".join(lines))
+                extra_sources += 1
+                extra_items += min(5, len(bo_rows))
+                comparison = build_box_office_comparison(heading, bo_rows, weekend=False)
+                top = bo_rows[0]
+                kpis.append(_kpi_line("特别票房异动", _money(_to_int(top.gross)), f"累计{_money(_to_int(top.total_gross))}"))
+            else:
+                blocks.append(
+                    "## 【票房策略】今日非周末票房汇总日（仅周一早报统一汇总），且北美院线暂无破纪录/破亿大关等特别票房异动，"
+                    "请跳过常规单日票房流水账，影视板块聚焦颁奖季提名获奖、电影节与年度十佳榜单。"
+                )
+        elif not is_weekend_summary:
+            blocks.append(
+                "## 【票房策略】非周末票房汇总日请跳过常规单日票房流水账，影视板块聚焦颁奖季/电影节/年度十佳榜单。"
+            )
     else:
         paper_ctx = fetch_huggingface_daily_papers(timeout=timeout)
         if paper_ctx.success:
             blocks.append(f"## 【硬数据】{paper_ctx.source_name}\n{paper_ctx.formatted_context}")
             extra_sources += 1
             extra_items += paper_ctx.item_count
+            up_m = re.search(r"Upvotes:\s*(\d+)\)\n\s*- ([^\n]+)", paper_ctx.formatted_context)
+            if up_m:
+                kpis.append(_kpi_line("HF 今日热门论文", f"+{up_m.group(1)}赞", up_m.group(2).strip()[:14]))
 
-    results = collect_items(edition_key, timeout=timeout)
+    plan = build_source_plan(edition_key, reference_date=ref_day)
+    results = collect_items(edition_key, timeout=timeout, plan=plan)
 
-    # GitHub Trending -> AI KPI candidate
+    # AI KPI candidates: GitHub Trending & Hugging Face Trending Models
     for groups in results.values():
         for spec, items in groups:
             if spec.kind == "github_trending" and items:
@@ -513,9 +655,24 @@ def fetch_multi_source_context(edition_key: EditionKey, timeout: float = 20.0) -
                         best = (_to_int(m.group(1)), m.group(1), it)
                 if best:
                     kpis.append(_kpi_line("GitHub 今日飙升", f"+{best[1]}★", best[2].title.split("/")[-1][:14]))
-                break
+            elif spec.kind == "hf_models" and items:
+                top_hf = items[0]
+                m = re.search(r"Likes (\d+)", top_hf.summary)
+                likes_txt = f"{int(m.group(1)):,}赞" if m else "热门趋势"
+                kpis.append(_kpi_line("HF 开源榜首", likes_txt, top_hf.title.split("/")[-1][:14]))
 
-    # Evening: Douban structured rows (hard data + deterministic comparison table)
+    # Film Awards / Festivals KPI candidate (useful on non-box-office days)
+    film_groups = results.get("影视", [])
+    award_items = [
+        it
+        for spec, items in film_groups
+        if any(k in spec.name for k in ("颁奖", "影评", "十佳", "电影节"))
+        for it in items
+    ]
+    if award_items:
+        kpis.append(_kpi_line("奖季与十佳风向", f"{len(award_items)}条新讯", "影评协会/电影节榜单"))
+
+    # Evening: Douban structured rows (word-of-mouth rating table, not daily box office)
     if edition_key == "evening":
         for groups in results.values():
             for spec, items in groups:
@@ -540,7 +697,7 @@ def fetch_multi_source_context(edition_key: EditionKey, timeout: float = 20.0) -
 
     total_sources = n_sources + extra_sources
     total_items = n_items + extra_items
-    if not blocks:
+    if total_items == 0:
         return ScrapedContext(
             source_name="多源实抓",
             source_url="",

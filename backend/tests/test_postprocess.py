@@ -53,3 +53,52 @@ def test_unsupported_numbers_flagged():
     assert any("1,240" in f or "1240" in f or "22%" in f or "11%" in f for f in flagged)
     assert "168" not in flagged
     assert "https://a.com/x" in context_urls("see <https://a.com/x/> ok")
+
+
+def test_market_significance_filter_skips_quiet_days():
+    from backend.market import Quote, filter_noteworthy_quotes, format_market_block
+
+    quiet = [
+        Quote("纳斯达克综合指数", 23587.96, 253.62, 1.09, "2026-12-11", True),
+        Quote("英伟达", 127.53, 1.96, 1.56, "2026-12-11", False),
+    ]
+    assert filter_noteworthy_quotes(quiet) == []
+    assert format_market_block(quiet, only_noteworthy=True) == ""
+
+    volatile = [
+        Quote("纳斯达克综合指数", 22900.0, -450.0, -1.93, "2026-12-15", True),
+        Quote("英伟达", 120.0, -5.2, -4.15, "2026-12-15", False),
+        Quote("苹果", 230.0, 1.0, 0.44, "2026-12-15", False),
+    ]
+    kept = filter_noteworthy_quotes(volatile)
+    assert [q.label for q in kept] == ["纳斯达克综合指数", "英伟达"]
+    block = format_market_block(volatile, only_noteworthy=True)
+    assert "显著异动" in block and "苹果" not in block
+
+
+def test_weekend_comparison_and_optional_empty_table():
+    from backend.models import LensItem
+    from backend.renderer import render_briefing_html
+
+    wknd = build_box_office_comparison("Weekend Domestic Box Office December 11, 2026", _rows(), weekend=True)
+    assert wknd["title"] == "北美周末票房 Top4 · 12-11周末"
+    assert wknd["source"] == "The Numbers · 北美周末榜"
+
+    award_item = LensItem(
+        title="影评人协会公布年度最佳榜单",
+        fact="芝加哥影评人协会与波士顿影评人协会公布年度获奖名单并引发奖季热议。",
+        lens_tag="年度十佳",
+        lens_analysis="独立作者电影在今年影评人奖季明显占优，各大前哨战风向更看重导演调度与文本深度。",
+    )
+    assert award_item.lens_tag == "颁奖影展"
+
+    content = build_mock_briefing("morning", "2026-12-15")
+    content.film_section.comparison_rows = []
+    html = render_briefing_html(
+        content,
+        issue_id="2026-12-15-morning",
+        edition_key="morning",
+        date_str="2026-12-15",
+        updated_at="2026-12-15T08:30:00+08:00",
+    )
+    assert 'class="card bar-card"' not in html

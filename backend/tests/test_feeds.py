@@ -79,8 +79,42 @@ def test_format_items_drops_nsfw_and_counts():
     assert "Hentai" not in text and n_sources == 1 and n_items == 1
 
 
-def test_source_plans_have_all_sections_and_no_na_box_office_in_evening():
+def test_source_plans_have_all_sections_awards_and_weekend_box_office():
+    monday = datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc).date()
+    tuesday = datetime(2026, 12, 15, 9, 0, tzinfo=timezone.utc).date()
     for ed in ("morning", "evening"):
-        sections = {s.section for s in build_source_plan(ed)}
+        plan = build_source_plan(ed, reference_date=tuesday)
+        sections = {s.section for s in plan}
         assert sections == {"AI", "终端", "商业", "影视"}
+        film_names = " ".join(s.name for s in plan if s.section == "影视")
+        assert "颁奖" in film_names
+        biz_names = " ".join(s.name for s in plan if s.section == "商业")
+        assert "收盘" not in biz_names
+
+    mon_morning = build_source_plan("morning", reference_date=monday)
+    tue_morning = build_source_plan("morning", reference_date=tuesday)
+    assert any("周末票房" in s.name for s in mon_morning)
+    assert not any("周末票房" in s.name for s in tue_morning)
     assert google_news_url("a b").startswith("https://news.google.com/rss/search?q=a%20b")
+
+
+def test_find_noteworthy_box_office_triggers_only_on_special_events():
+    from backend.feeds import find_noteworthy_box_office
+    from backend.scrapers import BoxOfficeRow
+
+    routine = [
+        BoxOfficeRow("1", "Hunger Games", "-", "$3,695,000", "-35%", "3,405", "$1,085", "$289,855,000", "24"),
+        BoxOfficeRow("2", "Focker In-Law", "-", "$1,800,000", "-30%", "3,293", "$546", "$63,850,000", "19"),
+    ]
+    assert find_noteworthy_box_office(routine) == []
+
+    milestone = [
+        BoxOfficeRow("1", "Mega Hit", "-", "$4,500,000", "-12%", "3,500", "$1,285", "$301,200,000", "18"),
+    ]
+    reasons = find_noteworthy_box_office(milestone)
+    assert any("$300.00M" in r for r in reasons)
+
+    big_debut = [
+        BoxOfficeRow("1", "Blockbuster", "-", "$18,200,000", "+22%", "4,100", "$4,439", "$24,500,000", "2"),
+    ]
+    assert any("单日开画" in r for r in find_noteworthy_box_office(big_debut))

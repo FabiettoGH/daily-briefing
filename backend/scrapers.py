@@ -18,6 +18,7 @@ from backend.config import EditionKey
 logger = logging.getLogger(__name__)
 
 THE_NUMBERS_URL = "https://www.the-numbers.com/daily-box-office-chart"
+THE_NUMBERS_WEEKEND_URL = "https://www.the-numbers.com/weekend-box-office-chart"
 HF_PAPERS_URL = "https://huggingface.co/papers"
 HF_PAPERS_API_URL = "https://huggingface.co/api/daily_papers"
 
@@ -106,7 +107,7 @@ def parse_the_numbers_html(html_text: str, limit: int = 10) -> tuple[str, list[B
 
     c_title = _col("title", "movie")
     c_gross = _col("gross") if header_cells and header_cells[_col("gross") or 0].startswith("gross") else None
-    c_daily = _col("daily change", "%yd")
+    c_daily = _col("daily change", "weekly change", "%yd", "%lw")
     c_theaters = _col("theaters") if _col("theaters") is not None and "average" not in header_cells[_col("theaters")] else None
     c_avg = _col("average", "per theater")
     c_total = _col("total")

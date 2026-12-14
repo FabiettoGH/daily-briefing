@@ -90,7 +90,11 @@ def run_pipeline(
         scraped_context = "（已跳过在线抓取）"
         scraped_extras = {}
     else:
-        scraped = fetch_multi_source_context(edition_key, timeout=cfg.http_timeout_seconds)
+        scraped = fetch_multi_source_context(
+            edition_key,
+            timeout=cfg.http_timeout_seconds,
+            reference_date=reference_date,
+        )
         scraped_context = scraped.formatted_context
         scraped_extras = scraped.extras
         scraped_note = (

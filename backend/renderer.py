@@ -599,11 +599,15 @@ def render_briefing_html(
       <h2 class="section-head">🎬 影视与文娱工业全景</h2>
       {_render_film_badges(content.film_section.badges)}
       {film_cards}
-      {_render_progress_table(
-          content.film_section.comparison_title,
-          content.film_section.comparison_source,
-          content.film_section.comparison_rows,
-      )}
+      {
+          _render_progress_table(
+              content.film_section.comparison_title,
+              content.film_section.comparison_source,
+              content.film_section.comparison_rows,
+          )
+          if content.film_section.comparison_rows
+          else ""
+      }
     </section>
 
     <footer class="footer">

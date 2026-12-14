@@ -10,10 +10,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.config import EditionKey
 
-LensTag = Literal["工作流重塑", "交互范式", "商业合规", "终端卡位", "档期口碑"]
+LensTag = Literal["工作流重塑", "交互范式", "商业合规", "终端卡位", "档期口碑", "颁奖影展"]
 BadgeTone = Literal["gold", "green", "blue", "red", "slate"]
 
-LENS_TAGS: tuple[str, ...] = ("工作流重塑", "交互范式", "商业合规", "终端卡位", "档期口碑")
+LENS_TAGS: tuple[str, ...] = ("工作流重塑", "交互范式", "商业合规", "终端卡位", "档期口碑", "颁奖影展")
 
 _HTTP_SCHEMES = {"http", "https"}
 
@@ -76,7 +76,7 @@ class LensItem(BaseModel):
 
     title: str = Field(..., min_length=4, max_length=70, description="资讯短标题")
     fact: str = Field(..., min_length=20, max_length=320, description="客观事实速递")
-    lens_tag: LensTag = Field(..., description="胶囊标签，四选一")
+    lens_tag: LensTag = Field(..., description="胶囊标签")
     lens_analysis: str = Field(..., min_length=15, max_length=140, description="对应标签视角下的深度洞察")
     metric_badge: str | None = Field(
         default=None,
@@ -97,6 +97,8 @@ class LensItem(BaseModel):
         if raw in LENS_TAGS:
             return raw
         # Fallback mapping for slight model phrasing variations
+        if any(k in raw for k in ("颁奖", "获奖", "提名", "影展", "电影节", "十佳", "榜单", "奖季")):
+            return "颁奖影展"
         if "口碑" in raw or "档期" in raw or "票房" in raw or "影" in raw:
             return "档期口碑"
         if "交互" in raw:
@@ -224,9 +226,9 @@ class FilmSection(BaseModel):
 
     badges: list[FilmBadge] = Field(default_factory=list, min_length=2, max_length=5)
     items: list[LensItem] = Field(..., min_length=2, max_length=3)
-    comparison_title: str = Field(..., min_length=4, max_length=40)
-    comparison_source: str = Field(..., min_length=2, max_length=48)
-    comparison_rows: list[FilmBarRow] = Field(..., min_length=3, max_length=6)
+    comparison_title: str = Field(default="", max_length=40)
+    comparison_source: str = Field(default="", max_length=48)
+    comparison_rows: list[FilmBarRow] = Field(default_factory=list, max_length=6)
 
     @field_validator("comparison_title", "comparison_source", mode="before")
     @classmethod

@@ -114,11 +114,30 @@ def fetch_market_snapshot(edition_key: EditionKey, timeout: float = 15.0) -> lis
         return []
 
 
-def format_market_block(quotes: list[Quote]) -> str:
+INDEX_PCT_THRESHOLD = 1.5
+STOCK_PCT_THRESHOLD = 3.0
+
+
+def is_noteworthy_quote(q: Quote) -> bool:
+    """Return True only when an index moves >=1.5% or a tracked stock moves >=3.0%."""
+    threshold = INDEX_PCT_THRESHOLD if q.is_index else STOCK_PCT_THRESHOLD
+    return abs(q.pct) >= threshold
+
+
+def filter_noteworthy_quotes(quotes: list[Quote]) -> list[Quote]:
+    return [q for q in quotes if is_noteworthy_quote(q)]
+
+
+def format_market_block(quotes: list[Quote], *, only_noteworthy: bool = True) -> str:
     if not quotes:
         return ""
-    lines = ["## 【硬数据】行情快照（腾讯行情，价格为所列时间点的最新价/收盘价，时间为该市场当地时间）"]
-    for q in quotes:
+    selected = filter_noteworthy_quotes(quotes) if only_noteworthy else quotes
+    if not selected:
+        return ""
+    lines = [
+        "## 【硬数据 · 今日股市显著异动】（腾讯行情，已触发显著波动阈值：指数 ≥±1.5% / 个股 ≥±3.0%，时间为当地市场时间）"
+    ]
+    for q in selected:
         sign = "+" if q.change >= 0 else ""
         lines.append(f"- {q.label}：{q.price:,.2f}（{sign}{q.change:,.2f}，{q.short}）截至 {q.as_of}")
     return "\n".join(lines)
