@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>每日科技与影视晚报 · 2026-12-14</title>
+  <style>
+    /* 2.2 现代移动端全宽精排版：无最外层硬边框，板块与卡片统一 14px 内边距，纯浅色高对比 */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: #F8FAFC;
+      color: #334155;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      word-break: break-word;
+    }
+    .page-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: none;
+    }
+    .masthead {
+      background: #FFFFFF;
+      padding: 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .edition-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #EDE9FE;
+      color: #6D28D9;
+    }
+    .issue-date {
+      font-size: 12px;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .masthead-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+    }
+    .section {
+      padding: 14px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    /* 1. 首屏 3 列横向数字看板 table */
+    .kpi-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px 12px -8px;
+      width: calc(100% + 16px);
+    }
+    .kpi-cell {
+      width: 33.33%;
+      vertical-align: top;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #64748B;
+    }
+    .hl-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .hl-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .hl-item:first-child { padding-top: 0; }
+    .hl-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .hl-num {
+      flex: 0 0 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .hl-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #0F172A;
+      font-weight: 500;
+    }
+    /* 通用资讯卡片 */
+    .card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .card:last-child { margin-bottom: 0; }
+    .headline-card {
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 55%);
+      border-left: 4px solid #2563EB;
+    }
+    .headline-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2563EB;
+      margin-bottom: 6px;
+    }
+    .item-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .metric-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .fact-p {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .fact-label {
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .lens-box {
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .lens-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: baseline;
+    }
+    .lens-text {
+      color: #334155;
+    }
+    .src-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .src-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563EB;
+      text-decoration: none;
+      background: #EFF6FF;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    /* 3. ColorOS 竞品对标与 OS 规划启示 */
+    .insight-card {
+      background: #F0FDF4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      border-left: 4px solid #16A34A;
+    }
+    .insight-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #14532D;
+      margin-bottom: 10px;
+    }
+    .insight-row {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .insight-row:last-child { margin-bottom: 0; }
+    .insight-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .tag-action { background: #DBEAFE; color: #1E40AF; }
+    .tag-pain { background: #FEE2E2; color: #991B1B; }
+    .tag-reuse { background: #DCFCE7; color: #166534; }
+    /* 5. 影视徽章与进度条对比表 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .film-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar-card {
+      margin-top: 10px;
+    }
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .bar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .bar-source {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .bar-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .bar-table td {
+      padding: 7px 0;
+      border-top: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+    .bar-table tr:first-child td { border-top: none; }
+    .bar-name-col {
+      width: 38%;
+      padding-right: 8px !important;
+    }
+    .bar-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .bar-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .bar-track-col {
+      width: 39%;
+      padding-right: 8px !important;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);
+      border-radius: 999px;
+    }
+    .bar-val-col {
+      width: 23%;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .footer {
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body data-issue-id="2026-12-14-evening" data-layout-version="2.2">
+  <div class="page-wrap">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="edition-pill">🌆 晚报</span>
+        <span class="issue-date">2026-12-14 · 更新 10:02 BJT</span>
+      </div>
+      <h1 class="masthead-title">每日科技与影视晚报</h1>
+    </header>
+
+    <section class="section" id="sec-dashboard">
+      <h2 class="section-head">⚡ 首屏数字看板 &amp; 核心速读</h2>
+      
+    <table class="kpi-table" role="presentation" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="kpi-cell">
+          <div class="kpi-label">恒生科技</div>
+          <div class="kpi-value">+1.74%</div>
+          <div class="kpi-sub">3,622.04点</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">GitHub 今日飙升</div>
+          <div class="kpi-value">+1,316★</div>
+          <div class="kpi-sub">ponytail</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">豆瓣热映最高分</div>
+          <div class="kpi-value">8.9分</div>
+          <div class="kpi-sub">生日快乐</div>
+        </td></tr>
+    </table>
+      <div class="hl-card">
+        <ol class="hl-list">
+        <li class="hl-item">
+          <span class="hl-num">1</span>
+          <span class="hl-text">Hugging Face 今日论文榜出炉，3D 编码与开放世界机器人智能体论文领跑社区关注热度。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">2</span>
+          <span class="hl-text">特斯拉向北美车主推送假日更新，车辆系统升级至新版本并新增手机钥匙防盗功能。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">3</span>
+          <span class="hl-text">青春爱情电影偷偷藏不住首日票房达 764 万元，机构预测其内地总票房 2300 万元。</span>
+        </li></ol>
+      </div>
+    </section>
+
+    <section class="section" id="sec-ai">
+      <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
+      
+    <article class="card headline-card">
+      <div class="headline-kicker">🌟 AI 头条主卡</div>
+      <h3 class="item-title">Hugging Face 今日论文榜出炉：3D 编程与具身 Agent 论文领跑社区热度</h3>
+      <div class="metric-pill">📊 HF Daily Papers #1 · 136 Upvotes</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>2026 年 12 月 14 日 Hugging Face Daily Papers 显示，《3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications》以 136 票登顶榜首；面向实时开放世界机器人使用的《PyRUA-Coder 1.0》以 97 票位居第二，《Object Anchor》以 95 票居第三。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">端侧具身与空间表征模型持续走热，将加速多模态交互从二维像素向三维物理环境控制落地演进。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/papers/2612.17181" target="_blank" rel="noopener noreferrer">Hugging Face Daily Papers ↗</a><a class="src-link" href="https://huggingface.co/papers/2612.17172" target="_blank" rel="noopener noreferrer">Hugging Face Daily Papers ↗</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">GitHub 热门：ponytail 单日获超千星，主打极简代码生成策略</h3>
+      <div class="metric-pill">📊 GitHub Trending · +1,316 Stars</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>JavaScript 开源项目 ponytail 今日在 GitHub 飙升 1,316 颗星，项目累计获得 212,068 颗星。该项目定位为让 AI 代理采取极简策略，主打不写冗余代码的极简开发思路。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">开发者对盲目堆砌代码的 Agent 产生疲劳，以减少无用输出为导向的极简代理逻辑有望提升协同效率。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://github.com/DietrichGebert/ponytail" target="_blank" rel="noopener noreferrer">GitHub Trending ↗</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">轻量端侧开源活跃：Qwen4-35B-A3B 量化版与 Nanbeige 3B 引发下载潮</h3>
+      <div class="metric-pill">📊 HF 热门 · 2846 万次下载</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Hugging Face 热门模型榜上，unsloth 开源的 Qwen4-35B-A3B-GGUF 下载量突破 2,846 万次，原版获 9,307 点赞；同时轻量级文本生成模型 Nanbeige4.3-3B 获 1,380 点赞，下载量超 1 万次。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">端侧量化方案与 3B 级别小模型成熟度提升，显著降低了个人工作流与轻量化设备的本地推理门槛。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a><a class="src-link" href="https://huggingface.co/Nanbeige/Nanbeige4.3-3B" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-terminal">
+      <h2 class="section-head">📱 智能终端与竞品情报</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">特斯拉推送 2026 假日更新：北美 AI4 车型获 FSD V15.1.1 与车钥匙防盗</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>特斯拉于 12 月 13 日起向北美 AI4 车辆推送 2026 假日更新，附带 FSD V15.1.1 并新增家庭车库到达选项；同时更新引入 Grok 代发短信与静止手机防盗检测，静止手机将阻止车辆启动以防中继攻击。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">车端将传感器与手机静止状态深度绑定，为跨终端防中继盗窃提供了软硬件协同的新思路。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.ithome.com/1/041/340.htm" target="_blank" rel="noopener noreferrer">IT之家 ↗</a><a class="src-link" href="https://www.ithome.com/1/041/301.htm" target="_blank" rel="noopener noreferrer">IT之家 ↗</a></div>
+    </article>
+      
+    <div class="insight-card">
+      <div class="insight-title">📱 竞品对标与 OS 规划启示</div>
+      <div class="insight-row">
+        <span class="insight-tag tag-action">竞品动作</span>
+        <span class="insight-body">特斯拉通过车端检测手机钥匙是否处于静止状态，直接联动车辆启动鉴权以防御中继攻击。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-pain">海外痛点</span>
+        <span class="insight-body">纯依赖静止检测可能在副驾或后排静置设备时误触限制，带来海外高频用车场景下的误判痛点。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-reuse">ColorOS 可复用</span>
+        <span class="insight-body">ColorOS 可在智慧车联中结合穿戴设备与手机微动传感器，建立多设备融合的动态安全信标协议。</span>
+      </div>
+    </div>
+    </section>
+
+    <section class="section" id="sec-business">
+      <h2 class="section-head">🌐 科技商业与跨国合规</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">港股科技股早盘拉升：恒生科技涨 1.74%，腾讯与小米均涨近 2%</h3>
+      <div class="metric-pill">📊 恒科 +1.74% · 腾讯 +2.02%</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>截至 2026 年 12 月 14 日 09:47，恒生指数报 22,282.18 点（+0.25%），恒生科技指数报 3,622.04 点（+1.74%）。个股方面，腾讯控股报 354.20 港元（+2.02%），小米集团-W 报 24.54 港元（+1.83%），阿里巴巴-W 报 85.65 港元（+1.48%）。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">核心科技权重股早盘同步走高，反映出市场对平台企业在终端与 AI 软件整合进程中的阶段性关注。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.jiemian.com/article/15442436.html" target="_blank" rel="noopener noreferrer">腾讯行情 ↗</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">存储巨头竞争加剧：三星 HBM 市场份额升至 35%，缩窄与 SK 海力士差距</h3>
+      <div class="metric-pill">📊 HBM 份额 35% · 差距 9%</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>首尔经济与 Businesskorea 报道显示，三星电子在 HBM 市场的份额攀升至 35%，与行业领先者 SK 海力士的差距缩小至 9 个百分点。受半导体行情回暖拉动，早盘三星电子股价涨超 1%，SK 海力士涨超 3%。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">HBM 市场双雄差距收窄，不仅加剧了高带宽存储竞争，还可能缓解 AI 算力芯片侧的上游供应链交付压力。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://en.sedaily.com/society/2026/12/14/samsungs-hbm-share-climbs-to-35-percent-narrowing-gap-with" target="_blank" rel="noopener noreferrer">Seoul Economic Daily ↗</a><a class="src-link" href="https://www.businesskorea.co.kr/news/articleView.html?idxno=283610" target="_blank" rel="noopener noreferrer">Businesskorea ↗</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-film">
+      <h2 class="section-head">🎬 影视与文娱工业全景</h2>
+      <div class="badge-row"><span class="film-badge" style="background:#FEF3C7;color:#92400E;">豆瓣 8.9</span><span class="film-badge" style="background:#DBEAFE;color:#1E40AF;">档期黑马</span><span class="film-badge" style="background:#DCFCE7;color:#166534;">口碑领跑</span></div>
+      
+    <article class="card">
+      
+      <h3 class="item-title">国产爱情片《偷偷藏不住》首日票房达 764 万，预测总票房 2300 万</h3>
+      <div class="metric-pill">📊 首日 764 万元</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>根据内地票房数据，青春爱情电影《偷偷藏不住》上映首日收获 764 万元票房，预测其总票房为 2300 万元。同档期动画《河狸变身计划》在无知名 IP 背景下亦登顶新片票房榜单。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">轻量题材影片开画依靠核心受众支撑，但受限于破圈口碑不足，长线票房增长空间较为有限。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://m.sohu.com/a/1114073739_114941/?pvid=000115_3w_a&amp;scm=thor.544_14-200000.0.0-0-0-0-0" target="_blank" rel="noopener noreferrer">Sohu ↗</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">韩国影市《White Blast》实现周末票房四连冠，亚洲艺术佳作持续发力</h3>
+      <div class="metric-pill">📊 周末票房 4 连冠</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>据 The Korea Times 与 Korea JoongAng Daily 报道，电影《White Blast》连续第四周登顶韩国周末票房榜首；与此同时，电影《Possible Love》在北美持续斩获影评人协会奖项。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">亚洲本土制作在特定档期展现出稳定票房号召力，依靠受众基础形成了抗周期的长尾走势。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.koreajoongangdaily.com/entertainment/white-blast-tops-weekend-box-office-for-fourth-week/13020779" target="_blank" rel="noopener noreferrer">Korea JoongAng Daily ↗</a><a class="src-link" href="https://www.koreatimes.co.kr/entertainment/films/20261214/possible-love-wins-more-awards-from-us-critics" target="_blank" rel="noopener noreferrer">The Korea Times ↗</a></div>
+    </article>
+      
+    <div class="card bar-card">
+      <div class="bar-header">
+        <span class="bar-title">豆瓣热映口碑 Top5</span>
+        <span class="bar-source">豆瓣正在热映 · 按评价人数</span>
+      </div>
+      <table class="bar-table" cellspacing="0" cellpadding="0">
+        <tbody>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">奥德赛</div>
+            <div class="bar-sub">613,979 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:86%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">8.6分</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">痴迷</div>
+            <div class="bar-sub">317,717 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:76%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">7.6分</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">生化危机：爆发夜</div>
+            <div class="bar-sub">273,830 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:73%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">7.3分</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">泥面人</div>
+            <div class="bar-sub">107,857 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:76%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">7.6分</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">神探之痕迹‎</div>
+            <div class="bar-sub">100,472 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:66%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">6.6分</td>
+        </tr></tbody>
+      </table>
+    </div>
+    </section>
+
+    <footer class="footer">
+      期号 2026-12-14-evening · 2.2 移动端精排 · 多源实抓（22 个信源） 实抓 118 条
+    </footer>
+  </div>
+</body>
+</html>

@@ -13,6 +13,18 @@
         "华为面向海外启动 EMUI 16 Beta 测试招募",
         "北美周日票房 The Hunger Games 夺冠与维伦纽瓦谈邦德"
       ]
+    },
+    {
+      "id": "2026-12-14-evening",
+      "date": "2026-12-14",
+      "edition_key": "evening",
+      "topics": [
+        "Hugging Face 论文榜 3D Coding 与机器人 Agent 领跑",
+        "GitHub ponytail 项目单日增长 1316 星",
+        "特斯拉 2026 假日更新 FSD V15.1.1 与手机静止防盗",
+        "三星 HBM 市场份额上升至 35% 缩窄与 SK 海力士差距",
+        "青春片偷偷藏不住首日票房 764 万元"
+      ]
     }
   ]
 }

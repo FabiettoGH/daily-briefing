@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "id": "2026-12-14-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-14-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-14",
-  "updated_at": "2026-12-14T09:33:42+08:00",
-  "title": "每日科技与影视早报 · 2026-12-14",
+  "updated_at": "2026-12-14T10:02:43+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-14",
   "kpis": [
     {
-      "label": "纳指收盘",
-      "value": "+1.09%",
-      "sub": "23,587.96 · 12-11"
+      "label": "恒生科技",
+      "value": "+1.74%",
+      "sub": "3,622.04点"
     },
     {
-      "label": "北美日冠",
-      "value": "$3.70M",
-      "sub": "累计$289.86M"
+      "label": "GitHub 今日飙升",
+      "value": "+1,316★",
+      "sub": "ponytail"
     },
     {
-      "label": "英伟达收盘",
-      "value": "+1.56%",
-      "sub": "127.53 · 12-11"
+      "label": "豆瓣热映最高分",
+      "value": "8.9分",
+      "sub": "生日快乐"
     }
   ],
   "highlights": [
-    "OpenAI公布未发布AI生成的12篇数学论文，宣称证明abc猜想。",
-    "华为面向海外机型开启EMUI 16测试，继续推进海外系统维护迭代。",
-    "《The Hunger Games》新作北美周日票房达370万美元卫冕榜首。"
+    "Hugging Face 今日论文榜出炉，3D 编码与开放世界机器人智能体论文领跑社区关注热度。",
+    "特斯拉向北美车主推送假日更新，车辆系统升级至新版本并新增手机钥匙防盗功能。",
+    "青春爱情电影偷偷藏不住首日票房达 764 万元，机构预测其内地总票房 2300 万元。"
   ],
-  "html_url": "archive/2026-12-14-morning.html"
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html"
 }

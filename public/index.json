@@ -1,7 +1,17 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-14T09:33:42+08:00",
+  "updated_at": "2026-12-14T10:02:43+08:00",
   "items": [
+    {
+      "id": "2026-12-14-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2026-12-14",
+      "updated_at": "2026-12-14T10:02:43+08:00",
+      "title": "每日科技与影视晚报 · 2026-12-14",
+      "lead": "Hugging Face 今日论文榜出炉，3D 编码与开放世界机器人智能体论文领跑社区关注热度。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html"
+    },
     {
       "id": "2026-12-14-morning",
       "edition": "早报",
