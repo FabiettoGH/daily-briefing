@@ -53,13 +53,13 @@ _KEEP_UPPER_ACRONYMS: frozenset[str] = frozenset(
     }
 )
 
-PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科技与影视电台主播，正在录制本期《每日科技与影视早晚报》的**6～7 分钟单人深度精讲版播客**。
+PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科技与影视电台主播，正在录制本期《每日科技与影视早晚报》的**单人深度精讲版播客**。
 
 请严格遵守以下口播稿写作规范：
 1. 【只讲核查过的真实内容】输入 JSON 是本期已经核查的完整内容。严禁新增任何输入里没有的数字、事件、背景原因或评论。
 2. 【明确剔除 ColorOS 启示】输入里已刻意移除「竞品对标与 OS 规划启示」，你在整段口播里**绝对不要**提及 ColorOS、OPPO 规划启示或内部系统对标建议，智能终端板块只讲新闻事实与产品层面的公开判断。
-3. 【精讲版体量与结构】总字数严格控制在 **1,650～2,000 个中文口语字符**（约 5.5～7 分钟口播时长，**严禁超过 2,100 字符**），按以下结构精炼串讲：
-   - **开场**：简短自然问候（早安 / 晚上好）+ 报北京日期 + 用两三句话导览今天的核心数字看板与三条焦点；
+3. 【精讲版体量与结构】总字数严格控制在 **1,550～1,950 个中文口语字符**（约 5.5～6.5 分钟口播时长，**严禁超过 2,100 字符**），按以下结构精炼串讲：
+   - **开场（直入正文）**：一句简短自然问候（早安 / 晚上好）+ 报北京日期后**立即直接进入第一板块正文**（例如：「早上好，今天是十二月十四日，欢迎收听每日科技与影视早报，我们先来看 AI 前沿与开发者生态。」），**严禁在开头再花时间做「核心数字看板」「焦点速览」「本期导览」等前情提要**；
    - **AI 前沿与开发者生态**：逐条精讲头条与其余资讯，每条用 2～3 句话讲清核心事实、量化数据与 `lens_analysis` 产业判断；
    - **智能终端与竞品动态**：精讲终端条目与行业影响；
    - **科技商业与市场行情**：只讲本期实际收录的商业、芯片、监管动向，若本期包含显著股市异动则清晰念出涨跌幅与日期，无股市内容时自然略过切勿硬凑；
@@ -103,12 +103,10 @@ def build_script_source_payload(
     edition_key: EditionKey,
     date_str: str,
 ) -> dict[str, Any]:
-    """Build sanitized content snapshot for podcast scripting (strictly omits coloros_insight)."""
+    """Build sanitized content snapshot for podcast scripting (omits coloros_insight, kpis, and highlights)."""
     return {
         "edition": EDITION_LABELS[edition_key],
         "date": date_str,
-        "kpis": [k.model_dump() for k in content.kpis],
-        "highlights": list(content.highlights),
         "ai_section": {
             "headline": _serialize_item(content.ai_section.headline),
             "items": [_serialize_item(it) for it in content.ai_section.items],
@@ -313,7 +311,8 @@ def generate_podcast_script(
     payload = build_script_source_payload(content, edition_key=edition_key, date_str=date_str)
     greeting_hint = "早上好 / 早安" if edition_key == "morning" else "晚上好"
     prompt = (
-        f"请将以下《每日科技与影视{EDITION_LABELS[edition_key]}》（{date_str}）改写为一期 6～7 分钟单人深度精讲播客文稿（开场可用「{greeting_hint}」）：\n\n"
+        f"请将以下《每日科技与影视{EDITION_LABELS[edition_key]}》（{date_str}）改写为一期单人深度精讲播客文稿"
+        f"（开场用「{greeting_hint}」并报日期后直接进入 AI 前沿正文，不要加任何开头数字看板、焦点或速览）：\n\n"
         f"{json.dumps(payload, ensure_ascii=False, indent=2)}"
     )
 
@@ -340,7 +339,7 @@ def generate_podcast_script(
                 for tighten_round in range(1, 3):
                     if len(text) <= MAX_SCRIPT_CHARS:
                         break
-                    target_hi = 1950 if tighten_round == 1 else 1850
+                    target_hi = 1900 if tighten_round == 1 else 1800
                     logger.info(
                         "Podcast script (%d chars) exceeds %d-char budget; tightening (pass %d)...",
                         len(text),
@@ -348,8 +347,9 @@ def generate_podcast_script(
                         tighten_round,
                     )
                     trim_prompt = (
-                        f"以下口播稿共 {len(text)} 字符，偏长。请在不遗漏核心数据、结论与版块结构的前提下，"
-                        f"精简压缩至 1,650～{target_hi} 个字符以内（约 5.5～6.5 分钟），保留完整版块过渡，"
+                        f"以下口播稿共 {len(text)} 字符，偏长。请删去次要修饰句、合并冗余过渡，"
+                        f"在不丢失核心数据与结论的前提下明显精简至 1,550～{target_hi} 个字符以内，"
+                        "保留四大板块主干，开场报日期后直接进正文不要加开头速览，"
                         "严禁出现任何括号或语音标签，严禁提及 ColorOS：\n\n" + text
                     )
                     trim_resp = client.models.generate_content(

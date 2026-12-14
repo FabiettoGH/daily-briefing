@@ -52,11 +52,17 @@ def test_build_script_source_payload_excludes_coloros_insight() -> None:
     content.terminal_section.coloros_insight.competitor_action = "COLOROS_SENTINEL_ACTION"
     content.terminal_section.coloros_insight.overseas_pain_point = "COLOROS_SENTINEL_PAIN"
     content.terminal_section.coloros_insight.coloros_reusable = "COLOROS_SENTINEL_REUSE"
+    content.kpis[0].label = "KPI_SENTINEL_LABEL"
+    content.highlights[0] = "HIGHLIGHT_SENTINEL_LINE"
 
     payload = build_script_source_payload(content, edition_key="morning", date_str="2026-12-14")
     dumped = json.dumps(payload, ensure_ascii=False)
     assert "COLOROS_SENTINEL" not in dumped
     assert "coloros_insight" not in dumped
+    assert "kpis" not in payload
+    assert "highlights" not in payload
+    assert "KPI_SENTINEL_LABEL" not in dumped
+    assert "HIGHLIGHT_SENTINEL_LINE" not in dumped
     assert len(payload["ai_section"]["items"]) >= 2
     assert len(payload["film_section"]["comparison_rows"]) >= 3
 
