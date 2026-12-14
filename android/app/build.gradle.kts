@@ -30,8 +30,8 @@ android {
         applicationId = "com.dailybriefing.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         buildConfigField("String", "BASE_URL", "\"${resolveBaseUrl()}\"")
     }
@@ -88,6 +88,9 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.media3.common)
 
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)

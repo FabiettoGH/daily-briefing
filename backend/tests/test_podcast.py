@@ -1,0 +1,202 @@
+"""Unit tests for backend/podcast.py and audio/RSS publishing."""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import subprocess
+import wave
+from pathlib import Path
+from unittest.mock import patch
+
+import httpx
+
+from backend.config import Settings
+from backend.generator import build_mock_briefing
+from backend.models import ArchiveIndexItem, ArchiveIndexPayload
+from backend.podcast import (
+    FALLBACK_PREBUILT_VOICE,
+    build_podcast_rss_xml,
+    build_script_source_payload,
+    clean_script_for_tts,
+    master_wav_to_m4a,
+    split_script_chunks,
+    stitch_wav_segments,
+    synthesize_tts_wav,
+)
+from backend.publisher import publish_edition
+from backend.renderer import render_briefing_html
+
+
+def _make_sine_wav(duration_sec: float = 0.6, rate: int = 24000) -> bytes:
+    buf = io.BytesIO()
+    n_frames = int(rate * duration_sec)
+    # Gentle non-silent 440Hz-ish triangle wave so loudnorm measures valid finite dBFS
+    samples = bytearray()
+    for i in range(n_frames):
+        val = int(6000 * ((i % 55) / 55.0 - 0.5))
+        samples += int(val).to_bytes(2, "little", signed=True)
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(samples))
+    return buf.getvalue()
+
+
+def test_build_script_source_payload_excludes_coloros_insight() -> None:
+    content = build_mock_briefing("morning", "2026-12-14")
+    content.terminal_section.coloros_insight.competitor_action = "COLOROS_SENTINEL_ACTION"
+    content.terminal_section.coloros_insight.overseas_pain_point = "COLOROS_SENTINEL_PAIN"
+    content.terminal_section.coloros_insight.coloros_reusable = "COLOROS_SENTINEL_REUSE"
+
+    payload = build_script_source_payload(content, edition_key="morning", date_str="2026-12-14")
+    dumped = json.dumps(payload, ensure_ascii=False)
+    assert "COLOROS_SENTINEL" not in dumped
+    assert "coloros_insight" not in dumped
+    assert len(payload["ai_section"]["items"]) >= 2
+    assert len(payload["film_section"]["comparison_rows"]) >= 3
+
+
+def test_clean_and_split_script() -> None:
+    raw = "## 标题\n【事实速递】查看 https://example.com 详情。<short pause> 第一段。\n\n第二段。"
+    cleaned = clean_script_for_tts(raw)
+    assert "https://" not in cleaned
+    assert "【事实速递】" not in cleaned
+    assert "<short pause>" in cleaned
+
+    short_chunks = split_script_chunks("第一段。\n\n第二段。", max_chars=200)
+    assert len(short_chunks) == 1
+
+    long_script = "\n\n".join([f"第{i}段内容测试句子，包含充分长度。" * 4 for i in range(10)])
+    chunks = split_script_chunks(long_script, max_chars=180)
+    assert len(chunks) >= 2
+    assert all(len(c) <= 180 for c in chunks)
+
+
+def test_stitch_and_master_wav_to_48k_aac_m4a(tmp_path: Path) -> None:
+    wav1 = _make_sine_wav(0.8)
+    wav2 = _make_sine_wav(0.8)
+    combined = stitch_wav_segments([wav1, wav2], gap_seconds=0.2)
+    out_m4a = tmp_path / "episode.m4a"
+    duration_sec, size_bytes = master_wav_to_m4a(combined, out_m4a)
+
+    assert out_m4a.exists()
+    assert duration_sec >= 1
+    assert size_bytes > 1000
+
+    probe = json.loads(
+        subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,sample_rate,channels", "-of", "json", str(out_m4a)],
+            text=True,
+        )
+    )
+    stream = probe["streams"][0]
+    assert stream["codec_name"] == "aac"
+    assert stream["sample_rate"] == "48000"
+    assert stream["channels"] == 1
+
+
+def test_synthesize_tts_falls_back_on_quota_and_missing_voice(tmp_path: Path) -> None:
+    cfg = Settings.from_env(repo_root=tmp_path)
+    cfg = Settings(
+        repo_root=cfg.repo_root,
+        data_dir=cfg.data_dir,
+        public_dir=cfg.public_dir,
+        archive_dir=cfg.archive_dir,
+        dedup_ledger_path=cfg.dedup_ledger_path,
+        gemini_api_key="test-key",
+        gemini_model=cfg.gemini_model,
+        enable_google_search=False,
+        site_base_url="https://example.com/",
+    )
+    sample_wav = _make_sine_wav(0.3)
+    sample_b64 = base64.b64encode(sample_wav).decode("ascii")
+    seen_calls: list[tuple[str, str]] = []
+
+    def fake_post(url: str, *, headers: dict, json: dict, timeout: float):  # noqa: A002
+        model = json["model"]
+        voice = json["generation_config"]["speech_config"][0]["voice"]
+        seen_calls.append((model, voice))
+        if model == cfg.podcast_tts_model:
+            return httpx.Response(429, text='{"error":{"code":"too_many_requests"}}')
+        if voice == cfg.podcast_voice:
+            return httpx.Response(404, text='{"error":{"message":"Voice not found"}}')
+        return httpx.Response(200, json={"output_audio": {"data": sample_b64}})
+
+    with patch("backend.podcast.httpx.post", side_effect=fake_post):
+        out_wav = synthesize_tts_wav(cfg, "这是一段精讲测试。")
+
+    assert out_wav == sample_wav
+    assert seen_calls == [
+        (cfg.podcast_tts_model, cfg.podcast_voice),
+        (cfg.podcast_tts_fallback_model, cfg.podcast_voice),
+        (cfg.podcast_tts_fallback_model, FALLBACK_PREBUILT_VOICE),
+    ]
+
+
+def test_publisher_writes_audio_metadata_rss_and_prunes_old_m4a(tmp_path: Path) -> None:
+    cfg = Settings.from_env(repo_root=tmp_path)
+    cfg = Settings(
+        repo_root=cfg.repo_root,
+        data_dir=cfg.data_dir,
+        public_dir=cfg.public_dir,
+        archive_dir=cfg.archive_dir,
+        dedup_ledger_path=cfg.dedup_ledger_path,
+        gemini_api_key="",
+        gemini_model=cfg.gemini_model,
+        enable_google_search=False,
+        site_base_url="https://fabiettogh.github.io/daily-briefing/",
+    )
+    cfg.audio_dir.mkdir(parents=True, exist_ok=True)
+    # Create 16 issues -> verify oldest 2 .m4a get pruned alongside HTML
+    for day in range(1, 9):
+        date_str = f"2026-12-{day:02d}"
+        for edition_key in ("morning", "evening"):
+            issue_id = f"{date_str}-{edition_key}"
+            content = build_mock_briefing(edition_key, date_str)
+            html_doc = render_briefing_html(
+                content,
+                issue_id=issue_id,
+                edition_key=edition_key,
+                date_str=date_str,
+                updated_at=f"{date_str}T08:30:00+08:00",
+            )
+            (cfg.audio_dir / f"{issue_id}.m4a").write_bytes(b"fake-m4a")
+            publish_edition(
+                cfg,
+                content=content,
+                rendered_html=html_doc,
+                issue_id=issue_id,
+                edition_key=edition_key,
+                date_str=date_str,
+                updated_at=f"{date_str}T08:30:00+08:00",
+                audio_url=f"https://fabiettogh.github.io/daily-briefing/audio/{issue_id}.m4a",
+                audio_duration_sec=400,
+                audio_size_bytes=1234567,
+            )
+
+    assert len(list(cfg.audio_dir.glob("*.m4a"))) == 14
+    rss_xml = (cfg.public_dir / "podcast.xml").read_text(encoding="utf-8")
+    assert 'type="audio/mp4"' in rss_xml
+    assert "https://fabiettogh.github.io/daily-briefing/audio/2026-12-08-evening.m4a" in rss_xml
+    assert "06:40" in rss_xml
+
+    # Also verify direct RSS helper handles missing audio gracefully
+    empty_idx = ArchiveIndexPayload(
+        updated_at="2026-12-08T08:30:00+08:00",
+        items=[
+            ArchiveIndexItem(
+                id="2026-12-08-morning",
+                edition="早报",
+                edition_key="morning",
+                date="2026-12-08",
+                updated_at="2026-12-08T08:30:00+08:00",
+                title="t",
+                lead="l",
+                html_url="archive/2026-12-08-morning.html",
+            )
+        ],
+    )
+    assert "<enclosure" not in build_podcast_rss_xml(empty_idx, "https://fabiettogh.github.io/daily-briefing/")

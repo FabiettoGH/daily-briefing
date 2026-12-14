@@ -3,6 +3,8 @@ package com.dailybriefing.app.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.dailybriefing.app.audio.PodcastPlaybackState
+import com.dailybriefing.app.audio.PodcastPlayerManager
 import com.dailybriefing.app.data.model.ArchiveIndexItem
 import com.dailybriefing.app.data.repository.BriefingRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +21,9 @@ data class BriefingUiState(
     val renderVersion: Int = 0,
     val selectedIssueId: String? = null,
     val selectedPathOrUrl: String = "latest.html",
+    val currentIssueFullTitle: String = "每日科技与影视简报",
+    val currentAudioUrl: String? = null,
+    val currentAudioDurationSec: Int? = null,
     val archiveItems: List<ArchiveIndexItem> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
@@ -29,13 +34,19 @@ data class BriefingUiState(
 class BriefingViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = BriefingRepository(application.applicationContext)
+    private val playerManager = PodcastPlayerManager(application.applicationContext)
 
     private val _uiState = MutableStateFlow(
         BriefingUiState(baseUrl = repo.baseUrl())
     )
     val uiState: StateFlow<BriefingUiState> = _uiState.asStateFlow()
+    val playbackState: StateFlow<PodcastPlaybackState> = playerManager.state
+
+    private var activeEpisodeUrl: String? = null
+    private var activeEpisodeDurationSec: Int? = null
 
     init {
+        playerManager.bindIfAvailable()
         loadInitial()
     }
 
@@ -45,11 +56,15 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
             val cachedLatest = repo.getCachedLatest()
             val cachedIndex = repo.getCachedIndex()
             if (cachedLatest != null || cachedIndex != null) {
+                val resolvedAudio = cachedLatest?.audioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) }
                 _uiState.update { state ->
                     state.copy(
                         headerTitle = cachedLatest?.let { "每日${it.edition}" } ?: state.headerTitle,
                         headerSubtitle = cachedLatest?.date ?: state.headerSubtitle,
                         selectedIssueId = cachedLatest?.id,
+                        currentIssueFullTitle = cachedLatest?.title ?: state.currentIssueFullTitle,
+                        currentAudioUrl = resolvedAudio,
+                        currentAudioDurationSec = cachedLatest?.audioDurationSec,
                         archiveItems = cachedIndex?.items.orEmpty(),
                     )
                 }
@@ -105,6 +120,22 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                 } else {
                     _uiState.value.selectedIssueId
                 }
+                val rawAudioUrl = when {
+                    isViewingLatest && latestMeta?.audioUrl != null -> latestMeta.audioUrl
+                    activeArchiveItem?.audioUrl != null -> activeArchiveItem.audioUrl
+                    else -> null
+                }
+                val resolvedAudio = rawAudioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) }
+                val audioDurationSec = when {
+                    isViewingLatest && latestMeta != null -> latestMeta.audioDurationSec
+                    activeArchiveItem != null -> activeArchiveItem.audioDurationSec
+                    else -> null
+                }
+                val fullTitle = when {
+                    isViewingLatest && latestMeta != null -> latestMeta.title.ifBlank { title }
+                    activeArchiveItem != null -> activeArchiveItem.title.ifBlank { title }
+                    else -> title
+                }
 
                 _uiState.update { state ->
                     state.copy(
@@ -114,6 +145,9 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                         baseUrl = repo.baseUrl(),
                         renderVersion = state.renderVersion + 1,
                         selectedIssueId = resolvedIssueId,
+                        currentIssueFullTitle = fullTitle,
+                        currentAudioUrl = resolvedAudio,
+                        currentAudioDurationSec = audioDurationSec,
                         archiveItems = archiveList,
                         isLoading = false,
                         isRefreshing = false,
@@ -136,11 +170,15 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
 
     fun selectArchiveItem(item: ArchiveIndexItem) {
         viewModelScope.launch {
+            val resolvedAudio = item.audioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) }
             _uiState.update {
                 it.copy(
                     isRefreshing = true,
                     selectedIssueId = item.id,
                     selectedPathOrUrl = item.htmlUrl,
+                    currentIssueFullTitle = item.title,
+                    currentAudioUrl = resolvedAudio,
+                    currentAudioDurationSec = item.audioDurationSec,
                     errorMessage = null,
                 )
             }
@@ -158,6 +196,9 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                         renderVersion = state.renderVersion + 1,
                         selectedIssueId = item.id,
                         selectedPathOrUrl = item.htmlUrl,
+                        currentIssueFullTitle = item.title,
+                        currentAudioUrl = resolvedAudio,
+                        currentAudioDurationSec = item.audioDurationSec,
                         isLoading = false,
                         isRefreshing = false,
                         isOfflineFallback = loaded.fromCache,
@@ -173,5 +214,62 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                 }
             }
         }
+    }
+
+    fun playCurrentIssueAudio() {
+        val state = _uiState.value
+        val issueId = state.selectedIssueId ?: return
+        val audioUrl = state.currentAudioUrl ?: return
+        activeEpisodeUrl = audioUrl
+        activeEpisodeDurationSec = state.currentAudioDurationSec
+        playerManager.playOrToggle(
+            episodeId = issueId,
+            title = state.currentIssueFullTitle,
+            audioUrl = audioUrl,
+            expectedDurationSec = state.currentAudioDurationSec,
+        )
+    }
+
+    fun toggleActiveOrPlayCurrentAudio() {
+        val playback = playbackState.value
+        val activeId = playback.currentEpisodeId
+        if (activeId != null) {
+            val matchedArchive = _uiState.value.archiveItems.firstOrNull { it.id == activeId }
+            val fallbackUrl = matchedArchive?.audioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) }
+                ?: activeEpisodeUrl
+                ?: _uiState.value.currentAudioUrl
+                ?: return
+            playerManager.playOrToggle(
+                episodeId = activeId,
+                title = playback.currentTitle.ifBlank { _uiState.value.currentIssueFullTitle },
+                audioUrl = fallbackUrl,
+                expectedDurationSec = matchedArchive?.audioDurationSec ?: activeEpisodeDurationSec,
+            )
+            return
+        }
+        playCurrentIssueAudio()
+    }
+
+    fun playArchiveAudio(item: ArchiveIndexItem) {
+        val audioUrl = item.audioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) } ?: return
+        activeEpisodeUrl = audioUrl
+        activeEpisodeDurationSec = item.audioDurationSec
+        playerManager.playOrToggle(
+            episodeId = item.id,
+            title = item.title,
+            audioUrl = audioUrl,
+            expectedDurationSec = item.audioDurationSec,
+        )
+    }
+
+    fun seekAudioTo(positionMs: Long) = playerManager.seekTo(positionMs)
+
+    fun skipAudioBy(deltaMs: Long) = playerManager.skipBy(deltaMs)
+
+    fun cycleAudioSpeed() = playerManager.cycleSpeed()
+
+    override fun onCleared() {
+        playerManager.release()
+        super.onCleared()
     }
 }

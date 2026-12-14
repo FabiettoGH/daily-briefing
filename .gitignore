@@ -13,6 +13,7 @@ venv/
 # Android / Gradle
 android/.gradle/
 android/.idea/
+android/.kotlin/
 android/local.properties
 android/build/
 android/app/build/
@@ -25,3 +26,7 @@ android/captures/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Generated podcast audio binaries (stored via rolling Release & deployed to Pages)
+public/audio/
+

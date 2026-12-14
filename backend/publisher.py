@@ -14,6 +14,7 @@ from backend.models import (
     BriefingContent,
     LatestBriefingPayload,
 )
+from backend.podcast import build_podcast_rss_xml
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +28,7 @@ class PublishResult:
     index_html_path: Path
     archive_html_path: Path
     index_json_path: Path
+    podcast_rss_path: Path
     latest_payload: LatestBriefingPayload
     index_payload: ArchiveIndexPayload
 
@@ -52,16 +54,24 @@ def _format_html_url(relative_path: str, site_base_url: str) -> str:
     return clean_rel
 
 
-def _prune_old_archive_files(archive_dir: Path, keep_ids: set[str]) -> None:
-    if not archive_dir.exists():
-        return
-    for html_file in archive_dir.glob("*.html"):
-        if html_file.stem not in keep_ids:
-            try:
-                html_file.unlink()
-                logger.info("Pruned expired archive file: %s", html_file.name)
-            except OSError as exc:
-                logger.warning("Failed to prune %s: %s", html_file, exc)
+def _prune_old_archive_files(archive_dir: Path, keep_ids: set[str], audio_dir: Path | None = None) -> None:
+    if archive_dir.exists():
+        for html_file in archive_dir.glob("*.html"):
+            if html_file.stem not in keep_ids:
+                try:
+                    html_file.unlink()
+                    logger.info("Pruned expired archive file: %s", html_file.name)
+                except OSError as exc:
+                    logger.warning("Failed to prune %s: %s", html_file, exc)
+
+    if audio_dir is not None and audio_dir.exists():
+        for audio_file in list(audio_dir.glob("*.m4a")) + list(audio_dir.glob("*.mp3")):
+            if audio_file.stem not in keep_ids:
+                try:
+                    audio_file.unlink()
+                    logger.info("Pruned expired audio file: %s", audio_file.name)
+                except OSError as exc:
+                    logger.warning("Failed to prune audio %s: %s", audio_file, exc)
 
 
 def publish_edition(
@@ -73,8 +83,11 @@ def publish_edition(
     edition_key: EditionKey,
     date_str: str,
     updated_at: str,
+    audio_url: str | None = None,
+    audio_duration_sec: int | None = None,
+    audio_size_bytes: int | None = None,
 ) -> PublishResult:
-    """Write latest.json, latest.html, index.html, archive HTML, and rolling 14-item index.json."""
+    """Write latest.json, latest.html, index.html, archive HTML, rolling index.json, and podcast.xml."""
     settings.public_dir.mkdir(parents=True, exist_ok=True)
     settings.archive_dir.mkdir(parents=True, exist_ok=True)
 
@@ -93,6 +106,7 @@ def publish_edition(
     index_html_path = settings.public_dir / "index.html"
     latest_json_path = settings.public_dir / "latest.json"
     index_json_path = settings.public_dir / "index.json"
+    podcast_rss_path = settings.public_dir / "podcast.xml"
 
     archive_html_path.write_text(rendered_html, encoding="utf-8")
     latest_html_path.write_text(rendered_html, encoding="utf-8")
@@ -109,6 +123,9 @@ def publish_edition(
         kpis=content.kpis,
         highlights=content.highlights,
         html_url=html_url,
+        audio_url=audio_url,
+        audio_duration_sec=audio_duration_sec,
+        audio_size_bytes=audio_size_bytes,
     )
     latest_json_path.write_text(
         json.dumps(latest_payload.model_dump(), ensure_ascii=False, indent=2) + "\n",
@@ -126,6 +143,9 @@ def publish_edition(
         title=title,
         lead=content.highlights[0],
         html_url=html_url,
+        audio_url=audio_url,
+        audio_duration_sec=audio_duration_sec,
+        audio_size_bytes=audio_size_bytes,
     )
     merged = [new_item, *filtered_items]
     merged.sort(
@@ -144,15 +164,25 @@ def publish_edition(
         encoding="utf-8",
     )
 
-    _prune_old_archive_files(settings.archive_dir, keep_ids={item.id for item in trimmed})
+    podcast_rss_path.write_text(
+        build_podcast_rss_xml(index_payload, settings.site_base_url),
+        encoding="utf-8",
+    )
+
+    _prune_old_archive_files(
+        settings.archive_dir,
+        keep_ids={item.id for item in trimmed},
+        audio_dir=settings.audio_dir,
+    )
 
     logger.info(
-        "Published issue %s -> %s, %s, %s (%d archive items)",
+        "Published issue %s -> %s, %s, %s (%d archive items, audio=%s)",
         issue_id,
         latest_json_path.name,
         latest_html_path.name,
         archive_html_path.name,
         len(trimmed),
+        bool(audio_url),
     )
 
     return PublishResult(
@@ -161,6 +191,7 @@ def publish_edition(
         index_html_path=index_html_path,
         archive_html_path=archive_html_path,
         index_json_path=index_json_path,
+        podcast_rss_path=podcast_rss_path,
         latest_payload=latest_payload,
         index_payload=index_payload,
     )

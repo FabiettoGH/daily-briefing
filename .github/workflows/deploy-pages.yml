@@ -24,6 +24,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Restore rolling podcast audio from Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p public/audio
+          gh release download podcast-audio -D public/audio --pattern "*.m4a" --clobber || true
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

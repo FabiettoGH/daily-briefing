@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dailybriefing.app.ui.components.ArchiveSheet
 import com.dailybriefing.app.ui.components.BriefingWebView
+import com.dailybriefing.app.ui.components.PodcastPlayerBar
 import com.dailybriefing.app.ui.theme.DailyBriefingTheme
 
 class MainActivity : ComponentActivity() {
@@ -62,6 +63,7 @@ private fun BriefingScreen(
     vm: BriefingViewModel = viewModel(),
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val playback by vm.playbackState.collectAsStateWithLifecycle()
     var showArchiveSheet by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -123,6 +125,20 @@ private fun BriefingScreen(
                 HorizontalDivider(color = Color(0xFFE2E8F0))
             }
         },
+        bottomBar = {
+            PodcastPlayerBar(
+                issueTitle = state.currentIssueFullTitle,
+                issueId = state.selectedIssueId,
+                issueAudioUrl = state.currentAudioUrl,
+                issueDurationSec = state.currentAudioDurationSec,
+                playback = playback,
+                onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
+                onToggleActiveOrPlayCurrent = { vm.toggleActiveOrPlayCurrentAudio() },
+                onSeekTo = { vm.seekAudioTo(it) },
+                onSkipBy = { vm.skipAudioBy(it) },
+                onCycleSpeed = { vm.cycleAudioSpeed() },
+            )
+        },
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -183,9 +199,14 @@ private fun BriefingScreen(
         ArchiveSheet(
             items = state.archiveItems,
             selectedIssueId = state.selectedIssueId,
+            activeAudioEpisodeId = playback.currentEpisodeId,
+            isAudioPlaying = playback.isPlaying,
             onSelect = { item ->
                 showArchiveSheet = false
                 vm.selectArchiveItem(item)
+            },
+            onPlayAudio = { item ->
+                vm.playArchiveAudio(item)
             },
             onDismiss = { showArchiveSheet = false },
         )

@@ -11,6 +11,7 @@ from backend.config import EditionKey, Settings, make_issue_id, now_beijing
 from backend.dedup import format_dedup_prompt_block, load_ledger, update_ledger
 from backend.generator import build_mock_briefing, generate_briefing
 from backend.postprocess import apply_postprocess, verify_briefing
+from backend.podcast import produce_podcast_episode
 from backend.publisher import publish_edition
 from backend.renderer import render_briefing_html
 from backend.feeds import fetch_multi_source_context
@@ -48,6 +49,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Skip live web scraping (automatically implied when --mock is set).",
     )
+    parser.add_argument(
+        "--skip-audio",
+        action="store_true",
+        help="Skip podcast audio synthesis (automatically implied when --mock is set).",
+    )
     return parser.parse_args(argv)
 
 
@@ -57,6 +63,7 @@ def run_pipeline(
     date_override: str | None = None,
     mock: bool = False,
     skip_scrape: bool = False,
+    skip_audio: bool = False,
     settings: Settings | None = None,
 ) -> str:
     cfg = settings or Settings.from_env()
@@ -93,7 +100,7 @@ def run_pipeline(
         )
         logger.info("Scraper finished: %s", scraped_note)
 
-    # 3. Generate structured briefing via Gemini + Google Search Grounding
+    # 3. Generate structured briefing via Gemini
     if mock:
         content = build_mock_briefing(edition_key, date_str)
     else:
@@ -107,6 +114,25 @@ def run_pipeline(
         # 3b. Independent fact-check pass + deterministic fixes (real tables, source whitelist/URLs)
         content = verify_briefing(cfg, content, scraped_context)
         content = apply_postprocess(content, scraped_context, scraped_extras)
+
+    # 3c. Podcast deep-dive script (without ColorOS insight) + high-bitrate AAC synthesis
+    audio_url: str | None = None
+    audio_duration_sec: int | None = None
+    audio_size_bytes: int | None = None
+    if cfg.enable_podcast and not mock and not skip_audio:
+        try:
+            asset = produce_podcast_episode(
+                cfg,
+                content=content,
+                issue_id=issue_id,
+                edition_key=edition_key,
+                date_str=date_str,
+            )
+            audio_url = asset.public_url
+            audio_duration_sec = asset.duration_sec
+            audio_size_bytes = asset.size_bytes
+        except Exception:  # noqa: BLE001 - text briefing must still publish if TTS fails
+            logger.exception("Podcast generation failed; continuing with text briefing.")
 
     # 4. Render 2.2 mobile full-width light HTML
     rendered_html = render_briefing_html(
@@ -127,10 +153,12 @@ def run_pipeline(
         edition_key=edition_key,
         date_str=date_str,
         updated_at=updated_at,
+        audio_url=audio_url,
+        audio_duration_sec=audio_duration_sec,
+        audio_size_bytes=audio_size_bytes,
     )
 
-    # 6. Update 7-day deduplication ledger (skip mutating ledger in mock mode only if desired;
-    #    here we keep mock clean unless explicitly running real editions)
+    # 6. Update 7-day deduplication ledger (skip mutating ledger in mock mode)
     if not mock:
         update_ledger(
             cfg.dedup_ledger_path,
@@ -155,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
             date_override=args.date_override,
             mock=args.mock,
             skip_scrape=args.skip_scrape,
+            skip_audio=args.skip_audio,
         )
         return 0
     except Exception:

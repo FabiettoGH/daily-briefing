@@ -46,6 +46,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
 
       - name: Resolve edition and Pages base URL
         id: meta
@@ -65,11 +69,20 @@ jobs:
           echo "base_url=${BASE_URL}" >> "$GITHUB_OUTPUT"
           echo "Resolved edition=${EDITION}, base_url=${BASE_URL}"
 
+      - name: Restore rolling podcast audio from Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p public/audio
+          gh release download podcast-audio -D public/audio --pattern "*.m4a" --clobber || true
+
       - name: Run briefing generator
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           ENABLE_GOOGLE_SEARCH: ${{ vars.ENABLE_GOOGLE_SEARCH }}
+          ENABLE_PODCAST: ${{ vars.ENABLE_PODCAST }}
+          PODCAST_VOICE: ${{ vars.PODCAST_VOICE }}
           SITE_BASE_URL: ${{ steps.meta.outputs.base_url }}
         run: |
           python -m backend.main --edition "${{ steps.meta.outputs.edition }}"
@@ -85,6 +98,23 @@ jobs:
             git commit -m "chore(briefing): publish ${{ steps.meta.outputs.edition }} edition [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
+          fi
+
+      - name: Sync rolling podcast audio Release (14 issues max)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if compgen -G "public/audio/*.m4a" > /dev/null; then
+            if ! gh release view podcast-audio >/dev/null 2>&1; then
+              gh release create podcast-audio --target main --title "Podcast Audio Rolling Store" --notes "Rolling 14-issue mastered AAC podcast episodes (excluded from git history)."
+            fi
+            gh release upload podcast-audio public/audio/*.m4a --clobber
+            EXISTING_ASSETS="$(gh release view podcast-audio --json assets --jq '.assets[].name')"
+            for asset in $EXISTING_ASSETS; do
+              if [ ! -f "public/audio/${asset}" ]; then
+                gh release delete-asset podcast-audio "$asset" -y || true
+              fi
+            done
           fi
 
       - name: Configure GitHub Pages

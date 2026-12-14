@@ -26,6 +26,12 @@ data class LatestBriefing(
     val highlights: List<String> = emptyList(),
     @SerialName("html_url")
     val htmlUrl: String = "latest.html",
+    @SerialName("audio_url")
+    val audioUrl: String? = null,
+    @SerialName("audio_duration_sec")
+    val audioDurationSec: Int? = null,
+    @SerialName("audio_size_bytes")
+    val audioSizeBytes: Long? = null,
 )
 
 @Serializable
@@ -41,6 +47,12 @@ data class ArchiveIndexItem(
     val lead: String = "",
     @SerialName("html_url")
     val htmlUrl: String,
+    @SerialName("audio_url")
+    val audioUrl: String? = null,
+    @SerialName("audio_duration_sec")
+    val audioDurationSec: Int? = null,
+    @SerialName("audio_size_bytes")
+    val audioSizeBytes: Long? = null,
 )
 
 @Serializable

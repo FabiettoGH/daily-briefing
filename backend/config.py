@@ -19,6 +19,9 @@ EDITION_LABELS: dict[EditionKey, str] = {
 }
 
 DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_PODCAST_VOICE = "voice_qhoe5pfdhj6d"
+DEFAULT_PODCAST_TTS_MODEL = "gemini-3.8-flash-tts"
+DEFAULT_PODCAST_TTS_FALLBACK_MODEL = "gemini-3.8-flash-lite-tts"
 
 
 def _parse_bool(value: str | None, default: bool) -> bool:
@@ -45,6 +48,14 @@ class Settings:
     http_timeout_seconds: float = 20.0
     max_generation_attempts: int = 4
     enable_verification: bool = True
+    enable_podcast: bool = True
+    podcast_voice: str = DEFAULT_PODCAST_VOICE
+    podcast_tts_model: str = DEFAULT_PODCAST_TTS_MODEL
+    podcast_tts_fallback_model: str = DEFAULT_PODCAST_TTS_FALLBACK_MODEL
+
+    @property
+    def audio_dir(self) -> Path:
+        return self.public_dir / "audio"
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "Settings":
@@ -67,6 +78,13 @@ class Settings:
             enable_google_search=_parse_bool(os.getenv("ENABLE_GOOGLE_SEARCH"), False),
             site_base_url=raw_base,
             enable_verification=_parse_bool(os.getenv("ENABLE_VERIFICATION"), True),
+            enable_podcast=_parse_bool(os.getenv("ENABLE_PODCAST"), True),
+            podcast_voice=os.getenv("PODCAST_VOICE", "").strip() or DEFAULT_PODCAST_VOICE,
+            podcast_tts_model=os.getenv("PODCAST_TTS_MODEL", "").strip() or DEFAULT_PODCAST_TTS_MODEL,
+            podcast_tts_fallback_model=(
+                os.getenv("PODCAST_TTS_FALLBACK_MODEL", "").strip()
+                or DEFAULT_PODCAST_TTS_FALLBACK_MODEL
+            ),
         )
 
 

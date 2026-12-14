@@ -289,6 +289,9 @@ class LatestBriefingPayload(BaseModel):
     kpis: list[KpiItem] = Field(..., min_length=3, max_length=3)
     highlights: list[str] = Field(..., min_length=3, max_length=3)
     html_url: str
+    audio_url: str | None = None
+    audio_duration_sec: int | None = None
+    audio_size_bytes: int | None = None
 
 
 class ArchiveIndexItem(BaseModel):
@@ -304,6 +307,9 @@ class ArchiveIndexItem(BaseModel):
     title: str
     lead: str
     html_url: str
+    audio_url: str | None = None
+    audio_duration_sec: int | None = None
+    audio_size_bytes: int | None = None
 
 
 class ArchiveIndexPayload(BaseModel):
