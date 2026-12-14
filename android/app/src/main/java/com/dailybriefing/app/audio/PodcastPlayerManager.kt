@@ -10,6 +10,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.dailybriefing.app.data.remote.BriefingApi
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
@@ -50,20 +51,54 @@ class PodcastPlayerManager(context: Context) {
     private var controller: MediaController? = null
     private var pendingPlayAction: (() -> Unit)? = null
     private var tickerJob: Job? = null
+    private var bufferingWatchdogJob: Job? = null
+
+    private var activeEpisodeId: String? = null
+    private var activeTitle: String = ""
+    private var activePrimaryUrl: String = ""
+    private var activeExpectedDurationSec: Int? = null
+    private var candidateUrls: List<String> = emptyList()
+    private var candidateIndex: Int = 0
 
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying) {
+                cancelBufferingWatchdog()
+            }
             syncSnapshot()
-            updateTicker(isPlaying)
+            val shouldTick = isPlaying ||
+                (controller?.let { it.playWhenReady && it.playbackState == Player.STATE_BUFFERING } == true)
+            updateTicker(shouldTick)
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
-            syncSnapshot()
-            if (playbackState == Player.STATE_ENDED) {
-                controller?.seekTo(0L)
-                controller?.pause()
-                updateTicker(false)
+            val ctrl = controller
+            when (playbackState) {
+                Player.STATE_ENDED -> {
+                    cancelBufferingWatchdog()
+                    ctrl?.seekTo(0L)
+                    ctrl?.pause()
+                    updateTicker(false)
+                }
+                Player.STATE_READY -> {
+                    cancelBufferingWatchdog()
+                }
+                Player.STATE_IDLE -> {
+                    cancelBufferingWatchdog()
+                    if (ctrl?.playWhenReady != true) {
+                        updateTicker(false)
+                    }
+                }
+                Player.STATE_BUFFERING -> {
+                    if (ctrl?.playWhenReady == true) {
+                        ensureBufferingWatchdog()
+                        updateTicker(true)
+                    } else {
+                        cancelBufferingWatchdog()
+                    }
+                }
             }
+            syncSnapshot()
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -71,14 +106,11 @@ class PodcastPlayerManager(context: Context) {
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            updateTicker(false)
-            _state.update {
-                it.copy(
-                    isPlaying = false,
-                    isBuffering = false,
-                    errorMessage = "音频播放失败：${error.errorCodeName}",
-                )
+            val currentMediaId = controller?.currentMediaItem?.mediaId
+            if (currentMediaId != null && activeEpisodeId != null && currentMediaId != activeEpisodeId) {
+                return
             }
+            tryFallbackOrFail("音频加载失败（${error.errorCodeName}），点按重试")
         }
     }
 
@@ -136,50 +168,155 @@ class PodcastPlayerManager(context: Context) {
         audioUrl: String,
         expectedDurationSec: Int? = null,
     ) {
+        val hadError = _state.value.errorMessage != null
         _state.update { it.copy(errorMessage = null) }
         ensureController { ctrl ->
             val currentId = ctrl.currentMediaItem?.mediaId
             if (currentId == episodeId) {
-                if (ctrl.isPlaying) {
-                    ctrl.pause()
-                } else {
-                    if (ctrl.playbackState == Player.STATE_ENDED) {
-                        ctrl.seekTo(0L)
-                    }
-                    ctrl.play()
+                if (activeEpisodeId != episodeId || candidateUrls.isEmpty()) {
+                    activeEpisodeId = episodeId
+                    activeTitle = title
+                    activePrimaryUrl = audioUrl
+                    activeExpectedDurationSec = expectedDurationSec
+                    candidateUrls = BriefingApi.audioCandidateUrls(episodeId, audioUrl)
+                    candidateIndex = 0
                 }
-                syncSnapshot()
-                return@ensureController
+                when {
+                    hadError || ctrl.playerError != null || ctrl.playbackState == Player.STATE_IDLE -> {
+                        val resumePos = ctrl.currentPosition.coerceAtLeast(0L)
+                        candidateUrls = BriefingApi.audioCandidateUrls(episodeId, audioUrl)
+                        candidateIndex = 0
+                        prepareCandidate(ctrl, resumePositionMs = resumePos)
+                        return@ensureController
+                    }
+                    ctrl.isPlaying || (ctrl.playWhenReady && ctrl.playbackState == Player.STATE_BUFFERING) -> {
+                        cancelBufferingWatchdog()
+                        if (!ctrl.isPlaying && ctrl.playbackState == Player.STATE_BUFFERING && ctrl.currentPosition <= 1_000L) {
+                            ctrl.pause()
+                            ctrl.stop()
+                        } else {
+                            ctrl.pause()
+                        }
+                        updateTicker(false)
+                        syncSnapshot()
+                        return@ensureController
+                    }
+                    else -> {
+                        if (ctrl.playbackState == Player.STATE_ENDED) {
+                            ctrl.seekTo(0L)
+                        }
+                        ctrl.play()
+                        updateTicker(true)
+                        syncSnapshot()
+                        if (ctrl.playbackState == Player.STATE_BUFFERING) {
+                            ensureBufferingWatchdog()
+                        }
+                        return@ensureController
+                    }
+                }
             }
 
-            val metadata = MediaMetadata.Builder()
-                .setTitle(title)
-                .setArtist("每日科技与影视早晚报 · AI 精讲")
-                .build()
-            val item = MediaItem.Builder()
-                .setMediaId(episodeId)
-                .setUri(Uri.parse(audioUrl))
-                .setMediaMetadata(metadata)
-                .build()
+            cancelBufferingWatchdog()
+            ctrl.stop()
+            ctrl.clearMediaItems()
 
-            ctrl.setMediaItem(item)
-            ctrl.prepare()
-            ctrl.setPlaybackSpeed(_state.value.playbackSpeed)
-            ctrl.play()
+            activeEpisodeId = episodeId
+            activeTitle = title
+            activePrimaryUrl = audioUrl
+            activeExpectedDurationSec = expectedDurationSec
+            candidateUrls = BriefingApi.audioCandidateUrls(episodeId, audioUrl)
+            candidateIndex = 0
 
-            val fallbackDur = (expectedDurationSec ?: 0) * 1000L
-            _state.update {
-                it.copy(
-                    currentEpisodeId = episodeId,
-                    currentTitle = title,
-                    isPlaying = true,
-                    isBuffering = true,
-                    positionMs = 0L,
-                    durationMs = fallbackDur,
-                    errorMessage = null,
-                )
+            prepareCandidate(ctrl, resumePositionMs = 0L)
+        }
+    }
+
+    private fun prepareCandidate(ctrl: MediaController, resumePositionMs: Long) {
+        val episodeId = activeEpisodeId ?: return
+        val targetUrl = candidateUrls.getOrNull(candidateIndex) ?: return
+
+        val metadata = MediaMetadata.Builder()
+            .setTitle(activeTitle)
+            .setArtist("每日科技与影视早晚报 · AI 精讲")
+            .build()
+        val item = MediaItem.Builder()
+            .setMediaId(episodeId)
+            .setUri(Uri.parse(targetUrl))
+            .setMediaMetadata(metadata)
+            .build()
+
+        ctrl.stop()
+        ctrl.setMediaItem(item)
+        if (resumePositionMs > 0L) {
+            ctrl.seekTo(resumePositionMs)
+        }
+        ctrl.prepare()
+        ctrl.setPlaybackSpeed(_state.value.playbackSpeed)
+        ctrl.play()
+
+        val fallbackDur = (activeExpectedDurationSec ?: 0) * 1000L
+        val existingDur = ctrl.duration.takeIf { it > 0L } ?: fallbackDur
+        _state.update {
+            it.copy(
+                currentEpisodeId = episodeId,
+                currentTitle = activeTitle,
+                isPlaying = false,
+                isBuffering = true,
+                positionMs = resumePositionMs.coerceAtLeast(0L),
+                durationMs = existingDur,
+                errorMessage = null,
+            )
+        }
+        updateTicker(true)
+        ensureBufferingWatchdog(resetIfActive = true)
+    }
+
+    private fun ensureBufferingWatchdog(resetIfActive: Boolean = false) {
+        if (!resetIfActive && bufferingWatchdogJob?.isActive == true) return
+        bufferingWatchdogJob?.cancel()
+        val watchedEpisodeId = activeEpisodeId
+        val watchedCandidateIndex = candidateIndex
+        bufferingWatchdogJob = scope.launch {
+            val startPos = controller?.currentPosition ?: 0L
+            delay(BUFFERING_TIMEOUT_MS)
+            val ctrl = controller ?: return@launch
+            if (
+                activeEpisodeId == watchedEpisodeId &&
+                candidateIndex == watchedCandidateIndex &&
+                ctrl.playWhenReady &&
+                ctrl.playbackState == Player.STATE_BUFFERING &&
+                kotlin.math.abs(ctrl.currentPosition - startPos) < 500L
+            ) {
+                tryFallbackOrFail("音频加载超时，请检查网络或点按重试")
             }
-            updateTicker(true)
+        }
+    }
+
+    private fun cancelBufferingWatchdog() {
+        bufferingWatchdogJob?.cancel()
+        bufferingWatchdogJob = null
+    }
+
+    private fun tryFallbackOrFail(failureMessage: String) {
+        val ctrl = controller
+        if (ctrl != null && activeEpisodeId != null && candidateIndex + 1 < candidateUrls.size) {
+            val resumePos = ctrl.currentPosition.takeIf { it > 0L } ?: 0L
+            candidateIndex += 1
+            prepareCandidate(ctrl, resumePositionMs = resumePos)
+            return
+        }
+        cancelBufferingWatchdog()
+        updateTicker(false)
+        ctrl?.let {
+            it.pause()
+            it.stop()
+        }
+        _state.update {
+            it.copy(
+                isPlaying = false,
+                isBuffering = false,
+                errorMessage = failureMessage,
+            )
         }
     }
 
@@ -214,15 +351,17 @@ class PodcastPlayerManager(context: Context) {
         val mediaId = ctrl.currentMediaItem?.mediaId
         val mediaTitle = ctrl.currentMediaItem?.mediaMetadata?.title?.toString().orEmpty()
         val duration = ctrl.duration.takeIf { it > 0L } ?: _state.value.durationMs
+        val activelyBuffering = ctrl.playbackState == Player.STATE_BUFFERING && ctrl.playWhenReady
         _state.update { prev ->
             prev.copy(
                 currentEpisodeId = mediaId ?: prev.currentEpisodeId,
                 currentTitle = mediaTitle.ifBlank { prev.currentTitle },
                 isPlaying = ctrl.isPlaying,
-                isBuffering = ctrl.playbackState == Player.STATE_BUFFERING,
+                isBuffering = activelyBuffering,
                 positionMs = ctrl.currentPosition.coerceAtLeast(0L),
                 durationMs = duration.coerceAtLeast(0L),
                 playbackSpeed = ctrl.playbackParameters.speed,
+                errorMessage = if (ctrl.isPlaying || ctrl.playbackState == Player.STATE_READY) null else prev.errorMessage,
             )
         }
     }
@@ -243,11 +382,16 @@ class PodcastPlayerManager(context: Context) {
     }
 
     fun release() {
+        cancelBufferingWatchdog()
         tickerJob?.cancel()
         controller?.removeListener(playerListener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
         controller = null
         scope.cancel()
+    }
+
+    private companion object {
+        const val BUFFERING_TIMEOUT_MS = 12_000L
     }
 }

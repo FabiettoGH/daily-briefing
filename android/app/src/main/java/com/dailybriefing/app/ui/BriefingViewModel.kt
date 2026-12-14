@@ -7,6 +7,11 @@ import com.dailybriefing.app.audio.PodcastPlaybackState
 import com.dailybriefing.app.audio.PodcastPlayerManager
 import com.dailybriefing.app.data.model.ArchiveIndexItem
 import com.dailybriefing.app.data.repository.BriefingRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,6 +47,7 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
     val uiState: StateFlow<BriefingUiState> = _uiState.asStateFlow()
     val playbackState: StateFlow<PodcastPlaybackState> = playerManager.state
 
+    private var activeLoadJob: Job? = null
     private var activeEpisodeUrl: String? = null
     private var activeEpisodeDurationSec: Int? = null
     @Volatile
@@ -54,24 +60,35 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
 
     private fun loadInitial() {
         viewModelScope.launch {
-            // Hydrate immediately from local cache so UI never flickers blank offline
+            // Hydrate metadata, index, AND cached HTML immediately so UI never sits blank
             val cachedLatest = repo.getCachedLatest()
             val cachedIndex = repo.getCachedIndex()
-            if (cachedLatest != null || cachedIndex != null) {
+            val cachedHtml = repo.getCachedHtml(BriefingRepository.CACHE_KEY_LATEST)
+                ?: cachedLatest?.id?.let { repo.getCachedHtml(it) }
+
+            if (cachedLatest != null || cachedIndex != null || cachedHtml != null) {
                 val resolvedAudio = cachedLatest?.audioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) }
                 _uiState.update { state ->
                     state.copy(
                         headerTitle = cachedLatest?.let { "每日${it.edition}" } ?: state.headerTitle,
-                        headerSubtitle = cachedLatest?.date ?: state.headerSubtitle,
+                        headerSubtitle = when {
+                            cachedLatest != null && cachedHtml != null -> "${cachedLatest.date} · 正在同步"
+                            cachedLatest != null -> cachedLatest.date
+                            else -> state.headerSubtitle
+                        },
+                        htmlContent = cachedHtml ?: state.htmlContent,
+                        renderVersion = if (cachedHtml != null) state.renderVersion + 1 else state.renderVersion,
                         selectedIssueId = cachedLatest?.id,
                         currentIssueFullTitle = cachedLatest?.title ?: state.currentIssueFullTitle,
                         currentAudioUrl = resolvedAudio,
                         currentAudioDurationSec = cachedLatest?.audioDurationSec,
                         archiveItems = cachedIndex?.items.orEmpty(),
+                        isLoading = cachedHtml.isNullOrBlank(),
+                        isOfflineFallback = cachedHtml != null,
                     )
                 }
             }
-            refreshCurrent(initial = true)
+            refreshCurrent(initial = cachedHtml == null)
         }
     }
 
@@ -96,153 +113,200 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun dismissError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
     fun refreshCurrent(initial: Boolean = false, autoPlayAfterLoad: Boolean = false) {
-        viewModelScope.launch {
+        activeLoadJob?.cancel()
+        activeLoadJob = viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     isLoading = initial && it.htmlContent.isBlank(),
-                    isRefreshing = !initial,
+                    isRefreshing = !(initial && it.htmlContent.isBlank()),
                     errorMessage = null,
                 )
             }
 
-            // Refresh metadata & archive index in parallel-safe sequence
-            val latestResult = repo.syncLatestForWidget()
-            val indexResult = repo.refreshIndex()
-
-            val latestMeta = latestResult.getOrNull() ?: repo.getCachedLatest()
-            if (latestMeta != null) {
-                repo.markIssueNotified(latestMeta.id)
-            }
-            val archiveList = indexResult.getOrNull()?.items ?: repo.getCachedIndex()?.items.orEmpty()
-
-            val currentTarget = _uiState.value.selectedPathOrUrl
-            val isViewingLatest = currentTarget == "latest.html" ||
-                (latestMeta != null && _uiState.value.selectedIssueId == latestMeta.id)
-
-            val cacheKey = if (isViewingLatest) {
-                BriefingRepository.CACHE_KEY_LATEST
-            } else {
-                _uiState.value.selectedIssueId ?: BriefingRepository.CACHE_KEY_LATEST
-            }
-            val fetchPath = if (isViewingLatest) "latest.html" else currentTarget
-
-            val htmlResult = repo.loadBriefingHtml(cacheKey = cacheKey, pathOrUrl = fetchPath)
-
-            htmlResult.onSuccess { loaded ->
-                val activeArchiveItem = archiveList.firstOrNull { it.id == _uiState.value.selectedIssueId }
-                val title = when {
-                    isViewingLatest && latestMeta != null -> "每日${latestMeta.edition}"
-                    activeArchiveItem != null -> "每日${activeArchiveItem.edition}"
-                    else -> "每日科技与影视简报"
+            try {
+                val currentTarget = _uiState.value.selectedPathOrUrl
+                val (latestResult, indexResult) = coroutineScope {
+                    val latestDeferred = async {
+                        repo.syncLatestForWidget(prefetchHtml = false)
+                    }
+                    val indexDeferred = async {
+                        repo.refreshIndex()
+                    }
+                    latestDeferred.await() to indexDeferred.await()
                 }
-                val subtitle = when {
-                    isViewingLatest && latestMeta != null -> latestMeta.date
-                    activeArchiveItem != null -> activeArchiveItem.date
-                    else -> ""
+                coroutineContext.ensureActive()
+
+                val latestMeta = latestResult.getOrNull() ?: repo.getCachedLatest()
+                if (latestMeta != null) {
+                    repo.markIssueNotified(latestMeta.id)
                 }
-                val resolvedIssueId = if (isViewingLatest) {
-                    latestMeta?.id ?: archiveList.firstOrNull()?.id
+                val archiveList = indexResult.getOrNull()?.items ?: repo.getCachedIndex()?.items.orEmpty()
+
+                val isViewingLatest = currentTarget == "latest.html" ||
+                    (latestMeta != null && _uiState.value.selectedIssueId == latestMeta.id)
+
+                val cacheKey = if (isViewingLatest) {
+                    BriefingRepository.CACHE_KEY_LATEST
                 } else {
-                    _uiState.value.selectedIssueId
+                    _uiState.value.selectedIssueId ?: BriefingRepository.CACHE_KEY_LATEST
                 }
-                val rawAudioUrl = when {
-                    isViewingLatest && latestMeta?.audioUrl != null -> latestMeta.audioUrl
-                    activeArchiveItem?.audioUrl != null -> activeArchiveItem.audioUrl
+                val aliasCacheKey = when {
+                    isViewingLatest -> latestMeta?.id
+                    latestMeta != null && _uiState.value.selectedIssueId == latestMeta.id ->
+                        BriefingRepository.CACHE_KEY_LATEST
                     else -> null
                 }
-                val resolvedAudio = rawAudioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) }
-                val audioDurationSec = when {
-                    isViewingLatest && latestMeta != null -> latestMeta.audioDurationSec
-                    activeArchiveItem != null -> activeArchiveItem.audioDurationSec
-                    else -> null
-                }
-                val fullTitle = when {
-                    isViewingLatest && latestMeta != null -> latestMeta.title.ifBlank { title }
-                    activeArchiveItem != null -> activeArchiveItem.title.ifBlank { title }
-                    else -> title
-                }
+                val fetchPath = if (isViewingLatest) "latest.html" else currentTarget
 
-                _uiState.update { state ->
-                    state.copy(
-                        headerTitle = title,
-                        headerSubtitle = if (loaded.fromCache && subtitle.isNotBlank()) "$subtitle · 离线缓存" else subtitle,
-                        htmlContent = loaded.html,
-                        baseUrl = repo.baseUrl(),
-                        renderVersion = state.renderVersion + 1,
-                        selectedIssueId = resolvedIssueId,
-                        currentIssueFullTitle = fullTitle,
-                        currentAudioUrl = resolvedAudio,
-                        currentAudioDurationSec = audioDurationSec,
-                        archiveItems = archiveList,
-                        isLoading = false,
-                        isRefreshing = false,
-                        isOfflineFallback = loaded.fromCache,
-                        errorMessage = null,
-                    )
-                }
-                if ((autoPlayAfterLoad || pendingAutoPlay) && resolvedAudio != null && resolvedIssueId != null) {
+                val htmlResult = repo.loadBriefingHtml(
+                    cacheKey = cacheKey,
+                    pathOrUrl = fetchPath,
+                    aliasCacheKey = aliasCacheKey,
+                )
+                coroutineContext.ensureActive()
+
+                htmlResult.onSuccess { loaded ->
+                    val activeArchiveItem = archiveList.firstOrNull { it.id == _uiState.value.selectedIssueId }
+                    val title = when {
+                        isViewingLatest && latestMeta != null -> "每日${latestMeta.edition}"
+                        activeArchiveItem != null -> "每日${activeArchiveItem.edition}"
+                        else -> _uiState.value.headerTitle
+                    }
+                    val subtitle = when {
+                        isViewingLatest && latestMeta != null -> latestMeta.date
+                        activeArchiveItem != null -> activeArchiveItem.date
+                        else -> ""
+                    }
+                    val resolvedIssueId = if (isViewingLatest) {
+                        latestMeta?.id ?: archiveList.firstOrNull()?.id
+                    } else {
+                        _uiState.value.selectedIssueId
+                    }
+                    val rawAudioUrl = when {
+                        isViewingLatest && latestMeta?.audioUrl != null -> latestMeta.audioUrl
+                        activeArchiveItem?.audioUrl != null -> activeArchiveItem.audioUrl
+                        else -> null
+                    }
+                    val resolvedAudio = rawAudioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) }
+                    val audioDurationSec = when {
+                        isViewingLatest && latestMeta != null -> latestMeta.audioDurationSec
+                        activeArchiveItem != null -> activeArchiveItem.audioDurationSec
+                        else -> null
+                    }
+                    val fullTitle = when {
+                        isViewingLatest && latestMeta != null -> latestMeta.title.ifBlank { title }
+                        activeArchiveItem != null -> activeArchiveItem.title.ifBlank { title }
+                        else -> title
+                    }
+                    val syncWarn = if (loaded.fromCache && isViewingLatest && latestResult.isFailure) {
+                        "网络较慢或不可达，当前显示本地缓存"
+                    } else {
+                        null
+                    }
+
+                    _uiState.update { state ->
+                        state.copy(
+                            headerTitle = title,
+                            headerSubtitle = if (loaded.fromCache && subtitle.isNotBlank()) "$subtitle · 离线缓存" else subtitle,
+                            htmlContent = loaded.html,
+                            baseUrl = repo.baseUrl(),
+                            renderVersion = state.renderVersion + 1,
+                            selectedIssueId = resolvedIssueId,
+                            currentIssueFullTitle = fullTitle,
+                            currentAudioUrl = resolvedAudio,
+                            currentAudioDurationSec = audioDurationSec,
+                            archiveItems = archiveList,
+                            isLoading = false,
+                            isRefreshing = false,
+                            isOfflineFallback = loaded.fromCache,
+                            errorMessage = syncWarn,
+                        )
+                    }
+                    if ((autoPlayAfterLoad || pendingAutoPlay) && resolvedAudio != null && resolvedIssueId != null) {
+                        pendingAutoPlay = false
+                        playCurrentIssueAudio()
+                    }
+                }.onFailure { err ->
                     pendingAutoPlay = false
-                    playCurrentIssueAudio()
+                    _uiState.update { state ->
+                        state.copy(
+                            archiveItems = archiveList,
+                            isLoading = false,
+                            isRefreshing = false,
+                            errorMessage = "加载失败：${err.message ?: "请检查网络或切换节点后重试"}",
+                        )
+                    }
                 }
-            }.onFailure { err ->
-                pendingAutoPlay = false
-                _uiState.update { state ->
-                    state.copy(
-                        archiveItems = archiveList,
-                        isLoading = false,
-                        isRefreshing = false,
-                        errorMessage = "加载失败：${err.message ?: "请检查网络或 GitHub Pages 地址"}",
-                    )
-                }
+            } catch (ce: CancellationException) {
+                throw ce
             }
         }
     }
 
     fun selectArchiveItem(item: ArchiveIndexItem) {
-        viewModelScope.launch {
+        activeLoadJob?.cancel()
+        activeLoadJob = viewModelScope.launch {
             val resolvedAudio = item.audioUrl?.takeIf { it.isNotBlank() }?.let { repo.resolveUrl(it) }
-            _uiState.update {
-                it.copy(
-                    isRefreshing = true,
+            val cachedHtml = repo.getCachedHtml(item.id)
+            _uiState.update { state ->
+                state.copy(
+                    headerTitle = "每日${item.edition}",
+                    headerSubtitle = if (cachedHtml != null) "${item.date} · 正在更新" else item.date,
+                    htmlContent = cachedHtml ?: "",
+                    renderVersion = if (cachedHtml != null) state.renderVersion + 1 else state.renderVersion,
                     selectedIssueId = item.id,
                     selectedPathOrUrl = item.htmlUrl,
                     currentIssueFullTitle = item.title,
                     currentAudioUrl = resolvedAudio,
                     currentAudioDurationSec = item.audioDurationSec,
+                    isLoading = cachedHtml == null,
+                    isRefreshing = cachedHtml != null,
+                    isOfflineFallback = cachedHtml != null,
                     errorMessage = null,
                 )
             }
-            val result = repo.loadBriefingHtml(
-                cacheKey = item.id,
-                pathOrUrl = item.htmlUrl,
-            )
-            result.onSuccess { loaded ->
-                _uiState.update { state ->
-                    state.copy(
-                        headerTitle = "每日${item.edition}",
-                        headerSubtitle = if (loaded.fromCache) "${item.date} · 离线缓存" else item.date,
-                        htmlContent = loaded.html,
-                        baseUrl = repo.baseUrl(),
-                        renderVersion = state.renderVersion + 1,
-                        selectedIssueId = item.id,
-                        selectedPathOrUrl = item.htmlUrl,
-                        currentIssueFullTitle = item.title,
-                        currentAudioUrl = resolvedAudio,
-                        currentAudioDurationSec = item.audioDurationSec,
-                        isLoading = false,
-                        isRefreshing = false,
-                        isOfflineFallback = loaded.fromCache,
-                        errorMessage = null,
-                    )
+
+            try {
+                val result = repo.loadBriefingHtml(
+                    cacheKey = item.id,
+                    pathOrUrl = item.htmlUrl,
+                )
+                coroutineContext.ensureActive()
+                result.onSuccess { loaded ->
+                    _uiState.update { state ->
+                        state.copy(
+                            headerTitle = "每日${item.edition}",
+                            headerSubtitle = if (loaded.fromCache) "${item.date} · 离线缓存" else item.date,
+                            htmlContent = loaded.html,
+                            baseUrl = repo.baseUrl(),
+                            renderVersion = state.renderVersion + 1,
+                            selectedIssueId = item.id,
+                            selectedPathOrUrl = item.htmlUrl,
+                            currentIssueFullTitle = item.title,
+                            currentAudioUrl = resolvedAudio,
+                            currentAudioDurationSec = item.audioDurationSec,
+                            isLoading = false,
+                            isRefreshing = false,
+                            isOfflineFallback = loaded.fromCache,
+                            errorMessage = null,
+                        )
+                    }
+                }.onFailure { err ->
+                    _uiState.update { state ->
+                        state.copy(
+                            isLoading = false,
+                            isRefreshing = false,
+                            errorMessage = "加载 ${item.date} ${item.edition} 失败：${err.message ?: "网络不可用且无本地缓存"}",
+                        )
+                    }
                 }
-            }.onFailure { err ->
-                _uiState.update { state ->
-                    state.copy(
-                        isRefreshing = false,
-                        errorMessage = "切换归档失败：${err.message ?: "网络不可用且无本地缓存"}",
-                    )
-                }
+            } catch (ce: CancellationException) {
+                throw ce
             }
         }
     }

@@ -14,11 +14,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
@@ -28,6 +31,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -203,7 +207,7 @@ private fun BriefingScreen(
                         CircularProgressIndicator(color = Color(0xFF2563EB))
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "正在加载最新早晚报...",
+                            text = "正在加载 ${state.headerTitle}...",
                             color = Color(0xFF64748B),
                             fontSize = 14.sp,
                         )
@@ -231,13 +235,58 @@ private fun BriefingScreen(
                 }
 
                 else -> {
-                    BriefingWebView(
-                        htmlContent = state.htmlContent,
-                        baseUrl = state.baseUrl,
-                        renderVersion = state.renderVersion,
-                        isRefreshing = state.isRefreshing,
-                        onRefresh = { vm.refreshCurrent(initial = false) },
-                    )
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        val bannerError = state.errorMessage
+                        if (!bannerError.isNullOrBlank()) {
+                            Surface(
+                                color = Color(0xFFFEF3C7),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = bannerError,
+                                        color = Color(0xFF92400E),
+                                        fontSize = 12.sp,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    TextButton(onClick = { vm.refreshCurrent(initial = false) }) {
+                                        Text(
+                                            text = "重试",
+                                            color = Color(0xFFB45309),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                    IconButton(onClick = { vm.dismissError() }) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Close,
+                                            contentDescription = "关闭提示",
+                                            tint = Color(0xFF92400E),
+                                        )
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = Color(0xFFFDE68A))
+                        }
+
+                        BriefingWebView(
+                            htmlContent = state.htmlContent,
+                            baseUrl = state.baseUrl,
+                            renderVersion = state.renderVersion,
+                            isRefreshing = state.isRefreshing,
+                            onRefresh = { vm.refreshCurrent(initial = false) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                        )
+                    }
                 }
             }
         }

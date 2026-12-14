@@ -7,6 +7,7 @@ import com.dailybriefing.app.data.model.ArchiveIndex
 import com.dailybriefing.app.data.model.LatestBriefing
 import com.dailybriefing.app.data.remote.BriefingApi
 import com.dailybriefing.app.widget.BriefingWidget
+import kotlinx.coroutines.CancellationException
 
 data class HtmlLoadResult(
     val html: String,
@@ -27,65 +28,90 @@ class BriefingRepository(
 
     suspend fun getCachedIndex(): ArchiveIndex? = store.getCachedIndex()
 
+    suspend fun getCachedHtml(cacheKey: String): String? = store.getCachedHtml(cacheKey)
+
     suspend fun getLastNotifiedIssueId(): String? = store.getLastNotifiedId()
 
     suspend fun markIssueNotified(issueId: String) = store.markIssueNotified(issueId)
 
     /**
-     * Fetches latest.json from GitHub Pages, caches into DataStore, and notifies Glance widgets.
+     * Fetches latest.json from GitHub Pages/mirrors, caches into DataStore, and notifies Glance widgets.
      * Falls back seamlessly to previously cached data when offline.
      */
-    suspend fun syncLatestForWidget(): Result<LatestBriefing> {
-        return runCatching {
+    suspend fun syncLatestForWidget(prefetchHtml: Boolean = true): Result<LatestBriefing> {
+        return try {
             val (latest, rawJson) = api.fetchLatestJson()
             store.saveLatestJson(rawJson)
-            // Best-effort prefetch of latest.html so clicking the widget opens instantly even offline
-            runCatching {
-                val html = api.fetchHtml("latest.html")
-                store.saveHtml(CACHE_KEY_LATEST, html)
-                store.saveHtml(latest.id, html)
+            if (prefetchHtml) {
+                // Best-effort prefetch of latest.html so clicking the widget opens instantly even offline
+                try {
+                    val html = api.fetchHtml("latest.html")
+                    store.saveHtml(CACHE_KEY_LATEST, html)
+                    store.saveHtml(latest.id, html)
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Throwable) {
+                }
             }
-            BriefingWidget().updateAll(context.applicationContext)
-            latest
+            try {
+                BriefingWidget().updateAll(context.applicationContext)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+            }
+            Result.success(latest)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            Result.failure(t)
         }
     }
 
     suspend fun refreshIndex(): Result<ArchiveIndex> {
-        return runCatching {
+        return try {
             val (index, rawJson) = api.fetchIndexJson()
             store.saveIndexJson(rawJson)
-            index
+            Result.success(index)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            Result.failure(t)
         }
     }
 
     /**
-     * Loads HTML for latest.html or a specific archive issue.
-     * When forceRefresh is false, returns cached HTML if network fails.
+     * Loads HTML for latest.html or a specific archive issue, falling back to cached HTML offline.
      */
     suspend fun loadBriefingHtml(
         cacheKey: String,
         pathOrUrl: String,
+        aliasCacheKey: String? = null,
     ): Result<HtmlLoadResult> {
         val resolved = api.resolveUrl(pathOrUrl)
-        val remoteAttempt = runCatching {
-            val html = api.fetchHtml(resolved)
+        val remoteError: Throwable? = try {
+            val html = api.fetchHtml(pathOrUrl)
             store.saveHtml(cacheKey, html)
-            if (cacheKey == CACHE_KEY_LATEST) {
-                store.saveHtml(CACHE_KEY_LATEST, html)
+            if (!aliasCacheKey.isNullOrBlank() && aliasCacheKey != cacheKey) {
+                store.saveHtml(aliasCacheKey, html)
             }
-            HtmlLoadResult(html = html, resolvedUrl = resolved, fromCache = false)
+            return Result.success(
+                HtmlLoadResult(html = html, resolvedUrl = resolved, fromCache = false)
+            )
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            t
         }
-        if (remoteAttempt.isSuccess) {
-            return remoteAttempt
-        }
+
         val cached = store.getCachedHtml(cacheKey)
+            ?: aliasCacheKey?.takeIf { it.isNotBlank() }?.let { store.getCachedHtml(it) }
         if (cached != null) {
             return Result.success(
                 HtmlLoadResult(html = cached, resolvedUrl = resolved, fromCache = true)
             )
         }
         return Result.failure(
-            remoteAttempt.exceptionOrNull() ?: IllegalStateException("无法加载简报内容")
+            remoteError ?: IllegalStateException("无法加载简报内容")
         )
     }
 

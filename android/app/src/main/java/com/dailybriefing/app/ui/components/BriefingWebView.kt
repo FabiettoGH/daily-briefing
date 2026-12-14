@@ -56,6 +56,7 @@ fun BriefingWebView(
                 }
                 isVerticalScrollBarEnabled = true
                 isHorizontalScrollBarEnabled = false
+                setBackgroundColor(Color.parseColor("#F8FAFC"))
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(
                         view: WebView?,
@@ -82,6 +83,10 @@ fun BriefingWebView(
             }
 
             SwipeRefreshLayout(ctx).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
                 setColorSchemeColors(Color.parseColor("#2563EB"))
                 setProgressBackgroundColorSchemeColor(Color.WHITE)
                 setOnChildScrollUpCallback { _, _ -> webView.scrollY > 0 }
@@ -95,8 +100,12 @@ fun BriefingWebView(
                 swipeLayout.isRefreshing = isRefreshing
             }
             val webView = swipeLayout.tag as? WebView ?: return@AndroidView
+            if (htmlContent.isBlank()) {
+                lastRenderedKey[0] = ""
+                return@AndroidView
+            }
             val key = "$renderVersion:${htmlContent.hashCode()}"
-            if (lastRenderedKey[0] != key && htmlContent.isNotBlank()) {
+            if (lastRenderedKey[0] != key) {
                 lastRenderedKey[0] = key
                 webView.loadDataWithBaseURL(
                     baseUrl,
