@@ -68,6 +68,7 @@ import com.dailybriefing.app.audio.PodcastPlaybackState
 import com.dailybriefing.app.notification.BriefingNotifier
 import com.dailybriefing.app.ui.components.ArchiveSheet
 import com.dailybriefing.app.ui.components.BriefingWebView
+import com.dailybriefing.app.ui.components.EmbeddedAudioHeaderState
 import com.dailybriefing.app.ui.components.PodcastPlayerBar
 import com.dailybriefing.app.ui.components.formatDurationBadge
 import com.dailybriefing.app.ui.components.formatTimeMs
@@ -293,16 +294,37 @@ private fun BriefingScreen(
                             HorizontalDivider(color = Color(0xFFFDE68A))
                         }
 
-                        if (!state.currentAudioUrl.isNullOrBlank()) {
-                            val savedProgress = state.selectedIssueId?.let { state.episodeProgressMap[it] }
-                            BriefingIssueAudioBar(
-                                issueId = state.selectedIssueId,
-                                headerTitle = state.headerTitle,
-                                headerSubtitle = state.headerSubtitle,
-                                issueDurationSec = state.currentAudioDurationSec,
-                                savedProgress = savedProgress,
-                                playback = playback,
-                                onPlayOrToggle = { vm.playCurrentIssueAudio() },
+                        val embeddedAudioState = remember(
+                            state.selectedIssueId,
+                            state.currentAudioUrl,
+                            state.currentAudioDurationSec,
+                            state.episodeProgressMap,
+                            playback.currentEpisodeId,
+                            playback.isPlaying,
+                            playback.isBuffering,
+                        ) {
+                            val hasAudio = !state.currentAudioUrl.isNullOrBlank()
+                            val isThisActive = state.selectedIssueId != null &&
+                                playback.currentEpisodeId == state.selectedIssueId
+                            val isPlayingThis = isThisActive && playback.isPlaying
+                            val isBufferingThis = isThisActive && playback.isBuffering
+                            val durBadge = formatDurationBadge(state.currentAudioDurationSec)
+                            val saved = state.selectedIssueId?.let { state.episodeProgressMap[it] }
+                            val metaLabel = when {
+                                !hasAudio -> ""
+                                isBufferingThis -> "正在加载本期音频..."
+                                isPlayingThis -> listOfNotNull("正在播放本期播客", durBadge).joinToString(" · ")
+                                saved?.completed == true -> listOfNotNull("已听完", durBadge?.let { "时长 $it" }).joinToString(" · ")
+                                saved != null && saved.positionMs >= 3_000L ->
+                                    "上次听到 ${formatTimeMs(saved.positionMs)}" + (durBadge?.let { " / $it" } ?: "")
+                                durBadge != null -> "精讲播客 · 时长 $durBadge"
+                                else -> "收听本期 AI 精讲播客"
+                            }
+                            EmbeddedAudioHeaderState(
+                                hasAudio = hasAudio,
+                                isPlaying = isPlayingThis,
+                                isBuffering = isBufferingThis,
+                                metaLabel = metaLabel,
                             )
                         }
 
@@ -312,6 +334,8 @@ private fun BriefingScreen(
                             renderVersion = state.renderVersion,
                             isRefreshing = state.isRefreshing,
                             onRefresh = { vm.refreshCurrent(initial = false) },
+                            audioHeaderState = embeddedAudioState,
+                            onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f),
@@ -338,169 +362,5 @@ private fun BriefingScreen(
             },
             onDismiss = { showArchiveSheet = false },
         )
-    }
-}
-
-@Composable
-private fun BriefingIssueAudioBar(
-    issueId: String?,
-    headerTitle: String,
-    headerSubtitle: String,
-    issueDurationSec: Int?,
-    savedProgress: com.dailybriefing.app.data.model.EpisodeProgress?,
-    playback: PodcastPlaybackState,
-    onPlayOrToggle: () -> Unit,
-) {
-    val isThisIssueActive = issueId != null && playback.currentEpisodeId == issueId
-    val isPlayingThis = isThisIssueActive && playback.isPlaying
-    val isBufferingThis = isThisIssueActive && playback.isBuffering
-    val durationBadge = formatDurationBadge(issueDurationSec)
-    val effectiveDurMs = if (isThisIssueActive && playback.durationMs > 0L) {
-        playback.durationMs
-    } else {
-        (issueDurationSec ?: 0) * 1000L
-    }
-    val cleanDate = headerSubtitle.substringBefore(" ·").trim()
-
-    val hasResumePoint = !isThisIssueActive &&
-        savedProgress != null &&
-        !savedProgress.completed &&
-        savedProgress.positionMs >= 3_000L
-    val isCompletedBefore = !isThisIssueActive && savedProgress?.completed == true
-
-    val statusSubtitle = when {
-        isThisIssueActive && !playback.errorMessage.isNullOrBlank() -> playback.errorMessage
-        isThisIssueActive && effectiveDurMs > 0L ->
-            "${formatTimeMs(playback.positionMs)} / ${formatTimeMs(effectiveDurMs)}"
-        isThisIssueActive -> "AI 精讲播客"
-        hasResumePoint -> "上次听到 ${formatTimeMs(savedProgress!!.positionMs)}" +
-            (durationBadge?.let { " / $it" } ?: "")
-        isCompletedBefore -> listOfNotNull(
-            "已听完",
-            durationBadge?.let { "时长 $it" },
-        ).joinToString(" · ")
-        else -> listOfNotNull(
-            headerTitle.takeIf { it.isNotBlank() },
-            cleanDate.takeIf { it.isNotBlank() },
-            durationBadge?.let { "时长 $it" },
-        ).joinToString(" · ")
-    }
-
-    val headline = when {
-        isPlayingThis -> "正在播放本期播客"
-        isBufferingThis -> "正在加载本期音频..."
-        isThisIssueActive -> "本期播客已暂停"
-        hasResumePoint -> "继续收听本期播客"
-        else -> "收听本期 AI 精讲播客"
-    }
-
-    val buttonBg = if (isPlayingThis || isBufferingThis) Color(0xFF0F172A) else Color(0xFF2563EB)
-    val hasError = isThisIssueActive && !playback.errorMessage.isNullOrBlank()
-
-    Surface(
-        color = Color.White,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Surface(
-                color = Color(0xFFEFF6FF),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFDBEAFE)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .clickable { onPlayOrToggle() },
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(Color.White),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.GraphicEq,
-                                contentDescription = null,
-                                tint = Color(0xFF2563EB),
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(
-                                text = headline,
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0F172A),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (!statusSubtitle.isNullOrBlank()) {
-                                Text(
-                                    text = statusSubtitle,
-                                    fontSize = 11.5.sp,
-                                    color = if (hasError) Color(0xFFDC2626) else Color(0xFF475569),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(buttonBg)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (isBufferingThis) {
-                                CircularProgressIndicator(
-                                    color = Color.White,
-                                    strokeWidth = 2.dp,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = if (isPlayingThis) {
-                                        Icons.Outlined.Pause
-                                    } else {
-                                        Icons.Outlined.PlayArrow
-                                    },
-                                    contentDescription = if (isPlayingThis) "暂停" else "播放本期",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = when {
-                                    isBufferingThis -> "取消"
-                                    isPlayingThis -> "暂停"
-                                    else -> "播放本期"
-                                },
-                                color = Color.White,
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-                }
-            }
-            HorizontalDivider(color = Color(0xFFE2E8F0))
-        }
     }
 }

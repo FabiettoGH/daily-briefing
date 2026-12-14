@@ -315,3 +315,16 @@ def test_estimate_script_chapters_with_chunk_timings() -> None:
     assert chapters[1].start_sec < chapters[2].start_sec < chapters[3].start_sec < 360
 
 
+def test_clean_script_normalizes_english_proper_nouns() -> None:
+    raw = "今天claude code与hyperframes登上github热榜，另外huggingface、apple tv+、disney+和next.js均有更新。"
+    cleaned = clean_script_for_tts(raw)
+    assert "Claude Code" in cleaned
+    assert "Hyper Frames" in cleaned
+    assert "GitHub" in cleaned
+    assert "Hugging Face" in cleaned
+    assert "Apple TV Plus" in cleaned
+    assert "Disney Plus" in cleaned
+    assert "Next dot JS" in cleaned
+
+
+

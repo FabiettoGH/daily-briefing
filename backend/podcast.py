@@ -36,7 +36,8 @@ logger = logging.getLogger(__name__)
 INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 FALLBACK_PREBUILT_VOICE = "zh-cn-techagent-1"
 SAMPLE10_STYLE = (
-    "warm, poised urban podcast host, light gentle southern Mandarin inflection, natural mainland phrasing"
+    "warm, poised urban podcast host, light gentle southern Mandarin inflection, natural mainland phrasing, "
+    "with crisp standard American English pronunciation for English tech and film proper nouns"
 )
 MAX_SCRIPT_CHARS = 2100
 MAX_TTS_CHUNK_CHARS = 780
@@ -55,7 +56,7 @@ _KEEP_UPPER_ACRONYMS: frozenset[str] = frozenset(
         "OPEC", "OS", "UI", "UX", "PC", "VR", "AR", "XR", "EV", "FSD", "OTA",
         "EMUI", "MIUI", "SOTA", "VLA", "VLM", "GPT", "GLM", "TIFF", "SXSW",
         "CUDA", "ROCM", "ONNX", "SAAS", "PAAS", "IAAS", "OK", "VIP", "DIY",
-        "RGB", "SFX", "VFX", "CGI", "IT",
+        "RGB", "SFX", "VFX", "CGI", "IT", "TV", "IDE", "FPS",
     }
 )
 
@@ -74,9 +75,12 @@ PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科�
 4. 【用词与口语化规范】
    - 必须采用**大陆科技财经标准用词**（如「英伟达」「纳斯达克」「插件」「大模型」「智能体」「公测」），不要用台湾地区译名，也不要用「喔」「啦」「嘛」「蠻」等刻意台湾语气助词；同时避免「这事儿」「有点儿」「一块儿」等北方儿化音。
    - **所有数字、货币、百分比与编号改成自然中文口语读法**：例如 `$3.70M` 写成「三百七十万美元」，`289,855,000` 写成「两亿八千九百八十五万」，`+1.09%` 写成「上涨百分之一点零九」，`EMUI 16` 写成「EMUI 十六」，`iOS 28` 写成「iOS 二十八」，`99%` 写成「百分之九十九」，`2026-12-14` 写成「十二月十四日」。**严格核对原文版本号与专有名词，切勿增减或拼接数字。**
-   - **英文片名与品牌发音规范**：英文片名、剧名或专有名词若原文为全大写字母（如 `CLUB KID`），请改成常规首字母大写（如 `Club Kid`），避免语音合成逐字母误读或杂音幻觉；避免将多个英文词粘连为一个生僻驼峰长词（如 `WhenToStream` 改写为 `流媒体追踪网站 When To Stream`）；易生僻词可前加简短中文品类词（如 `AI 视频平台 HeyGen`）。
-   - **中英文混排边界必须加空格**：在中文字符与英文字母或数字之间始终保留一个半角空格（如 `A24 旗下`、`Preview 版在`、`第 1 条`），切勿粘连（如 `Preview在`）。
-   - 纯英文单字母缩写可适度间隔（如 `a b c 猜想`），常见英文品牌直接保留英文原拼（如 `OpenAI`、`GitHub`、`Anthropic`、`Gemini`）。
+   - **英文专有名词与片名标准发音规范**：
+     - 所有英文产品名、品牌名、模型名与片名必须使用**官方标准大小写与词间空格**（例如 `Claude Code`、`OpenAI`、`Anthropic`、`GitHub`、`Hugging Face`、`DeepSeek`、`ChatGPT`、`Apple TV Plus`、`Disney Plus`、`HBO Max`），不要写成全小写或粘连形式（如勿写 `claude code` 或 `huggingface`）；
+     - 开源项目名、连字符/下划线或全小写复合词必须拆成自然可拼读的英文词（例如 `hyperframes` 写成 `Hyper Frames`，`claude-code` 写成 `Claude Code`，`WhenToStream` 写成 `流媒体追踪网站 When To Stream`，`Next.js` 写成 `Next dot JS`）；
+     - 英文片名或专有名词若原文为全大写字母（如 `CLUB KID`），请改成常规首字母大写（如 `Club Kid`），避免语音合成逐字母误读或杂音幻觉；生僻英文工具可前加简短中文品类词（如 `AI 视频平台 HeyGen`）。
+   - **中英文混排边界必须加空格**：在中文字符与英文字母或数字之间始终保留一个半角空格（如 `A24 旗下`、`Claude Code 工具`、`第 1 条`），切勿粘连（如 `Preview在`）。
+   - 纯英文单字母缩写可适度间隔（如 `a b c 猜想`），常见英文品牌直接保留官方规范英文原拼。
    - **禁止出现**任何网址链接、Markdown 符号（`*` `#` `>`）、视觉方括号（`【事实速递】`）、斜杠、括号补充注释，以及 `<short pause>`、`[pause]` 等任何语音标签或舞台提示；仅靠**空行分段**与自然标点控制换气节奏。
 5. 【输出格式】直接输出纯口播正文，不要加标题前缀或任何解释文字。"""
 
@@ -134,11 +138,70 @@ def build_script_source_payload(
     }
 
 
+_CANONICAL_TECH_TERMS: tuple[tuple[str, str], ...] = (
+    (r"\bclaude[\s\-_]*code\b", "Claude Code"),
+    (r"\bclaude\b", "Claude"),
+    (r"\banthropic\b", "Anthropic"),
+    (r"\bopen[\s\-_]*ai\b", "OpenAI"),
+    (r"\bchat[\s\-_]*gpt\b", "ChatGPT"),
+    (r"\bdeep[\s\-_]*seek\b", "DeepSeek"),
+    (r"\bgit[\s\-_]*hub\b", "GitHub"),
+    (r"\bgit[\s\-_]*lab\b", "GitLab"),
+    (r"\bhugging[\s\-_]*face\b", "Hugging Face"),
+    (r"\bhey[\s\-_]*gen\b", "HeyGen"),
+    (r"\bhyper[\s\-_]*frames\b", "Hyper Frames"),
+    (r"\bmid[\s\-_]*journey\b", "Midjourney"),
+    (r"\bperplexity\b", "Perplexity"),
+    (r"\blang[\s\-_]*chain\b", "LangChain"),
+    (r"\bpy[\s\-_]*torch\b", "PyTorch"),
+    (r"\btensor[\s\-_]*flow\b", "TensorFlow"),
+    (r"\bvllm\b", "vLLM"),
+    (r"\bllama\.cpp\b", "Llama dot C P P"),
+    (r"\bnext\.js\b", "Next dot JS"),
+    (r"\bnode\.js\b", "Node dot JS"),
+    (r"\bvue\.js\b", "Vue dot JS"),
+    (r"\breact\s+native\b", "React Native"),
+    (r"\btypescript\b", "TypeScript"),
+    (r"\bjavascript\b", "JavaScript"),
+    (r"\bapple\s*tv\+", "Apple TV Plus"),
+    (r"\bdisney\+", "Disney Plus"),
+    (r"\bparamount\+", "Paramount Plus"),
+    (r"\bhbo\s*max\b", "HBO Max"),
+    (r"\bnetflix\b", "Netflix"),
+    (r"\byou[\s\-_]*tube\b", "YouTube"),
+    (r"\bimdb\b", "IMDb"),
+    (r"\bletterboxd\b", "Letterboxd"),
+    (r"\biphone\b", "iPhone"),
+    (r"\bipad\b", "iPad"),
+    (r"\bmacbook\b", "MacBook"),
+    (r"\bmacos\b", "macOS"),
+    (r"\bios\b", "iOS"),
+    (r"\boneplus\b", "OnePlus"),
+    (r"\bplaystation\b", "PlayStation"),
+    (r"\bqualcomm\b", "Qualcomm"),
+    (r"\bsnapdragon\b", "Snapdragon"),
+    (r"\bdimensity\b", "Dimensity"),
+    (r"\bgemini\b", "Gemini"),
+    (r"\bgrok\b", "Grok"),
+    (r"\bqwen\b", "Qwen"),
+    (r"\bcursor\b", "Cursor"),
+    (r"\bwindsurf\b", "Windsurf"),
+    (r"\bcopilot\b", "Copilot"),
+)
+
+
 def _normalize_english_tokens_for_tts(text: str) -> str:
-    """Normalize ALL-CAPS titles and multi-hump CamelCase words + CJK/ASCII boundaries for stable TTS."""
+    """Normalize English proper nouns, ALL-CAPS titles, CamelCase/hyphenated slugs, and CJK/ASCII spacing."""
     # Separate CJK <-> ASCII boundaries first so downstream ASCII token regexes match reliably
     text = re.sub(r"([\u4e00-\u9fff])([A-Za-z0-9])", r"\1 \2", text)
     text = re.sub(r"([A-Za-z0-9])([\u4e00-\u9fff])", r"\1 \2", text)
+
+    # Apply canonical spelling & spacing for high-frequency tech/film proper nouns
+    for pattern, canonical in _CANONICAL_TECH_TERMS:
+        text = re.sub(pattern, canonical, text, flags=re.IGNORECASE)
+
+    # Split hyphenated or underscored English identifiers (e.g. voice-agent -> voice agent)
+    text = re.sub(r"(?<=[A-Za-z0-9])[-_](?=[A-Za-z])", " ", text)
 
     # Split 3+ PascalCase humps (e.g. WhenToStream -> When To Stream) while keeping 2-hump brands intact
     text = re.sub(

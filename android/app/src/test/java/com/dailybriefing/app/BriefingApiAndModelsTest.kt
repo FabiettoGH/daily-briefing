@@ -114,4 +114,30 @@ class BriefingApiAndModelsTest {
         assertEquals(1, legacyIndex.items.size)
         assertTrue(legacyIndex.items[0].audioChapters.isEmpty())
     }
+
+    @Test
+    fun injectEmbeddedAudioHeader_embedsPlayButtonInsideMasthead() {
+        val sampleHtml = """
+            <html><head><title>Test</title></head><body>
+            <header class="masthead">
+              <div class="masthead-top"><span>晚报</span></div>
+              <h1 class="masthead-title">每日科技与影视晚报</h1>
+            </header>
+            </body></html>
+        """.trimIndent()
+
+        val injected = com.dailybriefing.app.ui.components.injectEmbeddedAudioHeader(
+            sampleHtml,
+            com.dailybriefing.app.ui.components.EmbeddedAudioHeaderState(
+                hasAudio = true,
+                isPlaying = false,
+                isBuffering = false,
+                metaLabel = "精讲播客 · 时长 07:29",
+            ),
+        )
+        assertTrue(injected.contains("dailybriefing://play-current"))
+        assertTrue(injected.contains("masthead-play-btn"))
+        assertTrue(injected.contains("精讲播客 · 时长 07:29"))
+        assertTrue(injected.contains("每日科技与影视晚报"))
+    }
 }
