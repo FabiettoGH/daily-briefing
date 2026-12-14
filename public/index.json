@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-14T17:04:50+08:00",
+  "updated_at": "2026-12-14T17:32:08+08:00",
   "items": [
     {
       "id": "2026-12-14-evening",
@@ -20,13 +20,13 @@
       "edition": "早报",
       "edition_key": "morning",
       "date": "2026-12-14",
-      "updated_at": "2026-12-14T17:04:50+08:00",
+      "updated_at": "2026-12-14T17:32:08+08:00",
       "title": "每日科技与影视早报 · 2026-12-14",
-      "lead": "OpenAI正式发布新旗舰模型GPT-6.3 Astra用于高难度计算与任务处理。",
+      "lead": "OpenAI发布旗舰模型GPT-6.3 Astra，支持24小时自主运行模式与原生视频。",
       "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html",
       "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a",
-      "audio_duration_sec": 594,
-      "audio_size_bytes": 12936626
+      "audio_duration_sec": 469,
+      "audio_size_bytes": 10152598
     }
   ]
 }

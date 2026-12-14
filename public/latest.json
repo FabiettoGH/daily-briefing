@@ -4,7 +4,7 @@
   "edition": "早报",
   "edition_key": "morning",
   "date": "2026-12-14",
-  "updated_at": "2026-12-14T17:04:50+08:00",
+  "updated_at": "2026-12-14T17:32:08+08:00",
   "title": "每日科技与影视早报 · 2026-12-14",
   "kpis": [
     {
@@ -24,12 +24,12 @@
     }
   ],
   "highlights": [
-    "OpenAI正式发布新旗舰模型GPT-6.3 Astra用于高难度计算与任务处理。",
-    "纳指收涨1.09%报23587.96点，英伟达涨1.56%领涨大型科技股。",
-    "饥饿游戏北美周日吸金370万美元夺得日冠，累计票房达2.898亿美元。"
+    "OpenAI发布旗舰模型GPT-6.3 Astra，支持24小时自主运行模式与原生视频。",
+    "苹果据报推进iOS 28研发，重点针对iPhone多任务交互体验进行升级改进。",
+    "饥饿游戏前传周日票房369.5万美元夺冠，上映24天北美累计近2.9亿美元。"
   ],
   "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html",
   "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a",
-  "audio_duration_sec": 594,
-  "audio_size_bytes": 12936626
+  "audio_duration_sec": 469,
+  "audio_size_bytes": 10152598
 }
