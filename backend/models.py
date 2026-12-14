@@ -276,6 +276,15 @@ class BriefingContent(BaseModel):
         return result
 
 
+class AudioChapter(BaseModel):
+    """Single clickable section marker inside a podcast audio episode."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(..., min_length=1, max_length=32)
+    start_sec: int = Field(..., ge=0)
+
+
 class LatestBriefingPayload(BaseModel):
     """Canonical public/latest.json schema consumed by the Android Glance widget and app."""
 
@@ -294,6 +303,7 @@ class LatestBriefingPayload(BaseModel):
     audio_url: str | None = None
     audio_duration_sec: int | None = None
     audio_size_bytes: int | None = None
+    audio_chapters: list[AudioChapter] = Field(default_factory=list)
 
 
 class ArchiveIndexItem(BaseModel):
@@ -312,6 +322,7 @@ class ArchiveIndexItem(BaseModel):
     audio_url: str | None = None
     audio_duration_sec: int | None = None
     audio_size_bytes: int | None = None
+    audio_chapters: list[AudioChapter] = Field(default_factory=list)
 
 
 class ArchiveIndexPayload(BaseModel):

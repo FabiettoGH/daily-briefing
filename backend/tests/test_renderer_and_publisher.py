@@ -108,3 +108,43 @@ def test_extract_json_object_handles_fenced_and_noisy_output() -> None:
 
     raw = 'prefix {"x": [1, 2]} suffix'
     assert json.loads(extract_json_object(raw)) == {"x": [1, 2]}
+
+
+def test_renderer_emits_share_links_and_publisher_emits_audio_chapters(tmp_path: Path) -> None:
+    from backend.models import AudioChapter
+
+    content = build_mock_briefing("morning", "2026-12-14")
+    html_doc = render_briefing_html(
+        content,
+        issue_id="2026-12-14-morning",
+        edition_key="morning",
+        date_str="2026-12-14",
+        updated_at="2026-12-14T08:15:00+08:00",
+    )
+    assert 'class="share-link"' in html_doc
+    assert "dailybriefing://share?title=" in html_doc
+
+    cfg = Settings.from_env(repo_root=tmp_path)
+    chapters = [
+        AudioChapter(title="AI 前沿", start_sec=0),
+        AudioChapter(title="智能终端", start_sec=95),
+        AudioChapter(title="影视文娱", start_sec=240),
+    ]
+    publish_edition(
+        cfg,
+        content=content,
+        rendered_html=html_doc,
+        issue_id="2026-12-14-morning",
+        edition_key="morning",
+        date_str="2026-12-14",
+        updated_at="2026-12-14T08:15:00+08:00",
+        audio_url="audio/2026-12-14-morning.m4a",
+        audio_duration_sec=380,
+        audio_size_bytes=9500000,
+        audio_chapters=chapters,
+    )
+    latest = LatestBriefingPayload.model_validate_json((cfg.public_dir / "latest.json").read_text(encoding="utf-8"))
+    index = ArchiveIndexPayload.model_validate_json((cfg.public_dir / "index.json").read_text(encoding="utf-8"))
+    assert [c.title for c in latest.audio_chapters] == ["AI 前沿", "智能终端", "影视文娱"]
+    assert [c.start_sec for c in index.items[0].audio_chapters] == [0, 95, 240]
+

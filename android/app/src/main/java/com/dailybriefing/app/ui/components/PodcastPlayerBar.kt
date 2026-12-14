@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybriefing.app.audio.PodcastPlaybackState
+import com.dailybriefing.app.data.model.AudioChapter
 
 @Composable
 fun PodcastPlayerBar(
@@ -51,6 +54,7 @@ fun PodcastPlayerBar(
     issueId: String?,
     issueAudioUrl: String?,
     issueDurationSec: Int?,
+    activeChapters: List<AudioChapter> = emptyList(),
     playback: PodcastPlaybackState,
     onPlayCurrentIssue: () -> Unit,
     onToggleActiveOrPlayCurrent: () -> Unit,
@@ -247,6 +251,44 @@ fun PodcastPlayerBar(
                                 inactiveTrackColor = Color(0xFFE2E8F0),
                             ),
                         )
+                    }
+
+                    if (activeChapters.isNotEmpty()) {
+                        val currentSec = (displayPosMs / 1000L).toInt()
+                        val currentChapterIdx = activeChapters.indexOfLast { currentSec >= it.startSec }
+                            .coerceAtLeast(0)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            itemsIndexed(activeChapters) { idx, chapter ->
+                                val isActiveChapter = idx == currentChapterIdx
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(if (isActiveChapter) Color(0xFF2563EB) else Color(0xFFF1F5F9))
+                                        .clickable { onSeekTo(chapter.startSec * 1000L) }
+                                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                                ) {
+                                    Text(
+                                        text = chapter.title,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (isActiveChapter) Color.White else Color(0xFF334155),
+                                        maxLines = 1,
+                                    )
+                                    Text(
+                                        text = formatTimeMs(chapter.startSec * 1000L),
+                                        fontSize = 10.sp,
+                                        color = if (isActiveChapter) Color(0xFFDBEAFE) else Color(0xFF64748B),
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
                     }
             }
         }

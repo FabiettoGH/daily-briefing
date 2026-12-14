@@ -6,12 +6,15 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.dailybriefing.app.data.model.ArchiveIndex
+import com.dailybriefing.app.data.model.EpisodeProgress
 import com.dailybriefing.app.data.model.LatestBriefing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import java.io.File
 
@@ -97,6 +100,53 @@ class BriefingStore(private val context: Context) {
         return prefs[KEY_WIDGET_EPISODE_ID] to (prefs[KEY_WIDGET_STATUS] ?: "idle")
     }
 
+    val episodeProgressFlow: Flow<Map<String, EpisodeProgress>> = context.briefingDataStore.data.map { prefs ->
+        decodeProgressMap(prefs[KEY_EPISODE_PROGRESS_JSON])
+    }
+
+    suspend fun getEpisodeProgress(episodeId: String): EpisodeProgress? {
+        if (episodeId.isBlank()) return null
+        val raw = context.briefingDataStore.data.first()[KEY_EPISODE_PROGRESS_JSON]
+        return decodeProgressMap(raw)[episodeId]
+    }
+
+    suspend fun saveEpisodeProgress(
+        episodeId: String,
+        positionMs: Long,
+        durationMs: Long,
+        completed: Boolean,
+    ) {
+        if (episodeId.isBlank()) return
+        context.briefingDataStore.edit { prefs ->
+            val current = decodeProgressMap(prefs[KEY_EPISODE_PROGRESS_JSON]).toMutableMap()
+            val normalizedPos = if (completed) 0L else positionMs.coerceAtLeast(0L)
+            val normalizedDur = durationMs.coerceAtLeast(current[episodeId]?.durationMs ?: 0L)
+            current[episodeId] = EpisodeProgress(
+                positionMs = normalizedPos,
+                durationMs = normalizedDur,
+                completed = completed,
+                updatedAtMs = System.currentTimeMillis(),
+            )
+            // Keep most recent 30 episodes to prevent unbounded DataStore growth
+            val trimmed = if (current.size > 30) {
+                current.entries
+                    .sortedByDescending { it.value.updatedAtMs }
+                    .take(30)
+                    .associate { it.key to it.value }
+            } else {
+                current
+            }
+            prefs[KEY_EPISODE_PROGRESS_JSON] = json.encodeToString(progressMapSerializer, trimmed)
+        }
+    }
+
+    private fun decodeProgressMap(raw: String?): Map<String, EpisodeProgress> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            json.decodeFromString(progressMapSerializer, raw)
+        }.getOrDefault(emptyMap())
+    }
+
     private fun decodeLatestOrNull(raw: String): LatestBriefing? = runCatching {
         json.decodeFromString(LatestBriefing.serializer(), raw)
     }.getOrNull()
@@ -110,11 +160,13 @@ class BriefingStore(private val context: Context) {
     }
 
     companion object {
+        private val progressMapSerializer = MapSerializer(String.serializer(), EpisodeProgress.serializer())
         private val KEY_LATEST_JSON = stringPreferencesKey("latest_json")
         private val KEY_INDEX_JSON = stringPreferencesKey("index_json")
         private val KEY_LAST_SYNC_MS = longPreferencesKey("last_sync_epoch_ms")
         private val KEY_LAST_NOTIFIED_ID = stringPreferencesKey("last_notified_issue_id")
         private val KEY_WIDGET_EPISODE_ID = stringPreferencesKey("widget_playback_episode_id")
         private val KEY_WIDGET_STATUS = stringPreferencesKey("widget_playback_status")
+        private val KEY_EPISODE_PROGRESS_JSON = stringPreferencesKey("episode_progress_json")
     }
 }

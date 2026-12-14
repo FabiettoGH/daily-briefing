@@ -64,7 +64,13 @@ fun BriefingWebView(
                     ): Boolean {
                         val targetUri = request?.url ?: return false
                         val scheme = targetUri.scheme?.lowercase() ?: return false
-                        if (scheme == "http" || scheme == "https") {
+                        if (scheme == "dailybriefing" && targetUri.host.equals("share", ignoreCase = true)) {
+                            val title = targetUri.getQueryParameter("title").orEmpty()
+                            val text = targetUri.getQueryParameter("text").orEmpty()
+                            val url = targetUri.getQueryParameter("url").orEmpty()
+                            shareNewsItem(context, title, text, url)
+                            return true
+                        } else if (scheme == "http" || scheme == "https") {
                             // Open all external reference links in Chrome Custom Tabs / system browser.
                             val isSameOriginHtml =
                                 targetUri.host.equals(baseUri.host, ignoreCase = true) &&
@@ -135,5 +141,38 @@ private fun openExternally(context: Context, uri: Uri) {
             }
             context.startActivity(intent)
         }
+    }
+}
+
+private fun shareNewsItem(context: Context, title: String, text: String, url: String) {
+    val body = buildString {
+        if (title.isNotBlank()) {
+            append("【")
+            append(title.trim())
+            append("】")
+        }
+        if (text.isNotBlank()) {
+            if (isNotEmpty()) append("\n")
+            append(text.trim())
+        }
+        if (url.isNotBlank()) {
+            if (isNotEmpty()) append("\n")
+            append(url.trim())
+        }
+        if (isNotEmpty()) {
+            append("\n\n—— 来自 每日科技与影视早晚报")
+        }
+    }
+    if (body.isBlank()) return
+    runCatching {
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, title.ifBlank { "每日科技与影视早晚报" })
+            putExtra(Intent.EXTRA_TEXT, body)
+        }
+        val chooser = Intent.createChooser(sendIntent, "分享这条资讯").apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooser)
     }
 }

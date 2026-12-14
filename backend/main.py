@@ -123,6 +123,7 @@ def run_pipeline(
     audio_url: str | None = None
     audio_duration_sec: int | None = None
     audio_size_bytes: int | None = None
+    audio_chapters = []
     if cfg.enable_podcast and not mock and not skip_audio:
         try:
             asset = produce_podcast_episode(
@@ -135,6 +136,7 @@ def run_pipeline(
             audio_url = asset.public_url
             audio_duration_sec = asset.duration_sec
             audio_size_bytes = asset.size_bytes
+            audio_chapters = list(asset.chapters)
         except Exception:  # noqa: BLE001 - text briefing must still publish if TTS fails
             logger.exception("Podcast generation failed; continuing with text briefing.")
 
@@ -160,6 +162,7 @@ def run_pipeline(
         audio_url=audio_url,
         audio_duration_sec=audio_duration_sec,
         audio_size_bytes=audio_size_bytes,
+        audio_chapters=audio_chapters,
     )
 
     # 6. Update 7-day deduplication ledger (skip mutating ledger in mock mode)

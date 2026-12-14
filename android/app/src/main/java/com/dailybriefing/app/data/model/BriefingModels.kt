@@ -11,6 +11,21 @@ data class KpiItem(
 )
 
 @Serializable
+data class AudioChapter(
+    val title: String,
+    @SerialName("start_sec")
+    val startSec: Int = 0,
+)
+
+@Serializable
+data class EpisodeProgress(
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val completed: Boolean = false,
+    val updatedAtMs: Long = 0L,
+)
+
+@Serializable
 data class LatestBriefing(
     @SerialName("schema_version")
     val schemaVersion: Int = 1,
@@ -32,6 +47,8 @@ data class LatestBriefing(
     val audioDurationSec: Int? = null,
     @SerialName("audio_size_bytes")
     val audioSizeBytes: Long? = null,
+    @SerialName("audio_chapters")
+    val audioChapters: List<AudioChapter> = emptyList(),
 )
 
 @Serializable
@@ -53,6 +70,8 @@ data class ArchiveIndexItem(
     val audioDurationSec: Int? = null,
     @SerialName("audio_size_bytes")
     val audioSizeBytes: Long? = null,
+    @SerialName("audio_chapters")
+    val audioChapters: List<AudioChapter> = emptyList(),
 )
 
 @Serializable

@@ -290,3 +290,28 @@ def test_publisher_writes_audio_metadata_rss_and_prunes_old_m4a(tmp_path: Path) 
     )
     assert "<enclosure" not in build_podcast_rss_xml(empty_idx, "https://fabiettogh.github.io/daily-briefing/")
 
+
+def test_estimate_script_chapters_with_chunk_timings() -> None:
+    from backend.podcast import estimate_script_chapters
+
+    c1 = "早上好，今天是十二月十四日，我们先来看 AI 前沿与开发者生态。" + "大模型推理加速进展显著。" * 10
+    c2 = (
+        "接下来看智能终端与竞品动态。" + "新一代旗舰机影像与续航持续升级。" * 8
+        + "\n\n再来看科技商业与市场行情。" + "算力基础设施投资保持高位。" * 8
+    )
+    c3 = "最后来看影视与文娱全景。" + "多部年度重点新片发布预告并宣布定档。" * 8
+    script = "\n\n".join([c1, c2, c3])
+
+    chapters = estimate_script_chapters(
+        script,
+        total_duration_sec=360,
+        chunk_texts=[c1, c2, c3],
+        chunk_durations_sec=[120.0, 120.0, 120.0],
+    )
+    titles = [ch.title for ch in chapters]
+    assert titles == ["AI 前沿", "智能终端", "科技商业", "影视文娱"]
+    assert chapters[0].start_sec == 0
+    assert 110 <= chapters[1].start_sec <= 130
+    assert chapters[1].start_sec < chapters[2].start_sec < chapters[3].start_sec < 360
+
+

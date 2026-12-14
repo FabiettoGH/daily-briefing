@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.glance.appwidget.updateAll
 import com.dailybriefing.app.data.local.BriefingStore
 import com.dailybriefing.app.data.model.ArchiveIndex
+import com.dailybriefing.app.data.model.EpisodeProgress
 import com.dailybriefing.app.data.model.LatestBriefing
 import com.dailybriefing.app.data.remote.BriefingApi
 import com.dailybriefing.app.widget.BriefingWidget
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 
 data class HtmlLoadResult(
     val html: String,
@@ -20,6 +22,8 @@ class BriefingRepository(
     private val api: BriefingApi = BriefingApi(),
     private val store: BriefingStore = BriefingStore(context.applicationContext),
 ) {
+    val episodeProgressFlow: Flow<Map<String, EpisodeProgress>> = store.episodeProgressFlow
+
     fun baseUrl(): String = api.normalizedBaseUrl()
 
     fun resolveUrl(pathOrUrl: String): String = api.resolveUrl(pathOrUrl)

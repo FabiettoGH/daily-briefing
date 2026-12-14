@@ -1,0 +1,117 @@
+package com.dailybriefing.app
+
+import com.dailybriefing.app.audio.PodcastAudioCache
+import com.dailybriefing.app.data.model.ArchiveIndex
+import com.dailybriefing.app.data.model.LatestBriefing
+import com.dailybriefing.app.data.remote.BriefingApi
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BriefingApiAndModelsTest {
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
+
+    @Test
+    fun candidateUrls_includeRawMirrorForLatestAndJsDelivrForArchive() {
+        val api = BriefingApi("https://fabiettogh.github.io/daily-briefing/")
+
+        val latestUrls = api.candidateUrls("latest.json", allowCdnMirror = false)
+        assertEquals(
+            listOf(
+                "https://fabiettogh.github.io/daily-briefing/latest.json",
+                "https://raw.githubusercontent.com/FabiettoGH/daily-briefing/main/public/latest.json",
+            ),
+            latestUrls,
+        )
+
+        val archiveUrls = api.candidateUrls(
+            "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html",
+            allowCdnMirror = true,
+        )
+        assertEquals(
+            listOf(
+                "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html",
+                "https://raw.githubusercontent.com/FabiettoGH/daily-briefing/main/public/archive/2026-12-14-morning.html",
+                "https://cdn.jsdelivr.net/gh/FabiettoGH/daily-briefing@main/public/archive/2026-12-14-morning.html",
+            ),
+            archiveUrls,
+        )
+    }
+
+    @Test
+    fun audioCandidateUrls_includeGitHubReleaseFallbackWithoutDuplicates() {
+        val urls = BriefingApi.audioCandidateUrls(
+            episodeId = "2026-12-14-morning",
+            primaryUrl = "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a",
+        )
+        assertEquals(
+            listOf(
+                "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a",
+                "https://github.com/FabiettoGH/daily-briefing/releases/download/podcast-audio/2026-12-14-morning.m4a",
+            ),
+            urls,
+        )
+    }
+
+    @Test
+    fun cacheKeyForEpisode_sanitizesSafely() {
+        assertEquals("episode_2026-12-14-morning", PodcastAudioCache.cacheKeyForEpisode("2026-12-14-morning"))
+        assertEquals("episode_2026_12_14", PodcastAudioCache.cacheKeyForEpisode("2026/12 14"))
+    }
+
+    @Test
+    fun modelsDeserializeWithAndWithoutAudioChapters() {
+        val latestWithChapters = json.decodeFromString(
+            LatestBriefing.serializer(),
+            """
+            {
+              "schema_version": 1,
+              "id": "2026-12-14-morning",
+              "edition": "早报",
+              "edition_key": "morning",
+              "date": "2026-12-14",
+              "updated_at": "2026-12-14T08:15:00+08:00",
+              "title": "每日科技与影视早报 · 2026-12-14",
+              "audio_url": "audio/2026-12-14-morning.m4a",
+              "audio_duration_sec": 380,
+              "audio_chapters": [
+                {"title": "AI 前沿", "start_sec": 0},
+                {"title": "智能终端", "start_sec": 110},
+                {"title": "影视文娱", "start_sec": 265}
+              ]
+            }
+            """.trimIndent(),
+        )
+        assertEquals(3, latestWithChapters.audioChapters.size)
+        assertEquals("智能终端", latestWithChapters.audioChapters[1].title)
+        assertEquals(110, latestWithChapters.audioChapters[1].startSec)
+
+        val legacyIndex = json.decodeFromString(
+            ArchiveIndex.serializer(),
+            """
+            {
+              "schema_version": 1,
+              "updated_at": "2026-12-14T08:15:00+08:00",
+              "items": [
+                {
+                  "id": "2026-12-13-evening",
+                  "edition": "晚报",
+                  "edition_key": "evening",
+                  "date": "2026-12-13",
+                  "updated_at": "2026-12-13T18:15:00+08:00",
+                  "title": "每日科技与影视晚报 · 2026-12-13",
+                  "html_url": "archive/2026-12-13-evening.html"
+                }
+              ]
+            }
+            """.trimIndent(),
+        )
+        assertEquals(1, legacyIndex.items.size)
+        assertTrue(legacyIndex.items[0].audioChapters.isEmpty())
+    }
+}

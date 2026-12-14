@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 from typing import Iterable
+from urllib.parse import quote
 
 from backend.config import EDITION_LABELS, EditionKey
 from backend.models import (
@@ -30,16 +31,30 @@ def _esc(text: str) -> str:
     return html.escape(text or "", quote=True)
 
 
-def _render_sources(sources: Iterable[SourceLink]) -> str:
+def _build_share_href(item: LensItem) -> str:
+    summary = f"{item.fact}（[{item.lens_tag}] {item.lens_analysis}）"
+    primary_url = item.sources[0].url if item.sources else ""
+    params = f"title={quote(item.title, safe='')}&text={quote(summary, safe='')}"
+    if primary_url:
+        params += f"&url={quote(primary_url, safe='')}"
+    return f"dailybriefing://share?{params}"
+
+
+def _render_sources(sources: Iterable[SourceLink], *, share_href: str | None = None) -> str:
     links = list(sources)
-    if not links:
-        return ""
     anchors = "".join(
         f'<a class="src-link" href="{_esc(src.url)}" target="_blank" rel="noopener noreferrer">'
         f"{_esc(src.title)} ↗</a>"
         for src in links
     )
-    return f'<div class="src-row">{anchors}</div>'
+    share_html = (
+        f'<a class="share-link" href="{_esc(share_href)}">分享</a>'
+        if share_href
+        else ""
+    )
+    if not anchors and not share_html:
+        return ""
+    return f'<div class="src-row">{anchors}{share_html}</div>'
 
 
 def _render_lens_card(item: LensItem, *, is_headline: bool = False) -> str:
@@ -51,7 +66,7 @@ def _render_lens_card(item: LensItem, *, is_headline: bool = False) -> str:
         if item.metric_badge
         else ""
     )
-    sources_html = _render_sources(item.sources)
+    sources_html = _render_sources(item.sources, share_href=_build_share_href(item))
     return f"""
     <article class="{card_cls}">
       {headline_tag}
@@ -431,6 +446,17 @@ def render_briefing_html(
       text-decoration: none;
       background: #EFF6FF;
       padding: 3px 9px;
+      border-radius: 999px;
+    }}
+    .share-link {{
+      display: inline-block;
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      background: #F1F5F9;
+      padding: 3px 10px;
       border-radius: 999px;
     }}
     /* 3. ColorOS 竞品对标与 OS 规划启示 */

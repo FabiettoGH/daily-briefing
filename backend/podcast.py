@@ -29,7 +29,7 @@ from backend.config import (
     build_generate_config,
     text_model_fallback_chain,
 )
-from backend.models import ArchiveIndexPayload, BriefingContent, LensItem
+from backend.models import ArchiveIndexPayload, AudioChapter, BriefingContent, LensItem
 
 logger = logging.getLogger(__name__)
 
@@ -91,6 +91,7 @@ class PodcastAsset:
     duration_sec: int
     size_bytes: int
     script_text: str
+    chapters: tuple[AudioChapter, ...] = ()
 
 
 def _serialize_item(item: LensItem) -> dict[str, Any]:
@@ -440,6 +441,17 @@ def synthesize_tts_wav(
     style: str = SAMPLE10_STYLE,
 ) -> bytes:
     """Synthesize spoken script via Gemini 3.8 TTS REST API with automatic Lite & prebuilt-voice fallbacks."""
+    wav_bytes, _, _ = synthesize_tts_wav_with_timings(settings, script_text, style=style)
+    return wav_bytes
+
+
+def synthesize_tts_wav_with_timings(
+    settings: Settings,
+    script_text: str,
+    *,
+    style: str = SAMPLE10_STYLE,
+) -> tuple[bytes, list[str], list[float]]:
+    """Synthesize spoken script and return (stitched_wav, chunks, per_chunk_durations_sec)."""
     chunks = split_script_chunks(script_text)
     if not chunks:
         raise ValueError("Empty podcast script")
@@ -453,6 +465,7 @@ def synthesize_tts_wav(
         voices.append(FALLBACK_PREBUILT_VOICE)
 
     wav_segments: list[bytes] = []
+    chunk_durations: list[float] = []
     active_model_idx = 0
     active_voice_idx = 0
     outlier_retries_used = 0
@@ -467,6 +480,7 @@ def synthesize_tts_wav(
             voices[active_voice_idx],
         )
         chunk_wav: bytes | None = None
+        chunk_dur = 0.0
         last_err: str = ""
 
         # Try up to 4 combinations across retries / model fallback / voice fallback
@@ -520,6 +534,7 @@ def synthesize_tts_wav(
                     time.sleep(3)
                     continue
                 chunk_wav = candidate_wav
+                chunk_dur = dur
                 break
 
             last_err = f"HTTP {resp.status_code}: {resp.text[:240]}"
@@ -542,8 +557,9 @@ def synthesize_tts_wav(
         if chunk_wav is None:
             raise RuntimeError(f"Gemini TTS failed after retries on chunk {idx}: {last_err}")
         wav_segments.append(chunk_wav)
+        chunk_durations.append(chunk_dur)
 
-    return stitch_wav_segments(wav_segments)
+    return stitch_wav_segments(wav_segments), chunks, chunk_durations
 
 
 def stitch_wav_segments(segments: list[bytes], gap_seconds: float = 0.4) -> bytes:
@@ -771,6 +787,92 @@ def master_wav_to_m4a(wav_bytes: bytes, out_m4a: Path) -> tuple[int, int]:
     return duration_sec, size_bytes
 
 
+_CHAPTER_MARKERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("智能终端", ("智能终端", "终端与竞品", "终端动态", "终端方面", "终端板块", "硬件与终端", "手机与终端")),
+    ("科技商业", ("科技商业", "商业与市场", "商业与跨国", "商业动态", "市场行情", "跨国合规", "商业板块")),
+    ("影视文娱", ("影视与文娱", "影视文娱", "影视方面", "影视板块", "影视动态", "文娱全景", "最后来看影视", "最后聊影视")),
+)
+
+
+def _spoken_weight(text: str) -> float:
+    cjk_chars = len(re.findall(r"[\u4e00-\u9fff]", text))
+    ascii_tokens = len(re.findall(r"[A-Za-z0-9]+", text))
+    return max(0.0, cjk_chars * 0.21 + ascii_tokens * 0.35)
+
+
+def estimate_script_chapters(
+    script_text: str,
+    total_duration_sec: int,
+    *,
+    chunk_texts: list[str] | None = None,
+    chunk_durations_sec: list[float] | None = None,
+    gap_seconds: float = 0.4,
+) -> list[AudioChapter]:
+    """Compute chapter start timestamps (AI 前沿 / 智能终端 / 科技商业 / 影视文娱) from script & TTS chunk durations."""
+    if total_duration_sec <= 0 or not script_text.strip():
+        return []
+
+    chapters: list[AudioChapter] = [AudioChapter(title="AI 前沿", start_sec=0)]
+
+    if chunk_texts and chunk_durations_sec and len(chunk_texts) == len(chunk_durations_sec):
+        joined = "\n\n".join(chunk_texts)
+        raw_total = sum(max(0.0, d) for d in chunk_durations_sec) + gap_seconds * max(0, len(chunk_texts) - 1)
+        scale = (float(total_duration_sec) / raw_total) if raw_total > 0 else 1.0
+
+        chunk_spans: list[tuple[int, int, float, float, str]] = []
+        cursor_char = 0
+        cursor_sec = 0.0
+        for idx, (ctext, cdur) in enumerate(zip(chunk_texts, chunk_durations_sec)):
+            if idx > 0:
+                cursor_char += 2  # "\n\n"
+                cursor_sec += gap_seconds * scale
+            scaled_dur = max(0.0, cdur) * scale
+            chunk_spans.append((cursor_char, cursor_char + len(ctext), cursor_sec, scaled_dur, ctext))
+            cursor_char += len(ctext)
+            cursor_sec += scaled_dur
+
+        def _char_offset_to_sec(pos: int) -> int:
+            for lo, hi, start_s, dur_s, ctext in chunk_spans:
+                if pos <= hi:
+                    rel_pos = max(0, pos - lo)
+                    total_w = _spoken_weight(ctext)
+                    if total_w <= 0:
+                        return int(round(start_s))
+                    part_w = _spoken_weight(ctext[:rel_pos])
+                    return int(round(start_s + dur_s * (part_w / total_w)))
+            return max(0, total_duration_sec - 1)
+    else:
+        joined = script_text
+        total_w = _spoken_weight(joined)
+
+        def _char_offset_to_sec(pos: int) -> int:
+            if total_w <= 0:
+                return 0
+            part_w = _spoken_weight(joined[:pos])
+            return int(round(total_duration_sec * (part_w / total_w)))
+
+    search_from = 0
+    last_sec = 0
+    for title, keywords in _CHAPTER_MARKERS:
+        best_pos = -1
+        for kw in keywords:
+            found = joined.find(kw, search_from)
+            if found != -1 and (best_pos == -1 or found < best_pos):
+                best_pos = found
+        if best_pos == -1:
+            continue
+        # Snap to the start of the paragraph containing this section cue
+        para_start = joined.rfind("\n\n", search_from, best_pos)
+        anchor_pos = (para_start + 2) if para_start != -1 else best_pos
+        sec = max(last_sec + 1, min(total_duration_sec - 1, _char_offset_to_sec(anchor_pos)))
+        if sec > last_sec and sec < total_duration_sec:
+            chapters.append(AudioChapter(title=title, start_sec=sec))
+            last_sec = sec
+            search_from = best_pos + 1
+
+    return chapters
+
+
 def produce_podcast_episode(
     settings: Settings,
     *,
@@ -786,9 +888,15 @@ def produce_podcast_episode(
         edition_key=edition_key,
         date_str=date_str,
     )
-    wav_bytes = synthesize_tts_wav(settings, script_text)
+    wav_bytes, chunks, chunk_durations = synthesize_tts_wav_with_timings(settings, script_text)
     out_m4a = settings.audio_dir / f"{issue_id}.m4a"
     duration_sec, size_bytes = master_wav_to_m4a(wav_bytes, out_m4a)
+    chapters = estimate_script_chapters(
+        script_text,
+        duration_sec,
+        chunk_texts=chunks,
+        chunk_durations_sec=chunk_durations,
+    )
 
     rel_url = f"audio/{issue_id}.m4a"
     pub_url = (
@@ -796,7 +904,13 @@ def produce_podcast_episode(
         if settings.site_base_url
         else rel_url
     )
-    logger.info("Produced podcast audio %s (%ds, %d bytes)", out_m4a.name, duration_sec, size_bytes)
+    logger.info(
+        "Produced podcast audio %s (%ds, %d bytes, %d chapters)",
+        out_m4a.name,
+        duration_sec,
+        size_bytes,
+        len(chapters),
+    )
     return PodcastAsset(
         file_path=out_m4a,
         relative_url=rel_url,
@@ -804,6 +918,7 @@ def produce_podcast_episode(
         duration_sec=duration_sec,
         size_bytes=size_bytes,
         script_text=script_text,
+        chapters=tuple(chapters),
     )
 
 

@@ -75,7 +75,7 @@ class BriefingApi(
         return getTextWithFallback(candidateUrls(pathOrUrl, allowCdnMirror = isArchive))
     }
 
-    private fun candidateUrls(pathOrUrl: String, allowCdnMirror: Boolean): List<String> {
+    internal fun candidateUrls(pathOrUrl: String, allowCdnMirror: Boolean): List<String> {
         val urls = linkedSetOf<String>()
         val primary = resolveUrl(pathOrUrl)
         if (primary.isNotBlank()) {

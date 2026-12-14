@@ -191,11 +191,15 @@ private fun BriefingScreen(
             }
         },
         bottomBar = {
+            val activeChapters = remember(playback.currentEpisodeId, state.archiveItems, state.currentAudioChapters) {
+                vm.chaptersForEpisode(playback.currentEpisodeId)
+            }
             PodcastPlayerBar(
                 issueTitle = state.currentIssueFullTitle,
                 issueId = state.selectedIssueId,
                 issueAudioUrl = state.currentAudioUrl,
                 issueDurationSec = state.currentAudioDurationSec,
+                activeChapters = activeChapters,
                 playback = playback,
                 onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
                 onToggleActiveOrPlayCurrent = { vm.toggleActiveOrPlayCurrentAudio() },
@@ -290,11 +294,13 @@ private fun BriefingScreen(
                         }
 
                         if (!state.currentAudioUrl.isNullOrBlank()) {
+                            val savedProgress = state.selectedIssueId?.let { state.episodeProgressMap[it] }
                             BriefingIssueAudioBar(
                                 issueId = state.selectedIssueId,
                                 headerTitle = state.headerTitle,
                                 headerSubtitle = state.headerSubtitle,
                                 issueDurationSec = state.currentAudioDurationSec,
+                                savedProgress = savedProgress,
                                 playback = playback,
                                 onPlayOrToggle = { vm.playCurrentIssueAudio() },
                             )
@@ -322,6 +328,7 @@ private fun BriefingScreen(
             selectedIssueId = state.selectedIssueId,
             activeAudioEpisodeId = playback.currentEpisodeId,
             isAudioPlaying = playback.isPlaying,
+            progressMap = state.episodeProgressMap,
             onSelect = { item ->
                 showArchiveSheet = false
                 vm.selectArchiveItem(item)
@@ -340,6 +347,7 @@ private fun BriefingIssueAudioBar(
     headerTitle: String,
     headerSubtitle: String,
     issueDurationSec: Int?,
+    savedProgress: com.dailybriefing.app.data.model.EpisodeProgress?,
     playback: PodcastPlaybackState,
     onPlayOrToggle: () -> Unit,
 ) {
@@ -354,11 +362,23 @@ private fun BriefingIssueAudioBar(
     }
     val cleanDate = headerSubtitle.substringBefore(" ·").trim()
 
+    val hasResumePoint = !isThisIssueActive &&
+        savedProgress != null &&
+        !savedProgress.completed &&
+        savedProgress.positionMs >= 3_000L
+    val isCompletedBefore = !isThisIssueActive && savedProgress?.completed == true
+
     val statusSubtitle = when {
         isThisIssueActive && !playback.errorMessage.isNullOrBlank() -> playback.errorMessage
         isThisIssueActive && effectiveDurMs > 0L ->
             "${formatTimeMs(playback.positionMs)} / ${formatTimeMs(effectiveDurMs)}"
         isThisIssueActive -> "AI 精讲播客"
+        hasResumePoint -> "上次听到 ${formatTimeMs(savedProgress!!.positionMs)}" +
+            (durationBadge?.let { " / $it" } ?: "")
+        isCompletedBefore -> listOfNotNull(
+            "已听完",
+            durationBadge?.let { "时长 $it" },
+        ).joinToString(" · ")
         else -> listOfNotNull(
             headerTitle.takeIf { it.isNotBlank() },
             cleanDate.takeIf { it.isNotBlank() },
@@ -370,6 +390,7 @@ private fun BriefingIssueAudioBar(
         isPlayingThis -> "正在播放本期播客"
         isBufferingThis -> "正在加载本期音频..."
         isThisIssueActive -> "本期播客已暂停"
+        hasResumePoint -> "继续收听本期播客"
         else -> "收听本期 AI 精讲播客"
     }
 

@@ -11,6 +11,7 @@ from backend.config import EDITION_LABELS, EditionKey, Settings
 from backend.models import (
     ArchiveIndexItem,
     ArchiveIndexPayload,
+    AudioChapter,
     BriefingContent,
     LatestBriefingPayload,
 )
@@ -86,6 +87,7 @@ def publish_edition(
     audio_url: str | None = None,
     audio_duration_sec: int | None = None,
     audio_size_bytes: int | None = None,
+    audio_chapters: list[AudioChapter] | None = None,
 ) -> PublishResult:
     """Write latest.json, latest.html, index.html, archive HTML, rolling index.json, and podcast.xml."""
     settings.public_dir.mkdir(parents=True, exist_ok=True)
@@ -112,6 +114,8 @@ def publish_edition(
     latest_html_path.write_text(rendered_html, encoding="utf-8")
     index_html_path.write_text(rendered_html, encoding="utf-8")
 
+    chapters_list = list(audio_chapters or [])
+
     latest_payload = LatestBriefingPayload(
         schema_version=1,
         id=issue_id,
@@ -126,6 +130,7 @@ def publish_edition(
         audio_url=audio_url,
         audio_duration_sec=audio_duration_sec,
         audio_size_bytes=audio_size_bytes,
+        audio_chapters=chapters_list,
     )
     latest_json_path.write_text(
         json.dumps(latest_payload.model_dump(), ensure_ascii=False, indent=2) + "\n",
@@ -146,6 +151,7 @@ def publish_edition(
         audio_url=audio_url,
         audio_duration_sec=audio_duration_sec,
         audio_size_bytes=audio_size_bytes,
+        audio_chapters=chapters_list,
     )
     merged = [new_item, *filtered_items]
     merged.sort(

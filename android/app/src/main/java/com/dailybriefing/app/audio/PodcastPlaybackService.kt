@@ -52,6 +52,7 @@ class PodcastPlaybackService : MediaSessionService() {
     private lateinit var repo: BriefingRepository
 
     private var bufferingWatchdogJob: Job? = null
+    private var progressSaverJob: Job? = null
     private var widgetSyncJob: Job? = null
     private var widgetLoadAndPlayJob: Job? = null
 
@@ -71,6 +72,10 @@ class PodcastPlaybackService : MediaSessionService() {
             if (isPlaying) {
                 cancelBufferingWatchdog()
                 lastErrorMessage = null
+                startProgressSaver()
+            } else {
+                stopProgressSaver()
+                persistCurrentProgress(completed = false)
             }
             syncSessionAndWidget()
         }
@@ -79,6 +84,8 @@ class PodcastPlaybackService : MediaSessionService() {
             when (playbackState) {
                 Player.STATE_ENDED -> {
                     cancelBufferingWatchdog()
+                    stopProgressSaver()
+                    persistCurrentProgress(completed = true)
                     player.seekTo(0L)
                     player.pause()
                 }
@@ -88,6 +95,7 @@ class PodcastPlaybackService : MediaSessionService() {
                 }
                 Player.STATE_IDLE -> {
                     cancelBufferingWatchdog()
+                    stopProgressSaver()
                 }
                 Player.STATE_BUFFERING -> {
                     if (player.playWhenReady) {
@@ -175,16 +183,10 @@ class PodcastPlaybackService : MediaSessionService() {
             .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
             .build()
 
-        val httpDataSourceFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("DailyBriefing-Android/1.3.0")
-            .setConnectTimeoutMs(10_000)
-            .setReadTimeoutMs(12_000)
-            .setAllowCrossProtocolRedirects(true)
-
-        val dataSourceFactory = DefaultDataSource.Factory(this, httpDataSourceFactory)
+        val cacheDataSourceFactory = PodcastAudioCache.buildCacheDataSourceFactory(this)
 
         player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(cacheDataSourceFactory))
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -286,6 +288,8 @@ class PodcastPlaybackService : MediaSessionService() {
                 }
                 player.isPlaying || (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING) -> {
                     cancelBufferingWatchdog()
+                    stopProgressSaver()
+                    persistCurrentProgress(completed = false)
                     if (!player.isPlaying && player.playbackState == Player.STATE_BUFFERING && player.currentPosition <= 1_000L) {
                         player.pause()
                         player.stop()
@@ -308,7 +312,10 @@ class PodcastPlaybackService : MediaSessionService() {
             return
         }
 
+        // Persist outgoing episode's progress before switching
+        persistCurrentProgress(completed = false)
         cancelBufferingWatchdog()
+        stopProgressSaver()
         player.stop()
         player.clearMediaItems()
 
@@ -319,7 +326,23 @@ class PodcastPlaybackService : MediaSessionService() {
         candidateUrls = BriefingApi.audioCandidateUrls(episodeId, audioUrl)
         candidateIndex = 0
 
-        prepareCandidate(resumePositionMs = 0L)
+        // Look up saved resume position before preparing stream
+        serviceScope.launch {
+            val saved = runCatching { store.getEpisodeProgress(episodeId) }.getOrNull()
+            if (activeEpisodeId != episodeId) return@launch
+            val effectiveDur = (saved?.durationMs ?: 0L).coerceAtLeast(activeExpectedDurationMs)
+            val resumeMs = if (
+                saved != null &&
+                !saved.completed &&
+                saved.positionMs >= RESUME_MIN_MS &&
+                (effectiveDur <= 0L || saved.positionMs < effectiveDur - COMPLETION_MARGIN_MS)
+            ) {
+                saved.positionMs
+            } else {
+                0L
+            }
+            prepareCandidate(resumePositionMs = resumeMs)
+        }
     }
 
     private fun prepareCandidate(resumePositionMs: Long) {
@@ -333,6 +356,7 @@ class PodcastPlaybackService : MediaSessionService() {
         val item = MediaItem.Builder()
             .setMediaId(episodeId)
             .setUri(Uri.parse(targetUrl))
+            .setCustomCacheKey(PodcastAudioCache.cacheKeyForEpisode(episodeId))
             .setMediaMetadata(metadata)
             .build()
 
@@ -347,6 +371,44 @@ class PodcastPlaybackService : MediaSessionService() {
 
         syncSessionAndWidget()
         ensureBufferingWatchdog(resetIfActive = true)
+    }
+
+    private fun startProgressSaver() {
+        if (progressSaverJob?.isActive == true) return
+        progressSaverJob = serviceScope.launch {
+            while (true) {
+                delay(PROGRESS_SAVE_INTERVAL_MS)
+                if (player.isPlaying) {
+                    persistCurrentProgress(completed = false)
+                } else {
+                    break
+                }
+            }
+        }
+    }
+
+    private fun stopProgressSaver() {
+        progressSaverJob?.cancel()
+        progressSaverJob = null
+    }
+
+    private fun persistCurrentProgress(completed: Boolean) {
+        val episodeId = activeEpisodeId ?: player.currentMediaItem?.mediaId ?: return
+        val pos = player.currentPosition.coerceAtLeast(0L)
+        val dur = player.duration.takeIf { it > 0L } ?: activeExpectedDurationMs
+        val effectivelyDone = completed || (dur > 0L && pos >= dur - COMPLETION_MARGIN_MS)
+        if (!effectivelyDone && pos < RESUME_MIN_MS) return
+        val ctx = applicationContext
+        serviceScope.launch(Dispatchers.IO) {
+            runCatching {
+                BriefingStore(ctx).saveEpisodeProgress(
+                    episodeId = episodeId,
+                    positionMs = if (effectivelyDone) 0L else pos,
+                    durationMs = dur,
+                    completed = effectivelyDone,
+                )
+            }
+        }
     }
 
     private fun ensureBufferingWatchdog(resetIfActive: Boolean = false) {
@@ -451,14 +513,30 @@ class PodcastPlaybackService : MediaSessionService() {
     override fun onDestroy() {
         isServiceAlive = false
         cancelBufferingWatchdog()
+        stopProgressSaver()
         widgetSyncJob?.cancel()
         widgetLoadAndPlayJob?.cancel()
+
+        val finalEpisodeId = activeEpisodeId ?: player.currentMediaItem?.mediaId
+        val finalPos = player.currentPosition.coerceAtLeast(0L)
+        val finalDur = player.duration.takeIf { it > 0L } ?: activeExpectedDurationMs
+
         serviceScope.cancel()
 
         val ctx = applicationContext
         CoroutineScope(Dispatchers.IO).launch {
             runCatching {
-                BriefingStore(ctx).saveWidgetPlaybackState(null, WIDGET_STATUS_IDLE)
+                val ds = BriefingStore(ctx)
+                if (!finalEpisodeId.isNullOrBlank() && finalPos >= RESUME_MIN_MS) {
+                    val done = finalDur > 0L && finalPos >= finalDur - COMPLETION_MARGIN_MS
+                    ds.saveEpisodeProgress(
+                        episodeId = finalEpisodeId,
+                        positionMs = if (done) 0L else finalPos,
+                        durationMs = finalDur,
+                        completed = done,
+                    )
+                }
+                ds.saveWidgetPlaybackState(null, WIDGET_STATUS_IDLE)
                 BriefingWidget().updateAll(ctx)
             }
         }
@@ -494,6 +572,9 @@ class PodcastPlaybackService : MediaSessionService() {
 
         private const val MEDIA_NOTIFICATION_ID = 1003
         private const val BUFFERING_TIMEOUT_MS = 12_000L
+        private const val PROGRESS_SAVE_INTERVAL_MS = 5_000L
+        private const val RESUME_MIN_MS = 3_000L
+        private const val COMPLETION_MARGIN_MS = 8_000L
 
         @Volatile
         var isServiceAlive: Boolean = false

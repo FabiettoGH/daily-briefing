@@ -3,9 +3,12 @@ package com.dailybriefing.app.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.dailybriefing.app.audio.PodcastAudioCache
 import com.dailybriefing.app.audio.PodcastPlaybackState
 import com.dailybriefing.app.audio.PodcastPlayerManager
 import com.dailybriefing.app.data.model.ArchiveIndexItem
+import com.dailybriefing.app.data.model.AudioChapter
+import com.dailybriefing.app.data.model.EpisodeProgress
 import com.dailybriefing.app.data.repository.BriefingRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -29,7 +32,9 @@ data class BriefingUiState(
     val currentIssueFullTitle: String = "每日科技与影视简报",
     val currentAudioUrl: String? = null,
     val currentAudioDurationSec: Int? = null,
+    val currentAudioChapters: List<AudioChapter> = emptyList(),
     val archiveItems: List<ArchiveIndexItem> = emptyList(),
+    val episodeProgressMap: Map<String, EpisodeProgress> = emptyMap(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val isOfflineFallback: Boolean = false,
@@ -55,6 +60,11 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
 
     init {
         playerManager.bindIfAvailable()
+        viewModelScope.launch {
+            repo.episodeProgressFlow.collect { map ->
+                _uiState.update { it.copy(episodeProgressMap = map) }
+            }
+        }
         loadInitial()
     }
 
@@ -82,6 +92,7 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                         currentIssueFullTitle = cachedLatest?.title ?: state.currentIssueFullTitle,
                         currentAudioUrl = resolvedAudio,
                         currentAudioDurationSec = cachedLatest?.audioDurationSec,
+                        currentAudioChapters = cachedLatest?.audioChapters.orEmpty(),
                         archiveItems = cachedIndex?.items.orEmpty(),
                         isLoading = cachedHtml.isNullOrBlank(),
                         isOfflineFallback = cachedHtml != null,
@@ -198,6 +209,11 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                         activeArchiveItem != null -> activeArchiveItem.audioDurationSec
                         else -> null
                     }
+                    val audioChapters = when {
+                        isViewingLatest && latestMeta != null -> latestMeta.audioChapters
+                        activeArchiveItem != null -> activeArchiveItem.audioChapters
+                        else -> emptyList()
+                    }
                     val fullTitle = when {
                         isViewingLatest && latestMeta != null -> latestMeta.title.ifBlank { title }
                         activeArchiveItem != null -> activeArchiveItem.title.ifBlank { title }
@@ -220,12 +236,26 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                             currentIssueFullTitle = fullTitle,
                             currentAudioUrl = resolvedAudio,
                             currentAudioDurationSec = audioDurationSec,
+                            currentAudioChapters = audioChapters,
                             archiveItems = archiveList,
                             isLoading = false,
                             isRefreshing = false,
                             isOfflineFallback = loaded.fromCache,
                             errorMessage = syncWarn,
                         )
+                    }
+                    if (latestMeta != null && !latestMeta.audioUrl.isNullOrBlank()) {
+                        val prefetchUrl = repo.resolveUrl(latestMeta.audioUrl)
+                        viewModelScope.launch {
+                            runCatching {
+                                PodcastAudioCache.prefetchEpisodeIfWifi(
+                                    context = getApplication(),
+                                    episodeId = latestMeta.id,
+                                    primaryUrl = prefetchUrl,
+                                    expectedSizeBytes = latestMeta.audioSizeBytes,
+                                )
+                            }
+                        }
                     }
                     if ((autoPlayAfterLoad || pendingAutoPlay) && resolvedAudio != null && resolvedIssueId != null) {
                         pendingAutoPlay = false
@@ -264,6 +294,7 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                     currentIssueFullTitle = item.title,
                     currentAudioUrl = resolvedAudio,
                     currentAudioDurationSec = item.audioDurationSec,
+                    currentAudioChapters = item.audioChapters,
                     isLoading = cachedHtml == null,
                     isRefreshing = cachedHtml != null,
                     isOfflineFallback = cachedHtml != null,
@@ -290,6 +321,7 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                             currentIssueFullTitle = item.title,
                             currentAudioUrl = resolvedAudio,
                             currentAudioDurationSec = item.audioDurationSec,
+                            currentAudioChapters = item.audioChapters,
                             isLoading = false,
                             isRefreshing = false,
                             isOfflineFallback = loaded.fromCache,
@@ -309,6 +341,16 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                 throw ce
             }
         }
+    }
+
+    fun chaptersForEpisode(episodeId: String?): List<AudioChapter> {
+        if (episodeId.isNullOrBlank()) return emptyList()
+        val state = _uiState.value
+        val matched = state.archiveItems.firstOrNull { it.id == episodeId }
+        if (matched != null && matched.audioChapters.isNotEmpty()) {
+            return matched.audioChapters
+        }
+        return if (state.selectedIssueId == episodeId) state.currentAudioChapters else emptyList()
     }
 
     fun playCurrentIssueAudio() {

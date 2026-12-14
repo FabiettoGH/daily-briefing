@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.dailybriefing.app.audio.PodcastAudioCache
 import com.dailybriefing.app.data.repository.BriefingRepository
 import com.dailybriefing.app.notification.BriefingNotifier
 import java.time.Duration
@@ -46,6 +47,16 @@ class BriefingSyncWorker(
             // Only fetch index once latest succeeded so widget/notifications stay minimal on network
             repo.refreshIndex()
             val latest = latestResult.getOrNull()
+            if (latest != null && !latest.audioUrl.isNullOrBlank()) {
+                runCatching {
+                    PodcastAudioCache.prefetchEpisodeIfWifi(
+                        context = applicationContext,
+                        episodeId = latest.id,
+                        primaryUrl = repo.resolveUrl(latest.audioUrl),
+                        expectedSizeBytes = latest.audioSizeBytes,
+                    )
+                }
+            }
             if (latest != null && latest.id != seenIssueId) {
                 val notified = BriefingNotifier.showNewBriefingNotification(applicationContext, latest)
                 if (notified) {
@@ -78,17 +89,12 @@ class BriefingSyncWorker(
             LocalTime.of(18, 55),
         )
 
-        private fun expectedEditionIdForWindow(now: ZonedDateTime): String {
+        internal fun expectedEditionIdForWindow(now: ZonedDateTime): String {
             val editionKey = if (now.hour < 14) "morning" else "evening"
             return "${now.toLocalDate()}-$editionKey"
         }
 
-        fun cancelPeriodicSync(context: Context) {
-            WorkManager.getInstance(context.applicationContext).cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
-        }
-
-        fun scheduleNextEditionWindows(context: Context) {
-            val now = ZonedDateTime.now(BEIJING_ZONE)
+        internal fun computeNextWindowDelayMs(now: ZonedDateTime): Long? {
             val minTarget = now.plusMinutes(2)
             var nextTarget: ZonedDateTime? = null
             for (dayOffset in 0L..1L) {
@@ -102,9 +108,18 @@ class BriefingSyncWorker(
                 }
                 if (nextTarget != null) break
             }
-            val delayMs = nextTarget?.let {
+            return nextTarget?.let {
                 Duration.between(now, it).toMillis().coerceAtLeast(120_000L)
-            } ?: return
+            }
+        }
+
+        fun cancelPeriodicSync(context: Context) {
+            WorkManager.getInstance(context.applicationContext).cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
+        }
+
+        fun scheduleNextEditionWindows(context: Context) {
+            val now = ZonedDateTime.now(BEIJING_ZONE)
+            val delayMs = computeNextWindowDelayMs(now) ?: return
 
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
