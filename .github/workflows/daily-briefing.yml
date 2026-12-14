@@ -2,10 +2,10 @@ name: Daily Briefing Pipeline & GitHub Pages
 
 on:
   schedule:
-    # 北京时间 08:13 早报（UTC 00:13，避开整半点高峰，约 08:23 前后上线）
-    - cron: "13 0 * * *"
-    # 北京时间 18:11 晚报（UTC 10:11，避开整半点高峰，约 18:21 前后上线）
-    - cron: "11 10 * * *"
+    # 北京时间 08:07 早报（UTC 00:07，预留 XHIGH 深度思考时间，约 08:16–08:22 上线，衔接 08:25 客户端首检）
+    - cron: "07 0 * * *"
+    # 北京时间 18:06 晚报（UTC 10:06，预留 XHIGH 深度思考时间，约 18:15–18:21 上线，衔接 18:23 客户端首检）
+    - cron: "06 10 * * *"
   workflow_dispatch:
     inputs:
       edition:
@@ -57,7 +57,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             EDITION="${{ inputs.edition }}"
-          elif [ "${{ github.event.schedule }}" = "11 10 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" = "06 10 * * *" ]; then
             EDITION="evening"
           else
             EDITION="morning"
@@ -80,6 +80,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_BRIEFING_THINKING: ${{ vars.GEMINI_BRIEFING_THINKING }}
+          GEMINI_VERIFY_THINKING: ${{ vars.GEMINI_VERIFY_THINKING }}
+          GEMINI_PODCAST_THINKING: ${{ vars.GEMINI_PODCAST_THINKING }}
           ENABLE_GOOGLE_SEARCH: ${{ vars.ENABLE_GOOGLE_SEARCH }}
           ENABLE_PODCAST: ${{ vars.ENABLE_PODCAST }}
           PODCAST_VOICE: ${{ vars.PODCAST_VOICE }}

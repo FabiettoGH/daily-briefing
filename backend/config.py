@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 EditionKey = Literal["morning", "evening"]
@@ -18,16 +18,76 @@ EDITION_LABELS: dict[EditionKey, str] = {
     "evening": "晚报",
 }
 
-DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+DEFAULT_GEMINI_FALLBACK_MODELS: tuple[str, ...] = ("gemini-3.8-flash", "gemini-3.5-flash-lite")
+DEFAULT_BRIEFING_THINKING = "XHIGH"
+DEFAULT_VERIFY_THINKING = "XHIGH"
+DEFAULT_PODCAST_THINKING = "HIGH"
 DEFAULT_PODCAST_VOICE = "voice_qhoe5pfdhj6d"
 DEFAULT_PODCAST_TTS_MODEL = "gemini-3.8-flash-tts"
 DEFAULT_PODCAST_TTS_FALLBACK_MODEL = "gemini-3.8-flash-lite-tts"
+
+_VALID_THINKING_LEVELS = frozenset({"MINIMAL", "LOW", "MEDIUM", "HIGH", "XHIGH"})
 
 
 def _parse_bool(value: str | None, default: bool) -> bool:
     if value is None:
         return default
     return value.strip().lower() not in {"0", "false", "no", "off", ""}
+
+
+def _parse_thinking_level(value: str | None, default: str) -> str:
+    cleaned = (value or "").strip().upper()
+    return cleaned if cleaned in _VALID_THINKING_LEVELS else default
+
+
+def text_model_fallback_chain(primary_model: str) -> list[str]:
+    """Return deduplicated text-model chain (e.g. Hydrogen -> 3.8 Flash -> 3.5 Flash-Lite)."""
+    chain: list[str] = []
+    for cand in (primary_model, *DEFAULT_GEMINI_FALLBACK_MODELS):
+        name = (cand or "").strip()
+        if name and name not in chain:
+            chain.append(name)
+    return chain
+
+
+def build_generate_config(
+    model_name: str,
+    *,
+    system_instruction: str,
+    thinking_level: str = "HIGH",
+    temperature: float | None = None,
+    response_mime_type: str | None = None,
+    tools: list[Any] | None = None,
+) -> Any:
+    """Build GenerateContentConfig tailored to model capabilities (handles Hydrogen XHIGH & fallbacks)."""
+    from google.genai import types
+
+    model_lower = (model_name or "").strip().lower()
+    raw_level = _parse_thinking_level(thinking_level, "HIGH")
+
+    kwargs: dict[str, Any] = {"system_instruction": system_instruction}
+    if response_mime_type:
+        kwargs["response_mime_type"] = response_mime_type
+    if tools:
+        kwargs["tools"] = tools
+
+    if model_lower.startswith("gemini-4"):
+        # Gemini 4 supports LOW/MEDIUM/HIGH/XHIGH (MINIMAL rejected); omit temperature per Hydrogen docs
+        h_level = "LOW" if raw_level == "MINIMAL" else raw_level
+        level_enum = getattr(types.ThinkingLevel, h_level, h_level)
+        kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=level_enum)
+    elif "flash-lite" in model_lower:
+        if temperature is not None:
+            kwargs["temperature"] = temperature
+    else:
+        f_level = "HIGH" if raw_level == "XHIGH" else ("LOW" if raw_level == "MINIMAL" else raw_level)
+        level_enum = getattr(types.ThinkingLevel, f_level, f_level)
+        kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=level_enum)
+        if temperature is not None:
+            kwargs["temperature"] = temperature
+
+    return types.GenerateContentConfig(**kwargs)
 
 
 @dataclass(frozen=True)
@@ -43,6 +103,9 @@ class Settings:
     gemini_model: str
     enable_google_search: bool
     site_base_url: str
+    gemini_briefing_thinking: str = DEFAULT_BRIEFING_THINKING
+    gemini_verify_thinking: str = DEFAULT_VERIFY_THINKING
+    gemini_podcast_thinking: str = DEFAULT_PODCAST_THINKING
     dedup_retention_days: int = 7
     archive_max_items: int = 14
     http_timeout_seconds: float = 20.0
@@ -77,6 +140,15 @@ class Settings:
             gemini_model=model_env or DEFAULT_GEMINI_MODEL,
             enable_google_search=_parse_bool(os.getenv("ENABLE_GOOGLE_SEARCH"), False),
             site_base_url=raw_base,
+            gemini_briefing_thinking=_parse_thinking_level(
+                os.getenv("GEMINI_BRIEFING_THINKING"), DEFAULT_BRIEFING_THINKING
+            ),
+            gemini_verify_thinking=_parse_thinking_level(
+                os.getenv("GEMINI_VERIFY_THINKING"), DEFAULT_VERIFY_THINKING
+            ),
+            gemini_podcast_thinking=_parse_thinking_level(
+                os.getenv("GEMINI_PODCAST_THINKING"), DEFAULT_PODCAST_THINKING
+            ),
             enable_verification=_parse_bool(os.getenv("ENABLE_VERIFICATION"), True),
             enable_podcast=_parse_bool(os.getenv("ENABLE_PODCAST"), True),
             podcast_voice=os.getenv("PODCAST_VOICE", "").strip() or DEFAULT_PODCAST_VOICE,

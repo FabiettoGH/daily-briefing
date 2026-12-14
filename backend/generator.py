@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from backend.config import EditionKey, Settings
+from backend.config import EditionKey, Settings, build_generate_config, text_model_fallback_chain
 from backend.models import BriefingContent, SourceLink
 from backend.prompts import SYSTEM_INSTRUCTION, build_user_prompt
 
@@ -90,7 +90,7 @@ def generate_briefing(
     scraped_context: str,
     dedup_block: str,
 ) -> BriefingContent:
-    """Invoke Gemini via google-genai with Google Search Grounding and validate JSON output."""
+    """Invoke Gemini via google-genai with Hydrogen XHIGH thinking & 3-tier fallback."""
     if not settings.gemini_api_key:
         raise RuntimeError(
             "GEMINI_API_KEY is not set. Configure it in GitHub Repository Secrets or your environment."
@@ -108,32 +108,39 @@ def generate_briefing(
     )
 
     use_grounding = settings.enable_google_search
-    model_name = settings.gemini_model
+    models_to_try = text_model_fallback_chain(settings.gemini_model)
+    model_idx = 0
 
-    def make_config() -> "types.GenerateContentConfig":
-        kwargs: dict[str, Any] = {"system_instruction": SYSTEM_INSTRUCTION, "temperature": 0.35}
-        if use_grounding:
-            kwargs["tools"] = [types.Tool(google_search=types.GoogleSearch())]
-        else:
-            kwargs["response_mime_type"] = "application/json"
-        return types.GenerateContentConfig(**kwargs)
+    def make_config(cur_model: str) -> "types.GenerateContentConfig":
+        tools = [types.Tool(google_search=types.GoogleSearch())] if use_grounding else None
+        return build_generate_config(
+            cur_model,
+            system_instruction=SYSTEM_INSTRUCTION,
+            thinking_level=settings.gemini_briefing_thinking,
+            temperature=0.35,
+            response_mime_type=None if use_grounding else "application/json",
+            tools=tools,
+        )
 
     prompt_to_send = base_prompt
     last_error: Exception | None = None
+    total_attempts = max(settings.max_generation_attempts, len(models_to_try) + 2)
 
-    for attempt in range(1, settings.max_generation_attempts + 1):
+    for attempt in range(1, total_attempts + 1):
+        model_name = models_to_try[model_idx]
         logger.info(
-            "Calling Gemini model=%s (grounding=%s, attempt=%d/%d)...",
+            "Calling Gemini model=%s (thinking=%s, grounding=%s, attempt=%d/%d)...",
             model_name,
+            settings.gemini_briefing_thinking,
             use_grounding,
             attempt,
-            settings.max_generation_attempts,
+            total_attempts,
         )
         try:
             response = client.models.generate_content(
                 model=model_name,
                 contents=prompt_to_send,
-                config=make_config(),
+                config=make_config(model_name),
             )
         except Exception as exc:
             err_msg = str(exc)
@@ -146,14 +153,19 @@ def generate_briefing(
                 logger.warning("Search Grounding unavailable (%s); retrying without it.", err_msg[:200])
                 use_grounding = False
                 continue
-            transient = any(k in low for k in ("429", "resource_exhausted", "503", "unavailable", "500", "504", "deadline", "overloaded"))
-            if transient and attempt < settings.max_generation_attempts:
-                wait = 15 * attempt
-                if attempt >= 2 and model_name != FALLBACK_MODEL:
-                    logger.warning("Switching to fallback model %s", FALLBACK_MODEL)
-                    model_name = FALLBACK_MODEL
-                logger.warning("Transient Gemini error (%s); retrying in %ds.", err_msg[:200], wait)
-                time.sleep(wait)
+            quota_hit = any(k in low for k in ("429", "resource_exhausted", "quota"))
+            transient = quota_hit or any(
+                k in low for k in ("503", "unavailable", "500", "504", "deadline", "overloaded")
+            )
+            if transient and attempt < total_attempts:
+                if model_idx + 1 < len(models_to_try) and (quota_hit or attempt >= 2):
+                    model_idx += 1
+                    logger.warning("Switching text model to fallback %s (%s)", models_to_try[model_idx], err_msg[:140])
+                    time.sleep(3 if quota_hit else 10)
+                else:
+                    wait = 15 * attempt
+                    logger.warning("Transient Gemini error (%s); retrying in %ds.", err_msg[:200], wait)
+                    time.sleep(wait)
                 continue
             raise
 
@@ -166,7 +178,7 @@ def generate_briefing(
             return _backfill_sources(validated, grounding_links)
         except (ValueError, json.JSONDecodeError, ValidationError) as exc:
             last_error = exc
-            logger.warning("Attempt %d JSON validation failed: %s", attempt, exc)
+            logger.warning("Attempt %d JSON validation failed (%s): %s", attempt, model_name, exc)
             prompt_to_send = (
                 f"{base_prompt}\n\n"
                 "### 上一次输出格式校验失败，请修复后仅输出合法 JSON\n"
@@ -179,7 +191,7 @@ def generate_briefing(
             )
 
     raise RuntimeError(
-        f"Failed to generate valid briefing JSON after {settings.max_generation_attempts} attempts: {last_error}"
+        f"Failed to generate valid briefing JSON after {total_attempts} attempts: {last_error}"
     )
 
 

@@ -22,7 +22,13 @@ from xml.sax.saxutils import escape as xml_escape
 
 import httpx
 
-from backend.config import EDITION_LABELS, EditionKey, Settings
+from backend.config import (
+    EDITION_LABELS,
+    EditionKey,
+    Settings,
+    build_generate_config,
+    text_model_fallback_chain,
+)
 from backend.models import ArchiveIndexPayload, BriefingContent, LensItem
 
 logger = logging.getLogger(__name__)
@@ -306,7 +312,6 @@ def generate_podcast_script(
 ) -> str:
     """Use Gemini text model to adapt verified BriefingContent into a 6-7 min spoken deep-dive script."""
     from google import genai
-    from google.genai import types
 
     payload = build_script_source_payload(content, edition_key=edition_key, date_str=date_str)
     greeting_hint = "早上好 / 早安" if edition_key == "morning" else "晚上好"
@@ -317,21 +322,28 @@ def generate_podcast_script(
     )
 
     client = genai.Client(api_key=settings.gemini_api_key)
-    models_to_try = [settings.gemini_model]
-    if "gemini-3.5-flash-lite" not in models_to_try:
-        models_to_try.append("gemini-3.5-flash-lite")
+    models_to_try = text_model_fallback_chain(settings.gemini_model)
 
     last_exc: Exception | None = None
     for model_name in models_to_try:
+        draft_cfg = build_generate_config(
+            model_name,
+            system_instruction=PODCAST_SCRIPT_SYSTEM,
+            thinking_level=settings.gemini_podcast_thinking,
+            temperature=0.45,
+        )
+        trim_cfg = build_generate_config(
+            model_name,
+            system_instruction=PODCAST_SCRIPT_SYSTEM,
+            thinking_level=settings.gemini_podcast_thinking,
+            temperature=0.3,
+        )
         for attempt in range(1, 3):
             try:
                 resp = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=PODCAST_SCRIPT_SYSTEM,
-                        temperature=0.45,
-                    ),
+                    config=draft_cfg,
                 )
                 text = clean_script_for_tts(getattr(resp, "text", "") or "")
                 if len(text) < 200:
@@ -355,21 +367,27 @@ def generate_podcast_script(
                     trim_resp = client.models.generate_content(
                         model=model_name,
                         contents=trim_prompt,
-                        config=types.GenerateContentConfig(
-                            system_instruction=PODCAST_SCRIPT_SYSTEM,
-                            temperature=0.3,
-                        ),
+                        config=trim_cfg,
                     )
                     trimmed = clean_script_for_tts(getattr(trim_resp, "text", "") or "")
                     if 900 <= len(trimmed) < len(text):
                         text = trimmed
                     else:
                         break
-                logger.info("Generated podcast script (%d chars) using %s.", len(text), model_name)
+                logger.info(
+                    "Generated podcast script (%d chars) using %s (thinking=%s).",
+                    len(text),
+                    model_name,
+                    settings.gemini_podcast_thinking,
+                )
                 return text
             except Exception as exc:  # noqa: BLE001
                 last_exc = exc
+                low = str(exc).lower()
                 logger.warning("Podcast script attempt failed (%s #%d): %s", model_name, attempt, str(exc)[:200])
+                if any(k in low for k in ("429", "resource_exhausted", "quota")):
+                    time.sleep(3)
+                    break
                 time.sleep(5 * attempt)
 
     raise RuntimeError(f"Failed to generate podcast script: {last_exc}")

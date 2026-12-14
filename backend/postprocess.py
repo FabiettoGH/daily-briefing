@@ -15,7 +15,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from backend.config import Settings
+from backend.config import Settings, build_generate_config, text_model_fallback_chain
 from backend.models import BriefingContent, SourceLink
 
 logger = logging.getLogger(__name__)
@@ -104,7 +104,7 @@ def _extract_json(raw: str) -> dict[str, Any]:
 
 
 def verify_briefing(settings: Settings, content: BriefingContent, context: str) -> BriefingContent:
-    """Second pass fact-check. Any failure returns the original draft unchanged."""
+    """Second pass fact-check with Hydrogen XHIGH & 3-tier fallback. Failure returns draft unchanged."""
     if not settings.enable_verification or not settings.gemini_api_key:
         return content
     flagged = find_unsupported_numbers(content, context)
@@ -112,36 +112,49 @@ def verify_briefing(settings: Settings, content: BriefingContent, context: str) 
 
     try:
         from google import genai
-        from google.genai import types
 
         client = genai.Client(api_key=settings.gemini_api_key)
         prompt = _build_verify_prompt(content, context, flagged)
-        config = types.GenerateContentConfig(
-            system_instruction=VERIFY_SYSTEM,
-            temperature=0.1,
-            response_mime_type="application/json",
-        )
+        models_to_try = text_model_fallback_chain(settings.gemini_model)
         last_exc: Exception | None = None
-        for attempt in range(1, 4):
-            try:
-                response = client.models.generate_content(model=settings.gemini_model, contents=prompt, config=config)
-                payload = _extract_json(getattr(response, "text", "") or "")
-                corrections = payload.get("corrections") or []
-                revised_raw = payload.get("content", payload)
-                revised = BriefingContent.model_validate(revised_raw)
-                logger.info("Fact-check applied %d correction(s).", len(corrections))
-                for c in corrections:
-                    logger.info("  - %s", c)
-                # Keep original dedup topics if the verifier dropped them
-                return revised
-            except (ValueError, ValidationError, json.JSONDecodeError) as exc:
-                last_exc = exc
-                logger.warning("Fact-check output invalid (attempt %d): %s", attempt, str(exc)[:200])
-            except Exception as exc:  # noqa: BLE001 - network / quota
-                last_exc = exc
-                logger.warning("Fact-check call failed (attempt %d): %s", attempt, str(exc)[:200])
-                time.sleep(10 * attempt)
-        logger.warning("Fact-check skipped after retries: %s", last_exc)
+
+        for model_name in models_to_try:
+            config = build_generate_config(
+                model_name,
+                system_instruction=VERIFY_SYSTEM,
+                thinking_level=settings.gemini_verify_thinking,
+                temperature=0.1,
+                response_mime_type="application/json",
+            )
+            for attempt in range(1, 3):
+                try:
+                    logger.info(
+                        "Fact-check calling model=%s (thinking=%s, attempt=%d/2)...",
+                        model_name,
+                        settings.gemini_verify_thinking,
+                        attempt,
+                    )
+                    response = client.models.generate_content(model=model_name, contents=prompt, config=config)
+                    payload = _extract_json(getattr(response, "text", "") or "")
+                    corrections = payload.get("corrections") or []
+                    revised_raw = payload.get("content", payload)
+                    revised = BriefingContent.model_validate(revised_raw)
+                    logger.info("Fact-check applied %d correction(s) using %s.", len(corrections), model_name)
+                    for c in corrections:
+                        logger.info("  - %s", c)
+                    return revised
+                except (ValueError, ValidationError, json.JSONDecodeError) as exc:
+                    last_exc = exc
+                    logger.warning("Fact-check output invalid (%s #%d): %s", model_name, attempt, str(exc)[:200])
+                except Exception as exc:  # noqa: BLE001 - network / quota
+                    last_exc = exc
+                    low = str(exc).lower()
+                    logger.warning("Fact-check call failed (%s #%d): %s", model_name, attempt, str(exc)[:200])
+                    if any(k in low for k in ("429", "resource_exhausted", "quota")):
+                        time.sleep(3)
+                        break
+                    time.sleep(8 * attempt)
+        logger.warning("Fact-check skipped after fallbacks: %s", last_exc)
     except Exception as exc:  # noqa: BLE001
         logger.warning("Fact-check unavailable: %s", exc)
     return content

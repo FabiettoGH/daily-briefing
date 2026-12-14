@@ -102,3 +102,98 @@ def test_weekend_comparison_and_optional_empty_table():
         updated_at="2026-12-15T08:30:00+08:00",
     )
     assert 'class="card bar-card"' not in html
+
+
+def test_hydrogen_thinking_config_and_three_tier_fallback(tmp_path) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from google.genai import types
+
+    from backend.config import Settings, build_generate_config, text_model_fallback_chain
+    from backend.generator import generate_briefing
+    from backend.postprocess import verify_briefing
+
+    assert text_model_fallback_chain("gemini-4-hydrogen") == [
+        "gemini-4-hydrogen",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+    ]
+    assert text_model_fallback_chain("gemini-3.8-flash") == [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+    ]
+
+    h_cfg = build_generate_config(
+        "gemini-4-hydrogen",
+        system_instruction="sys",
+        thinking_level="XHIGH",
+        temperature=0.35,
+        response_mime_type="application/json",
+    )
+    assert h_cfg.thinking_config.thinking_level == types.ThinkingLevel.XHIGH
+    assert h_cfg.temperature is None
+
+    f_cfg = build_generate_config(
+        "gemini-3.8-flash",
+        system_instruction="sys",
+        thinking_level="XHIGH",
+        temperature=0.35,
+    )
+    assert f_cfg.thinking_config.thinking_level == types.ThinkingLevel.HIGH
+    assert f_cfg.temperature == 0.35
+
+    l_cfg = build_generate_config(
+        "gemini-3.5-flash-lite",
+        system_instruction="sys",
+        thinking_level="XHIGH",
+        temperature=0.35,
+    )
+    assert l_cfg.thinking_config is None
+    assert l_cfg.temperature == 0.35
+
+    sample = build_mock_briefing("evening", "2026-12-14")
+    verify_json = '{"corrections": ["fixed"], "content": ' + sample.model_dump_json() + "}"
+    gen_json = sample.model_dump_json()
+    calls: list[tuple[str, object]] = []
+
+    class FakeModels:
+        def generate_content(self, *, model: str, contents: str, config: object):
+            lvl = getattr(getattr(config, "thinking_config", None), "thinking_level", None)
+            calls.append((model, lvl))
+            if len(calls) <= 2:
+                raise RuntimeError("429 RESOURCE_EXHAUSTED")
+            return SimpleNamespace(text=verify_json if "草稿 JSON" in contents else gen_json, candidates=[])
+
+    cfg = Settings.from_env(repo_root=tmp_path)
+    cfg = Settings(
+        repo_root=cfg.repo_root,
+        data_dir=cfg.data_dir,
+        public_dir=cfg.public_dir,
+        archive_dir=cfg.archive_dir,
+        dedup_ledger_path=cfg.dedup_ledger_path,
+        gemini_api_key="test-key",
+        gemini_model="gemini-4-hydrogen",
+        enable_google_search=False,
+        site_base_url="https://example.com/",
+    )
+
+    with (
+        patch("google.genai.Client", return_value=SimpleNamespace(models=FakeModels())),
+        patch("backend.generator.time.sleep"),
+        patch("backend.postprocess.time.sleep"),
+    ):
+        generated = generate_briefing(cfg, "evening", "2026-12-14", "context", "dedup")
+        assert generated.ai_section.headline.title == sample.ai_section.headline.title
+        assert calls == [
+            ("gemini-4-hydrogen", types.ThinkingLevel.XHIGH),
+            ("gemini-3.8-flash", types.ThinkingLevel.HIGH),
+            ("gemini-3.5-flash-lite", None),
+        ]
+
+        calls.clear()
+        verified = verify_briefing(cfg, sample, "context")
+        assert verified.ai_section.headline.title == sample.ai_section.headline.title
+        assert calls[0] == ("gemini-4-hydrogen", types.ThinkingLevel.XHIGH)
+        assert calls[1] == ("gemini-3.8-flash", types.ThinkingLevel.HIGH)
+        assert calls[2] == ("gemini-3.5-flash-lite", None)
