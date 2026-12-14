@@ -10,7 +10,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,9 +22,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,6 +53,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -54,10 +64,13 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dailybriefing.app.audio.PodcastPlaybackState
 import com.dailybriefing.app.notification.BriefingNotifier
 import com.dailybriefing.app.ui.components.ArchiveSheet
 import com.dailybriefing.app.ui.components.BriefingWebView
 import com.dailybriefing.app.ui.components.PodcastPlayerBar
+import com.dailybriefing.app.ui.components.formatDurationBadge
+import com.dailybriefing.app.ui.components.formatTimeMs
 import com.dailybriefing.app.ui.theme.DailyBriefingTheme
 
 class MainActivity : ComponentActivity() {
@@ -276,6 +289,17 @@ private fun BriefingScreen(
                             HorizontalDivider(color = Color(0xFFFDE68A))
                         }
 
+                        if (!state.currentAudioUrl.isNullOrBlank()) {
+                            BriefingIssueAudioBar(
+                                issueId = state.selectedIssueId,
+                                headerTitle = state.headerTitle,
+                                headerSubtitle = state.headerSubtitle,
+                                issueDurationSec = state.currentAudioDurationSec,
+                                playback = playback,
+                                onPlayOrToggle = { vm.playCurrentIssueAudio() },
+                            )
+                        }
+
                         BriefingWebView(
                             htmlContent = state.htmlContent,
                             baseUrl = state.baseUrl,
@@ -307,5 +331,155 @@ private fun BriefingScreen(
             },
             onDismiss = { showArchiveSheet = false },
         )
+    }
+}
+
+@Composable
+private fun BriefingIssueAudioBar(
+    issueId: String?,
+    headerTitle: String,
+    headerSubtitle: String,
+    issueDurationSec: Int?,
+    playback: PodcastPlaybackState,
+    onPlayOrToggle: () -> Unit,
+) {
+    val isThisIssueActive = issueId != null && playback.currentEpisodeId == issueId
+    val isPlayingThis = isThisIssueActive && playback.isPlaying
+    val isBufferingThis = isThisIssueActive && playback.isBuffering
+    val durationBadge = formatDurationBadge(issueDurationSec)
+    val effectiveDurMs = if (isThisIssueActive && playback.durationMs > 0L) {
+        playback.durationMs
+    } else {
+        (issueDurationSec ?: 0) * 1000L
+    }
+    val cleanDate = headerSubtitle.substringBefore(" ·").trim()
+
+    val statusSubtitle = when {
+        isThisIssueActive && !playback.errorMessage.isNullOrBlank() -> playback.errorMessage
+        isThisIssueActive && effectiveDurMs > 0L ->
+            "${formatTimeMs(playback.positionMs)} / ${formatTimeMs(effectiveDurMs)}"
+        isThisIssueActive -> "AI 精讲播客"
+        else -> listOfNotNull(
+            headerTitle.takeIf { it.isNotBlank() },
+            cleanDate.takeIf { it.isNotBlank() },
+            durationBadge?.let { "时长 $it" },
+        ).joinToString(" · ")
+    }
+
+    val headline = when {
+        isPlayingThis -> "正在播放本期播客"
+        isBufferingThis -> "正在加载本期音频..."
+        isThisIssueActive -> "本期播客已暂停"
+        else -> "收听本期 AI 精讲播客"
+    }
+
+    val buttonBg = if (isPlayingThis || isBufferingThis) Color(0xFF0F172A) else Color(0xFF2563EB)
+    val hasError = isThisIssueActive && !playback.errorMessage.isNullOrBlank()
+
+    Surface(
+        color = Color.White,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Surface(
+                color = Color(0xFFEFF6FF),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, Color(0xFFDBEAFE)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .clickable { onPlayOrToggle() },
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(Color.White),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.GraphicEq,
+                                contentDescription = null,
+                                tint = Color(0xFF2563EB),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = headline,
+                                fontSize = 13.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF0F172A),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (!statusSubtitle.isNullOrBlank()) {
+                                Text(
+                                    text = statusSubtitle,
+                                    fontSize = 11.5.sp,
+                                    color = if (hasError) Color(0xFFDC2626) else Color(0xFF475569),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(buttonBg)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (isBufferingThis) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = if (isPlayingThis) {
+                                        Icons.Outlined.Pause
+                                    } else {
+                                        Icons.Outlined.PlayArrow
+                                    },
+                                    contentDescription = if (isPlayingThis) "暂停" else "播放本期",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = when {
+                                    isBufferingThis -> "取消"
+                                    isPlayingThis -> "暂停"
+                                    else -> "播放本期"
+                                },
+                                color = Color.White,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+            }
+            HorizontalDivider(color = Color(0xFFE2E8F0))
+        }
     }
 }

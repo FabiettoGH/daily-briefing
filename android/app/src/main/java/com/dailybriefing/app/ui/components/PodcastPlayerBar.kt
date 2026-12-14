@@ -60,8 +60,7 @@ fun PodcastPlayerBar(
     modifier: Modifier = Modifier,
 ) {
     val isCurrentActive = issueId != null && playback.currentEpisodeId == issueId
-    val showExpanded = playback.hasActiveEpisode
-    if (!showExpanded && issueAudioUrl.isNullOrBlank()) {
+    if (!playback.hasActiveEpisode) {
         return
     }
 
@@ -77,147 +76,85 @@ fun PodcastPlayerBar(
         ) {
             HorizontalDivider(color = Color(0xFFE2E8F0))
 
-            if (!showExpanded) {
-                // Compact prompt bar when current issue has podcast audio ready
+            // Active player bar (persists across issue switching / background / screen off)
+            val effectiveDurationMs = playback.durationMs.coerceAtLeast(
+                if (isCurrentActive) (issueDurationSec ?: 0) * 1000L else 0L
+            )
+            var isDragging by remember { mutableStateOf(false) }
+            var dragFraction by remember { mutableFloatStateOf(0f) }
+
+            val liveFraction = if (effectiveDurationMs > 0L) {
+                (playback.positionMs.toFloat() / effectiveDurationMs.toFloat()).coerceIn(0f, 1f)
+            } else {
+                0f
+            }
+            val sliderValue = if (isDragging) dragFraction else liveFraction
+            val displayPosMs = if (isDragging && effectiveDurationMs > 0L) {
+                (dragFraction * effectiveDurationMs).toLong()
+            } else {
+                playback.positionMs
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onPlayCurrentIssue() }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFFEFF6FF)),
-                            contentAlignment = Alignment.Center,
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.GraphicEq,
-                                contentDescription = null,
-                                tint = Color(0xFF2563EB),
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
                             Text(
-                                text = "收听本期 AI 精讲播客",
-                                fontSize = 14.sp,
+                                text = playback.currentTitle.ifBlank { issueTitle },
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF0F172A),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
-                            Text(
-                                text = formatAudioSubtitle(issueTitle, issueDurationSec),
-                                fontSize = 12.sp,
-                                color = Color(0xFF64748B),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color(0xFF2563EB))
-                            .padding(horizontal = 14.dp, vertical = 7.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Outlined.PlayArrow,
-                                contentDescription = "播放",
-                                tint = Color.White,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "播放",
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-                    }
-                }
-            } else {
-                // Active player bar (persists across issue switching / background / screen off)
-                val effectiveDurationMs = playback.durationMs.coerceAtLeast(
-                    if (isCurrentActive) (issueDurationSec ?: 0) * 1000L else 0L
-                )
-                var isDragging by remember { mutableStateOf(false) }
-                var dragFraction by remember { mutableFloatStateOf(0f) }
-
-                val liveFraction = if (effectiveDurationMs > 0L) {
-                    (playback.positionMs.toFloat() / effectiveDurationMs.toFloat()).coerceIn(0f, 1f)
-                } else {
-                    0f
-                }
-                val sliderValue = if (isDragging) dragFraction else liveFraction
-                val displayPosMs = if (isDragging && effectiveDurationMs > 0L) {
-                    (dragFraction * effectiveDurationMs).toLong()
-                } else {
-                    playback.positionMs
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Text(
-                                    text = playback.currentTitle.ifBlank { issueTitle },
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0F172A),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                )
-                                if (!isCurrentActive && !issueAudioUrl.isNullOrBlank()) {
+                            if (!isCurrentActive && !issueAudioUrl.isNullOrBlank()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(Color(0xFFDBEAFE))
+                                        .clickable { onPlayCurrentIssue() }
+                                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.PlayArrow,
+                                        contentDescription = "切播本期",
+                                        tint = Color(0xFF1D4ED8),
+                                        modifier = Modifier.size(12.dp),
+                                    )
                                     Text(
-                                        text = "播本期",
+                                        text = "切播本期",
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFF2563EB),
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(999.dp))
-                                            .background(Color(0xFFEFF6FF))
-                                            .clickable { onPlayCurrentIssue() }
-                                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF1D4ED8),
                                     )
                                 }
                             }
-                            Text(
-                                text = if (!playback.errorMessage.isNullOrBlank()) {
-                                    playback.errorMessage
-                                } else {
-                                    "${formatTimeMs(displayPosMs)} / ${formatTimeMs(effectiveDurationMs)}"
-                                },
-                                fontSize = 11.sp,
-                                color = if (!playback.errorMessage.isNullOrBlank()) Color(0xFFDC2626) else Color(0xFF64748B),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
+                        Text(
+                            text = if (!playback.errorMessage.isNullOrBlank()) {
+                                playback.errorMessage
+                            } else {
+                                "${formatTimeMs(displayPosMs)} / ${formatTimeMs(effectiveDurationMs)}"
+                            },
+                            fontSize = 11.sp,
+                            color = if (!playback.errorMessage.isNullOrBlank()) Color(0xFFDC2626) else Color(0xFF64748B),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
@@ -311,15 +248,9 @@ fun PodcastPlayerBar(
                             ),
                         )
                     }
-                }
             }
         }
     }
-}
-
-private fun formatAudioSubtitle(title: String, durationSec: Int?): String {
-    val dur = if (durationSec != null && durationSec > 0) formatTimeMs(durationSec * 1000L) else ""
-    return if (dur.isNotBlank()) "时长 $dur · 支持锁屏与后台连播" else "$title · 支持锁屏与后台连播"
 }
 
 fun formatDurationBadge(durationSec: Int?): String? {
@@ -327,7 +258,7 @@ fun formatDurationBadge(durationSec: Int?): String? {
     return formatTimeMs(durationSec * 1000L)
 }
 
-private fun formatTimeMs(ms: Long): String {
+fun formatTimeMs(ms: Long): String {
     val totalSec = (ms / 1000L).coerceAtLeast(0L)
     val mins = totalSec / 60L
     val secs = totalSec % 60L

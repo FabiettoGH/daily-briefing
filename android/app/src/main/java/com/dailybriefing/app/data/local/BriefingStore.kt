@@ -81,6 +81,22 @@ class BriefingStore(private val context: Context) {
         if (file.exists()) file.readText(Charsets.UTF_8) else null
     }
 
+    suspend fun saveWidgetPlaybackState(episodeId: String?, status: String) {
+        context.briefingDataStore.edit { prefs ->
+            if (episodeId.isNullOrBlank()) {
+                prefs.remove(KEY_WIDGET_EPISODE_ID)
+            } else {
+                prefs[KEY_WIDGET_EPISODE_ID] = episodeId
+            }
+            prefs[KEY_WIDGET_STATUS] = status
+        }
+    }
+
+    suspend fun getWidgetPlaybackState(): Pair<String?, String> {
+        val prefs = context.briefingDataStore.data.first()
+        return prefs[KEY_WIDGET_EPISODE_ID] to (prefs[KEY_WIDGET_STATUS] ?: "idle")
+    }
+
     private fun decodeLatestOrNull(raw: String): LatestBriefing? = runCatching {
         json.decodeFromString(LatestBriefing.serializer(), raw)
     }.getOrNull()
@@ -98,5 +114,7 @@ class BriefingStore(private val context: Context) {
         private val KEY_INDEX_JSON = stringPreferencesKey("index_json")
         private val KEY_LAST_SYNC_MS = longPreferencesKey("last_sync_epoch_ms")
         private val KEY_LAST_NOTIFIED_ID = stringPreferencesKey("last_notified_issue_id")
+        private val KEY_WIDGET_EPISODE_ID = stringPreferencesKey("widget_playback_episode_id")
+        private val KEY_WIDGET_STATUS = stringPreferencesKey("widget_playback_status")
     }
 }

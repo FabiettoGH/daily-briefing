@@ -1,6 +1,8 @@
 package com.dailybriefing.app.widget
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
@@ -16,6 +18,7 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartService
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -33,9 +36,11 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.dailybriefing.app.R
+import com.dailybriefing.app.audio.PodcastPlaybackService
 import com.dailybriefing.app.data.local.BriefingStore
 import com.dailybriefing.app.data.model.KpiItem
 import com.dailybriefing.app.data.model.LatestBriefing
+import com.dailybriefing.app.data.remote.BriefingApi
 import com.dailybriefing.app.ui.MainActivity
 
 class BriefingWidget : GlanceAppWidget() {
@@ -45,16 +50,32 @@ class BriefingWidget : GlanceAppWidget() {
     )
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val store = BriefingStore(context.applicationContext)
+        val appContext = context.applicationContext
+        val store = BriefingStore(appContext)
         val cached = store.getCachedLatest()
+        val (playingEpisodeId, rawStatus) = if (PodcastPlaybackService.isServiceAlive) {
+            store.getWidgetPlaybackState()
+        } else {
+            null to PodcastPlaybackService.WIDGET_STATUS_IDLE
+        }
 
         provideContent {
-            WidgetContent(briefing = cached)
+            WidgetContent(
+                appContext = appContext,
+                briefing = cached,
+                playingEpisodeId = playingEpisodeId,
+                playStatus = rawStatus,
+            )
         }
     }
 
     @Composable
-    private fun WidgetContent(briefing: LatestBriefing?) {
+    private fun WidgetContent(
+        appContext: Context,
+        briefing: LatestBriefing?,
+        playingEpisodeId: String?,
+        playStatus: String,
+    ) {
         val size = LocalSize.current
         val isTall = size.height >= 170.dp
 
@@ -65,7 +86,12 @@ class BriefingWidget : GlanceAppWidget() {
                 .clickable(actionStartActivity<MainActivity>())
                 .padding(horizontal = 12.dp, vertical = if (isTall) 12.dp else 9.dp),
         ) {
-            HeaderRow(briefing = briefing)
+            HeaderRow(
+                appContext = appContext,
+                briefing = briefing,
+                playingEpisodeId = playingEpisodeId,
+                playStatus = playStatus,
+            )
 
             Spacer(modifier = GlanceModifier.height(if (isTall) 8.dp else 6.dp))
 
@@ -83,13 +109,47 @@ class BriefingWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun HeaderRow(briefing: LatestBriefing?) {
+    private fun HeaderRow(
+        appContext: Context,
+        briefing: LatestBriefing?,
+        playingEpisodeId: String?,
+        playStatus: String,
+    ) {
         val editionLabel = when (briefing?.editionKey) {
             "evening" -> "🌆 晚报"
             "morning" -> "🌅 早报"
             else -> briefing?.edition ?: "⚡ 每日简报"
         }
         val dateText = briefing?.date ?: "等待同步"
+
+        val isSameIssue = briefing != null && playingEpisodeId == briefing.id
+        val isPlaying = isSameIssue && playStatus == PodcastPlaybackService.WIDGET_STATUS_PLAYING
+        val isBuffering = isSameIssue && playStatus == PodcastPlaybackService.WIDGET_STATUS_BUFFERING
+        val isActive = isPlaying || isBuffering
+
+        val playBgRes = if (isActive) R.drawable.widget_pause_pill_bg else R.drawable.widget_play_pill_bg
+        val playIconRes = if (isPlaying) R.drawable.ic_pause_widget else R.drawable.ic_play_widget
+        val playLabel = when {
+            isBuffering -> "缓冲中"
+            isPlaying -> "暂停"
+            else -> "播放"
+        }
+
+        val playIntent = Intent(appContext, PodcastPlaybackService::class.java).apply {
+            action = PodcastPlaybackService.ACTION_WIDGET_TOGGLE_PLAY
+            data = Uri.parse("dailybriefing://widget-play/${briefing?.id ?: "latest"}")
+            if (briefing != null) {
+                putExtra(PodcastPlaybackService.EXTRA_EPISODE_ID, briefing.id)
+                putExtra(
+                    PodcastPlaybackService.EXTRA_EPISODE_TITLE,
+                    briefing.title.ifBlank { "每日${briefing.edition} · ${briefing.date}" },
+                )
+                briefing.audioUrl?.takeIf { it.isNotBlank() }?.let { rawUrl ->
+                    putExtra(PodcastPlaybackService.EXTRA_AUDIO_URL, BriefingApi().resolveUrl(rawUrl))
+                }
+                putExtra(PodcastPlaybackService.EXTRA_DURATION_SEC, briefing.audioDurationSec ?: 0)
+            }
+        }
 
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
@@ -118,7 +178,7 @@ class BriefingWidget : GlanceAppWidget() {
                 text = dateText,
                 style = TextStyle(
                     color = ColorProvider(Color(0xFF475569)),
-                    fontSize = 11.sp,
+                    fontSize = 10.5.sp,
                     fontWeight = FontWeight.Medium,
                 ),
                 maxLines = 1,
@@ -127,25 +187,41 @@ class BriefingWidget : GlanceAppWidget() {
 
             Row(
                 modifier = GlanceModifier
+                    .background(ImageProvider(playBgRes))
+                    .clickable(actionStartService(playIntent, isForegroundService = true))
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    provider = ImageProvider(playIconRes),
+                    contentDescription = playLabel,
+                    modifier = GlanceModifier.size(13.dp),
+                )
+                Spacer(modifier = GlanceModifier.width(3.dp))
+                Text(
+                    text = playLabel,
+                    style = TextStyle(
+                        color = ColorProvider(Color.White),
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    maxLines = 1,
+                )
+            }
+
+            Spacer(modifier = GlanceModifier.width(5.dp))
+
+            Row(
+                modifier = GlanceModifier
                     .background(ImageProvider(R.drawable.widget_pill_bg))
                     .clickable(actionRunCallback<RefreshWidgetAction>())
-                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Image(
                     provider = ImageProvider(R.drawable.ic_refresh_widget),
                     contentDescription = "刷新简报",
                     modifier = GlanceModifier.size(13.dp),
-                )
-                Spacer(modifier = GlanceModifier.width(3.dp))
-                Text(
-                    text = "刷新",
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFF2563EB)),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    maxLines = 1,
                 )
             }
         }
