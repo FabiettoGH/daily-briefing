@@ -5,13 +5,12 @@ import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import com.dailybriefing.app.data.repository.BriefingRepository
 import com.dailybriefing.app.notification.BriefingNotifier
 import java.time.Duration
@@ -27,15 +26,25 @@ class BriefingSyncWorker(
 
     override suspend fun doWork(): Result {
         val repo = BriefingRepository(applicationContext)
-        val seenIssueId = repo.getLastNotifiedIssueId() ?: repo.getCachedLatest()?.id
-        val latestResult = repo.syncLatestForWidget()
-        // Best-effort refresh of archive index alongside latest.json
-        repo.refreshIndex()
+        val cachedLatest = repo.getCachedLatest()
+        val seenIssueId = repo.getLastNotifiedIssueId() ?: cachedLatest?.id
+        val isWindowCheck = inputData.getBoolean(KEY_IS_WINDOW_CHECK, false)
+        val nowBeijing = ZonedDateTime.now(BEIJING_ZONE)
+        val expectedId = expectedEditionIdForWindow(nowBeijing)
 
+        if (isWindowCheck && cachedLatest?.id == expectedId) {
+            Log.i(TAG, "Edition $expectedId already synced; skipping redundant window request.")
+            scheduleNextEditionWindows(applicationContext)
+            return Result.success()
+        }
+
+        val latestResult = repo.syncLatestForWidget()
         // Always chain the next edition-window check so morning/evening arrive promptly
         scheduleNextEditionWindows(applicationContext)
 
         return if (latestResult.isSuccess) {
+            // Only fetch index once latest succeeded so widget/notifications stay minimal on network
+            repo.refreshIndex()
             val latest = latestResult.getOrNull()
             if (latest != null && latest.id != seenIssueId) {
                 val notified = BriefingNotifier.showNewBriefingNotification(applicationContext, latest)
@@ -48,39 +57,34 @@ class BriefingSyncWorker(
             }
             Result.success()
         } else {
-            Log.w(TAG, "Sync failed, keeping cached briefing", latestResult.exceptionOrNull())
-            if (runAttemptCount < 2) Result.retry() else Result.success()
+            Log.w(TAG, "Sync failed; next targeted window will retry cleanly.", latestResult.exceptionOrNull())
+            Result.success()
         }
     }
 
     companion object {
         private const val TAG = "BriefingSyncWorker"
-        private const val PERIODIC_WORK_NAME = "daily_briefing_periodic_sync"
+        private const val LEGACY_PERIODIC_WORK_NAME = "daily_briefing_periodic_sync"
         private const val IMMEDIATE_WORK_NAME = "daily_briefing_immediate_sync"
         private const val TARGETED_WINDOW_WORK_NAME = "daily_briefing_targeted_window_sync"
+        private const val KEY_IS_WINDOW_CHECK = "is_window_check"
         private val BEIJING_ZONE = ZoneId.of("Asia/Shanghai")
         private val EDITION_CHECK_WINDOWS = listOf(
-            LocalTime.of(8, 25),
-            LocalTime.of(8, 40),
-            LocalTime.of(18, 23),
-            LocalTime.of(18, 38),
+            LocalTime.of(8, 20),
+            LocalTime.of(8, 35),
+            LocalTime.of(8, 55),
+            LocalTime.of(18, 20),
+            LocalTime.of(18, 35),
+            LocalTime.of(18, 55),
         )
 
-        fun schedulePeriodicSync(context: Context) {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
+        private fun expectedEditionIdForWindow(now: ZonedDateTime): String {
+            val editionKey = if (now.hour < 14) "morning" else "evening"
+            return "${now.toLocalDate()}-$editionKey"
+        }
 
-            val request = PeriodicWorkRequestBuilder<BriefingSyncWorker>(2, TimeUnit.HOURS)
-                .setConstraints(constraints)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
-                .build()
-
-            WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
-                PERIODIC_WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
-                request,
-            )
+        fun cancelPeriodicSync(context: Context) {
+            WorkManager.getInstance(context.applicationContext).cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME)
         }
 
         fun scheduleNextEditionWindows(context: Context) {
@@ -108,6 +112,7 @@ class BriefingSyncWorker(
 
             val request = OneTimeWorkRequestBuilder<BriefingSyncWorker>()
                 .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
+                .setInputData(workDataOf(KEY_IS_WINDOW_CHECK to true))
                 .setConstraints(constraints)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
                 .build()
@@ -120,7 +125,9 @@ class BriefingSyncWorker(
         }
 
         fun enqueueImmediateSync(context: Context) {
-            val request = OneTimeWorkRequestBuilder<BriefingSyncWorker>().build()
+            val request = OneTimeWorkRequestBuilder<BriefingSyncWorker>()
+                .setInputData(workDataOf(KEY_IS_WINDOW_CHECK to false))
+                .build()
             WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
                 IMMEDIATE_WORK_NAME,
                 ExistingWorkPolicy.REPLACE,

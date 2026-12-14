@@ -10,7 +10,8 @@ class BriefingWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
-        BriefingSyncWorker.schedulePeriodicSync(context)
+        BriefingSyncWorker.cancelPeriodicSync(context)
+        BriefingSyncWorker.scheduleNextEditionWindows(context)
         BriefingSyncWorker.enqueueImmediateSync(context)
     }
 }

@@ -8,7 +8,7 @@ class BriefingApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         BriefingNotifier.ensureChannel(this)
-        BriefingSyncWorker.schedulePeriodicSync(this)
+        BriefingSyncWorker.cancelPeriodicSync(this)
         BriefingSyncWorker.scheduleNextEditionWindows(this)
     }
 }
