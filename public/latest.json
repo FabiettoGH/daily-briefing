@@ -4,7 +4,7 @@
   "edition": "晚报",
   "edition_key": "evening",
   "date": "2026-12-14",
-  "updated_at": "2026-12-14T18:53:38+08:00",
+  "updated_at": "2026-12-14T19:30:35+08:00",
   "title": "每日科技与影视晚报 · 2026-12-14",
   "kpis": [
     {
@@ -24,12 +24,12 @@
     }
   ],
   "highlights": [
-    "开源视频编辑器 hyperframes 日增 2731 星登顶，前端代码化视频工作流或将普及。",
-    "小米集团港股大涨 4.56% 报 25.20 港元，恒生科技指数同步上涨 2.04%。",
-    "追光动画新作《林冲：风雪山神庙》定档 12 月 31 日，戴敦邦操刀人物原型设计。"
+    "HeyGen开源AI视频编辑器hyperframes，单日获赞超2700星。",
+    "港股恒生科技指数收涨2.04%，小米集团股价单日显著上涨4.56%。",
+    "追光动画《林冲：风雪山神庙》定档12月31日，戴敦邦操刀原型。"
   ],
   "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html",
   "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-evening.m4a",
-  "audio_duration_sec": 494,
-  "audio_size_bytes": 10601855
+  "audio_duration_sec": 449,
+  "audio_size_bytes": 9775241
 }
