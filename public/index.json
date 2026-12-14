@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-14T17:32:08+08:00",
+  "updated_at": "2026-12-14T18:53:38+08:00",
   "items": [
     {
       "id": "2026-12-14-evening",
       "edition": "晚报",
       "edition_key": "evening",
       "date": "2026-12-14",
-      "updated_at": "2026-12-14T10:02:43+08:00",
+      "updated_at": "2026-12-14T18:53:38+08:00",
       "title": "每日科技与影视晚报 · 2026-12-14",
-      "lead": "Hugging Face 今日论文榜出炉，3D 编码与开放世界机器人智能体论文领跑社区关注热度。",
+      "lead": "开源视频编辑器 hyperframes 日增 2731 星登顶，前端代码化视频工作流或将普及。",
       "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html",
-      "audio_url": null,
-      "audio_duration_sec": null,
-      "audio_size_bytes": null
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-evening.m4a",
+      "audio_duration_sec": 494,
+      "audio_size_bytes": 10601855
     },
     {
       "id": "2026-12-14-morning",

@@ -1,35 +1,35 @@
 {
   "schema_version": 1,
-  "id": "2026-12-14-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-14-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-14",
-  "updated_at": "2026-12-14T17:32:08+08:00",
-  "title": "每日科技与影视早报 · 2026-12-14",
+  "updated_at": "2026-12-14T18:53:38+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-14",
   "kpis": [
     {
-      "label": "纳指收盘",
-      "value": "+1.09%",
-      "sub": "23,587.96 · 12-11"
+      "label": "恒生科技指数",
+      "value": "+2.04%",
+      "sub": "3,632.82 · 显著异动"
     },
     {
-      "label": "英伟达收盘",
-      "value": "+1.56%",
-      "sub": "127.53 · 12-11"
+      "label": "小米集团-W",
+      "value": "+4.56%",
+      "sub": "25.20 · 显著异动"
     },
     {
-      "label": "北美日冠",
-      "value": "$3.70M",
-      "sub": "累计$289.86M"
+      "label": "GitHub 今日飙升",
+      "value": "+2,731★",
+      "sub": "hyperframes"
     }
   ],
   "highlights": [
-    "OpenAI发布旗舰模型GPT-6.3 Astra，支持24小时自主运行模式与原生视频。",
-    "苹果据报推进iOS 28研发，重点针对iPhone多任务交互体验进行升级改进。",
-    "饥饿游戏前传周日票房369.5万美元夺冠，上映24天北美累计近2.9亿美元。"
+    "开源视频编辑器 hyperframes 日增 2731 星登顶，前端代码化视频工作流或将普及。",
+    "小米集团港股大涨 4.56% 报 25.20 港元，恒生科技指数同步上涨 2.04%。",
+    "追光动画新作《林冲：风雪山神庙》定档 12 月 31 日，戴敦邦操刀人物原型设计。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a",
-  "audio_duration_sec": 469,
-  "audio_size_bytes": 10152598
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-evening.m4a",
+  "audio_duration_sec": 494,
+  "audio_size_bytes": 10601855
 }
