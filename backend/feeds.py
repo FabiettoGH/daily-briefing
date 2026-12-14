@@ -299,14 +299,24 @@ def build_source_plan(
             ),
             SourceSpec("商业", "AI/反垄断/数据监管(欧美)", gn("(antitrust OR \"EU AI Act\" OR \"App Store\" OR privacy) regulation tech when:2d"), limit=5, max_age_hours=60),
             SourceSpec("商业", "Ars Technica", "https://arstechnica.com/feed/", limit=4),
-            # Film: Awards, Festivals, Critics Top-10 Lists & Industry Trade
-            SourceSpec("影视", "Next Best Picture (颁奖/影评人协会)", "https://www.nextbestpicture.com/feed", limit=6, max_age_hours=72),
-            SourceSpec("影视", "AwardsWatch (颁奖季/电影节)", "https://awardswatch.com/feed/", limit=6, max_age_hours=72),
-            SourceSpec("影视", "IndieWire Awards", "https://www.indiewire.com/c/awards/feed/", limit=5, max_age_hours=72),
+            # Film: Trailers, Streaming/VOD Releases, Film Industry & Awards/Top-10
+            SourceSpec("影视", "WhenToStream (流媒体/数字上线)", "https://www.whentostream.com/feed/", limit=6, max_age_hours=72),
+            SourceSpec("影视", "FirstShowing (新片预告片)", "https://www.firstshowing.net/feed/", limit=6, max_age_hours=60),
+            SourceSpec(
+                "影视",
+                "重磅新片预告(英文)",
+                gn('("official trailer" OR "teaser trailer") (Disney OR Pixar OR Marvel OR Warner OR A24 OR Netflix OR Universal OR Sony OR Nolan OR Villeneuve) when:3d'),
+                limit=5,
+                max_age_hours=72,
+            ),
+            SourceSpec("影视", "Deadline Film (影视工业)", "https://deadline.com/v/film/feed/", limit=5),
+            SourceSpec("影视", "Variety Film (片厂/发行)", "https://variety.com/v/film/feed/", limit=5),
+            SourceSpec("影视", "The Hollywood Reporter Movies", "https://www.hollywoodreporter.com/c/movies/feed/", limit=5),
+            SourceSpec("影视", "IndieWire (影展/片单/影评)", "https://www.indiewire.com/feed/", limit=5, max_age_hours=72),
+            SourceSpec("影视", "Next Best Picture (颁奖/影评人协会)", "https://www.nextbestpicture.com/feed", limit=5, max_age_hours=72),
+            SourceSpec("影视", "AwardsWatch (颁奖季/电影节)", "https://awardswatch.com/feed/", limit=5, max_age_hours=72),
             SourceSpec("影视", "RogerEbert (年度十佳/影评)", "https://www.rogerebert.com/feed", limit=4, max_age_hours=96),
             SourceSpec("影视", "The Film Stage (电影节/片单)", "https://thefilmstage.com/feed/", limit=4, max_age_hours=96),
-            SourceSpec("影视", "Deadline", "https://www.deadline.com/feed/", limit=5),
-            SourceSpec("影视", "The Hollywood Reporter", "https://www.hollywoodreporter.com/feed/", limit=4),
         ]
         if is_monday:
             plan.append(
@@ -345,8 +355,17 @@ def build_source_plan(
         ),
         SourceSpec("商业", "欧盟/亚太科技监管", gn("(EU OR Japan OR Korea OR India) tech regulation AI when:2d"), limit=5, max_age_hours=60),
         SourceSpec("商业", "BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", limit=4),
-        # Film: Douban word-of-mouth + Chinese/International Awards, Festivals & Top-10
+        # Film: Douban + Trailers/Streaming/Chinese & Global Film Industry + Awards/Festivals
         SourceSpec("影视", "豆瓣正在热映(按热度)", "https://movie.douban.com/cinema/nowplaying/shanghai/", kind="douban_nowplaying", limit=8, max_age_hours=0),
+        SourceSpec(
+            "影视",
+            "华语新片定档/预告/流媒体(中文)",
+            gn("(定档 OR 首支预告 OR 预告片 OR 上线流媒体 OR 网飞上线) 电影 when:3d", "zh"),
+            limit=6,
+            max_age_hours=72,
+        ),
+        SourceSpec("影视", "WhenToStream (流媒体/数字上线)", "https://www.whentostream.com/feed/", limit=5, max_age_hours=72),
+        SourceSpec("影视", "What's on Netflix (流媒体片单)", "https://www.whats-on-netflix.com/feed/", limit=4, max_age_hours=60),
         SourceSpec(
             "影视",
             "华语/国际电影节与颁奖(中文)",
@@ -354,11 +373,12 @@ def build_source_plan(
             limit=6,
             max_age_hours=72,
         ),
+        SourceSpec("影视", "Deadline Film (影视工业)", "https://deadline.com/v/film/feed/", limit=4),
+        SourceSpec("影视", "Variety Film (片厂/发行)", "https://variety.com/v/film/feed/", limit=4),
         SourceSpec("影视", "Next Best Picture (国际颁奖/影评)", "https://www.nextbestpicture.com/feed", limit=4, max_age_hours=72),
         SourceSpec("影视", "AwardsWatch (颁奖季/电影节)", "https://awardswatch.com/feed/", limit=4, max_age_hours=72),
         SourceSpec("影视", "RogerEbert (年度十佳/影评)", "https://www.rogerebert.com/feed", limit=4, max_age_hours=96),
         SourceSpec("影视", "IndieWire", "https://www.indiewire.com/feed/", limit=4, max_age_hours=60),
-        SourceSpec("影视", "Variety", "https://variety.com/feed/", limit=4),
     ]
 
 
@@ -661,8 +681,16 @@ def fetch_multi_source_context(
                 likes_txt = f"{int(m.group(1)):,}赞" if m else "热门趋势"
                 kpis.append(_kpi_line("HF 开源榜首", likes_txt, top_hf.title.split("/")[-1][:14]))
 
-    # Film Awards / Festivals KPI candidate (useful on non-box-office days)
+    # Film Industry / Trailers / Streaming & Awards KPI candidates (year-round, non-box-office)
     film_groups = results.get("影视", [])
+    trailer_stream_items = [
+        it
+        for spec, items in film_groups
+        if any(k in spec.name for k in ("预告", "流媒体", "影视工业", "片厂"))
+        for it in items
+    ]
+    if trailer_stream_items:
+        kpis.append(_kpi_line("影坛与上线情报", f"{len(trailer_stream_items)}条新讯", "新片预告/流媒体/制片"))
     award_items = [
         it
         for spec, items in film_groups

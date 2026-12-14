@@ -225,7 +225,7 @@ class FilmSection(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     badges: list[FilmBadge] = Field(default_factory=list, min_length=2, max_length=5)
-    items: list[LensItem] = Field(..., min_length=2, max_length=3)
+    items: list[LensItem] = Field(..., min_length=2, max_length=4)
     comparison_title: str = Field(default="", max_length=40)
     comparison_source: str = Field(default="", max_length=48)
     comparison_rows: list[FilmBarRow] = Field(default_factory=list, max_length=6)

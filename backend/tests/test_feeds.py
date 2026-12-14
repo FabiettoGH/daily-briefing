@@ -88,6 +88,8 @@ def test_source_plans_have_all_sections_awards_and_weekend_box_office():
         assert sections == {"AI", "终端", "商业", "影视"}
         film_names = " ".join(s.name for s in plan if s.section == "影视")
         assert "颁奖" in film_names
+        assert "流媒体" in film_names
+        assert "预告" in film_names
         biz_names = " ".join(s.name for s in plan if s.section == "商业")
         assert "收盘" not in biz_names
 

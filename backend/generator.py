@@ -175,7 +175,7 @@ def generate_briefing(
                 "1. 仅输出纯 JSON 对象，不包含 Markdown 说明文字；\n"
                 "2. kpis 严格 3 项，highlights 严格 3 条；\n"
                 "3. ai_section.items 为 2–3 条，terminal_section.items 为 1–2 条，business_section.items 为 2 条；\n"
-                "4. film_section.items 为 2–3 条，comparison_rows 为 3–5 条。"
+                "4. film_section.items 为 2–4 条，comparison_rows 为 0 条或 3–5 条。"
             )
 
     raise RuntimeError(
