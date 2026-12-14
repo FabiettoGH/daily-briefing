@@ -37,19 +37,18 @@ PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科�
 请严格遵守以下口播稿写作规范：
 1. 【只讲核查过的真实内容】输入 JSON 是本期已经核查的完整内容。严禁新增任何输入里没有的数字、事件、背景原因或评论。
 2. 【明确剔除 ColorOS 启示】输入里已刻意移除「竞品对标与 OS 规划启示」，你在整段口播里**绝对不要**提及 ColorOS、OPPO 规划启示或内部系统对标建议，智能终端板块只讲新闻事实与产品层面的公开判断。
-3. 【精讲版体量与结构】总字数控制在 **1,650～2,150 个中文口语字符**（约 6～8 分钟口播时长），按以下结构自然串讲：
+3. 【精讲版体量与结构】总字数严格控制在 **1,700～2,100 个中文口语字符**（约 6～7 分钟口播时长，**严禁超过 2,150 字符**），按以下结构精炼串讲：
    - **开场**：简短自然问候（早安 / 晚上好）+ 报北京日期 + 用两三句话导览今天的核心数字看板与三条焦点；
-   - **AI 前沿与开发者生态**：逐条精讲头条与其余资讯，既讲清核心事实和量化数据，也用自然的口语转折把 `lens_analysis` 的产业判断讲透；
+   - **AI 前沿与开发者生态**：逐条精讲头条与其余资讯，每条用 2～3 句话讲清核心事实、量化数据与 `lens_analysis` 产业判断；
    - **智能终端与竞品动态**：精讲终端条目与行业影响；
    - **科技商业与市场行情**：清晰念出关键市场指数/大厂涨跌幅与日期，再讲跨国监管或商业动态；
-   - **影视与文娱全景**：讲透影视新闻，并用口语串联对比榜 Top 3～5 的片名、票房或豆瓣评分；
+   - **影视与文娱全景**：讲透影视新闻，并用口语串联对比榜 Top 3 的片名、票房或豆瓣评分；
    - **收尾**：一句凝练收束与轻快告别。
 4. 【用词与口语化规范】
    - 必须采用**大陆科技财经标准用词**（如「英伟达」「纳斯达克」「插件」「大模型」「智能体」「公测」），不要用台湾地区译名，也不要用「喔」「啦」「嘛」「蠻」等刻意台湾语气助词；同时避免「这事儿」「有点儿」「一块儿」等北方儿化音。
-   - **所有数字、货币、百分比与编号改成自然中文口语读法**：例如 `$3.70M` 写成「三百七十万美元」，`289,855,000` 写成「两亿八千九百八十五万」，`+1.09%` 写成「上涨百分之一点零九」，`EMUI 16` 写成「EMUI 十六」，`99%` 写成「百分之九十九」，`2026-12-14` 写成「十二月十四日」。
+   - **所有数字、货币、百分比与编号改成自然中文口语读法**：例如 `$3.70M` 写成「三百七十万美元」，`289,855,000` 写成「两亿八千九百八十五万」，`+1.09%` 写成「上涨百分之一点零九」，`EMUI 16` 写成「EMUI 十六」，`iOS 28` 写成「iOS 二十八」，`99%` 写成「百分之九十九」，`2026-12-14` 写成「十二月十四日」。**严格核对原文版本号与专有名词，切勿增减或拼接数字。**
    - 纯英文单字母缩写可适度间隔（如 `a b c 猜想`），常见英文品牌直接保留英文原拼（如 `OpenAI`、`GitHub`、`Anthropic`、`Gemini`）。
-   - **禁止出现**任何网址链接、Markdown 符号（`*` `#` `>`）、视觉方括号（`【事实速递】`）、斜杠、或括号补充注释。
-   - 仅在自然换段、板块切换前插入 `<short pause>` 标签以控制呼吸感，不要使用其他指令词或舞台提示。
+   - **禁止出现**任何网址链接、Markdown 符号（`*` `#` `>`）、视觉方括号（`【事实速递】`）、斜杠、括号补充注释，以及 `<short pause>`、`[pause]` 等任何语音标签或舞台提示；仅靠**空行分段**与自然标点控制换气节奏。
 5. 【输出格式】直接输出纯口播正文，不要加标题前缀或任何解释文字。"""
 
 
@@ -108,16 +107,15 @@ def build_script_source_payload(
 
 
 def clean_script_for_tts(raw_text: str) -> str:
-    """Strip any stray markdown or non-pause tags while preserving <short pause>."""
+    """Strip markdown, URLs, and stage/pause tags so TTS only receives clean spoken prose."""
     text = (raw_text or "").strip()
-    marker = "\x00SHORTPAUSE\x00"
-    text = text.replace("<short pause>", marker)
+    text = re.sub(r"(?i)<[^>]*pause[^>]*>", "\n\n", text)
+    text = re.sub(r"(?i)\[[^\]]*pause[^\]]*\]", "\n\n", text)
     # Remove markdown formatting & bracketed visual labels
     text = re.sub(r"https?://\S+", "", text)
     text = re.sub(r"【[^】]{1,20}】", "", text)
     text = re.sub(r"[#*_`~>|]", "", text)
     text = re.sub(r"<[^>]+>", "", text)
-    text = text.replace(marker, "<short pause>")
     text = re.sub(r"\n{3,}", "\n\n", text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     return text.strip()
@@ -198,6 +196,24 @@ def generate_podcast_script(
                 text = clean_script_for_tts(getattr(resp, "text", "") or "")
                 if len(text) < 200:
                     raise ValueError(f"Generated podcast script unexpectedly short ({len(text)} chars)")
+                if len(text) > MAX_TTS_CHUNK_CHARS - 50:
+                    logger.info("Podcast script (%d chars) exceeds single-chunk budget; tightening...", len(text))
+                    trim_prompt = (
+                        f"以下口播稿共 {len(text)} 字，偏长。请在不遗漏核心数据、结论与版块结构的前提下，"
+                        "精简压缩至 1,800～2,100 个中文口语字符（约 6～7 分钟），严禁出现任何括号或语音标签，"
+                        "严禁提及 ColorOS：\n\n" + text
+                    )
+                    trim_resp = client.models.generate_content(
+                        model=model_name,
+                        contents=trim_prompt,
+                        config=types.GenerateContentConfig(
+                            system_instruction=PODCAST_SCRIPT_SYSTEM,
+                            temperature=0.3,
+                        ),
+                    )
+                    trimmed = clean_script_for_tts(getattr(trim_resp, "text", "") or "")
+                    if 900 <= len(trimmed) < len(text):
+                        text = trimmed
                 logger.info("Generated podcast script (%d chars) using %s.", len(text), model_name)
                 return text
             except Exception as exc:  # noqa: BLE001
@@ -374,8 +390,9 @@ def master_wav_to_m4a(wav_bytes: bytes, out_m4a: Path) -> tuple[int, int]:
                 check=True,
             )
             j_start = p1.stderr.rfind("{")
-            if j_start != -1:
-                parsed = json.loads(p1.stderr[j_start:])
+            j_end = p1.stderr.find("}", j_start) if j_start != -1 else -1
+            if j_start != -1 and j_end != -1:
+                parsed = json.loads(p1.stderr[j_start : j_end + 1])
                 if all(
                     parsed.get(k) not in (None, "-inf", "inf")
                     for k in ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")

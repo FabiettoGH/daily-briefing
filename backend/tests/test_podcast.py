@@ -60,11 +60,14 @@ def test_build_script_source_payload_excludes_coloros_insight() -> None:
 
 
 def test_clean_and_split_script() -> None:
-    raw = "## 标题\n【事实速递】查看 https://example.com 详情。<short pause> 第一段。\n\n第二段。"
+    raw = "## 标题\n【事实速递】查看 https://example.com 详情。<short pause> 第一段。[pause]\n\n第二段。"
     cleaned = clean_script_for_tts(raw)
     assert "https://" not in cleaned
     assert "【事实速递】" not in cleaned
-    assert "<short pause>" in cleaned
+    assert "short" not in cleaned.lower()
+    assert "pause" not in cleaned.lower()
+    assert "<" not in cleaned and ">" not in cleaned
+    assert "第一段" in cleaned and "第二段" in cleaned
 
     short_chunks = split_script_chunks("第一段。\n\n第二段。", max_chars=200)
     assert len(short_chunks) == 1
@@ -75,13 +78,15 @@ def test_clean_and_split_script() -> None:
     assert all(len(c) <= 180 for c in chunks)
 
 
-def test_stitch_and_master_wav_to_48k_aac_m4a(tmp_path: Path) -> None:
+def test_stitch_and_master_wav_to_48k_aac_m4a(tmp_path: Path, caplog) -> None:
     wav1 = _make_sine_wav(0.8)
     wav2 = _make_sine_wav(0.8)
     combined = stitch_wav_segments([wav1, wav2], gap_seconds=0.2)
     out_m4a = tmp_path / "episode.m4a"
-    duration_sec, size_bytes = master_wav_to_m4a(combined, out_m4a)
+    with caplog.at_level("WARNING"):
+        duration_sec, size_bytes = master_wav_to_m4a(combined, out_m4a)
 
+    assert "2-pass loudnorm measurement skipped" not in caplog.text
     assert out_m4a.exists()
     assert duration_sec >= 1
     assert size_bytes > 1000
