@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import array
 import base64
 import io
 import json
 import logging
+import math
 import re
 import shutil
 import subprocess
@@ -30,14 +32,33 @@ FALLBACK_PREBUILT_VOICE = "zh-cn-techagent-1"
 SAMPLE10_STYLE = (
     "warm, poised urban podcast host, light gentle southern Mandarin inflection, natural mainland phrasing"
 )
-MAX_TTS_CHUNK_CHARS = 2200
+MAX_SCRIPT_CHARS = 2100
+MAX_TTS_CHUNK_CHARS = 780
 
-PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科技与影视电台主播，正在录制本期《每日科技与影视早晚报》的**6～8 分钟单人深度精讲版播客**。
+_KEEP_UPPER_ACRONYMS: frozenset[str] = frozenset(
+    {
+        "AI", "API", "AGI", "LLM", "TTS", "RAG", "SDK", "CLI", "OCR", "MCP",
+        "GPU", "CPU", "NPU", "TPU", "SOC", "RAM", "ROM", "VRAM", "DRAM", "SSD",
+        "HDD", "NAS", "USB", "HDMI", "OLED", "LCD", "LED", "HDR", "UHD", "FHD",
+        "QHD", "IMAX", "VOD", "OTT", "AAC", "MP3", "MP4", "WAV", "HTML", "CSS",
+        "JSON", "XML", "RSS", "HTTP", "HTTPS", "VPN", "DNS", "CDN", "AWS", "GCP",
+        "IBM", "AMD", "ARM", "TSMC", "ASML", "SMIC", "CATL", "BYD", "OPPO", "TCL",
+        "BOE", "CEO", "CTO", "CFO", "COO", "CMO", "IPO", "ETF", "GDP", "CPI",
+        "PPI", "SEC", "FTC", "FDA", "FCC", "EU", "US", "UK", "USA", "UN", "BBC",
+        "CNN", "HBO", "AMC", "NBC", "CBS", "ABC", "FX", "HF", "NASA", "NATO",
+        "OPEC", "OS", "UI", "UX", "PC", "VR", "AR", "XR", "EV", "FSD", "OTA",
+        "EMUI", "MIUI", "SOTA", "VLA", "VLM", "GPT", "GLM", "TIFF", "SXSW",
+        "CUDA", "ROCM", "ONNX", "SAAS", "PAAS", "IAAS", "OK", "VIP", "DIY",
+        "RGB", "SFX", "VFX", "CGI", "IT",
+    }
+)
+
+PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科技与影视电台主播，正在录制本期《每日科技与影视早晚报》的**6～7 分钟单人深度精讲版播客**。
 
 请严格遵守以下口播稿写作规范：
 1. 【只讲核查过的真实内容】输入 JSON 是本期已经核查的完整内容。严禁新增任何输入里没有的数字、事件、背景原因或评论。
 2. 【明确剔除 ColorOS 启示】输入里已刻意移除「竞品对标与 OS 规划启示」，你在整段口播里**绝对不要**提及 ColorOS、OPPO 规划启示或内部系统对标建议，智能终端板块只讲新闻事实与产品层面的公开判断。
-3. 【精讲版体量与结构】总字数严格控制在 **1,700～2,100 个中文口语字符**（约 6～7 分钟口播时长，**严禁超过 2,150 字符**），按以下结构精炼串讲：
+3. 【精讲版体量与结构】总字数严格控制在 **1,650～2,000 个中文口语字符**（约 5.5～7 分钟口播时长，**严禁超过 2,100 字符**），按以下结构精炼串讲：
    - **开场**：简短自然问候（早安 / 晚上好）+ 报北京日期 + 用两三句话导览今天的核心数字看板与三条焦点；
    - **AI 前沿与开发者生态**：逐条精讲头条与其余资讯，每条用 2～3 句话讲清核心事实、量化数据与 `lens_analysis` 产业判断；
    - **智能终端与竞品动态**：精讲终端条目与行业影响；
@@ -47,6 +68,8 @@ PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科�
 4. 【用词与口语化规范】
    - 必须采用**大陆科技财经标准用词**（如「英伟达」「纳斯达克」「插件」「大模型」「智能体」「公测」），不要用台湾地区译名，也不要用「喔」「啦」「嘛」「蠻」等刻意台湾语气助词；同时避免「这事儿」「有点儿」「一块儿」等北方儿化音。
    - **所有数字、货币、百分比与编号改成自然中文口语读法**：例如 `$3.70M` 写成「三百七十万美元」，`289,855,000` 写成「两亿八千九百八十五万」，`+1.09%` 写成「上涨百分之一点零九」，`EMUI 16` 写成「EMUI 十六」，`iOS 28` 写成「iOS 二十八」，`99%` 写成「百分之九十九」，`2026-12-14` 写成「十二月十四日」。**严格核对原文版本号与专有名词，切勿增减或拼接数字。**
+   - **英文片名与品牌发音规范**：英文片名、剧名或专有名词若原文为全大写字母（如 `CLUB KID`），请改成常规首字母大写（如 `Club Kid`），避免语音合成逐字母误读或杂音幻觉；避免将多个英文词粘连为一个生僻驼峰长词（如 `WhenToStream` 改写为 `流媒体追踪网站 When To Stream`）；易生僻词可前加简短中文品类词（如 `AI 视频平台 HeyGen`）。
+   - **中英文混排边界必须加空格**：在中文字符与英文字母或数字之间始终保留一个半角空格（如 `A24 旗下`、`Preview 版在`、`第 1 条`），切勿粘连（如 `Preview在`）。
    - 纯英文单字母缩写可适度间隔（如 `a b c 猜想`），常见英文品牌直接保留英文原拼（如 `OpenAI`、`GitHub`、`Anthropic`、`Gemini`）。
    - **禁止出现**任何网址链接、Markdown 符号（`*` `#` `>`）、视觉方括号（`【事实速递】`）、斜杠、括号补充注释，以及 `<short pause>`、`[pause]` 等任何语音标签或舞台提示；仅靠**空行分段**与自然标点控制换气节奏。
 5. 【输出格式】直接输出纯口播正文，不要加标题前缀或任何解释文字。"""
@@ -106,8 +129,51 @@ def build_script_source_payload(
     }
 
 
+def _normalize_english_tokens_for_tts(text: str) -> str:
+    """Normalize ALL-CAPS titles and multi-hump CamelCase words + CJK/ASCII boundaries for stable TTS."""
+    # Separate CJK <-> ASCII boundaries first so downstream ASCII token regexes match reliably
+    text = re.sub(r"([\u4e00-\u9fff])([A-Za-z0-9])", r"\1 \2", text)
+    text = re.sub(r"([A-Za-z0-9])([\u4e00-\u9fff])", r"\1 \2", text)
+
+    # Split 3+ PascalCase humps (e.g. WhenToStream -> When To Stream) while keeping 2-hump brands intact
+    text = re.sub(
+        r"(?<![A-Za-z0-9])([A-Z][a-z]+(?:[A-Z][a-z]+){2,})(?![A-Za-z0-9])",
+        lambda m: re.sub(r"(?<=[a-z])(?=[A-Z])", " ", m.group(1)),
+        text,
+    )
+
+    # Title-Case non-acronym uppercase words/phrases (e.g. CLUB KID -> Club Kid) while keeping AI/API/VOD/A24/RTX
+    def _normalize_caps(match: re.Match[str]) -> str:
+        tokens = match.group(0).split(" ")
+        has_prose_caps = any(
+            len(tok) >= 3
+            and tok.isalpha()
+            and tok not in _KEEP_UPPER_ACRONYMS
+            and any(v in tok for v in "AEIOUY")
+            for tok in tokens
+        )
+        if not has_prose_caps:
+            return match.group(0)
+        out: list[str] = []
+        for tok in tokens:
+            if tok in _KEEP_UPPER_ACRONYMS or not tok.isalpha():
+                out.append(tok)
+            elif len(tok) >= 2:
+                out.append(tok.title())
+            else:
+                out.append(tok)
+        return " ".join(out)
+
+    text = re.sub(
+        r"(?<![A-Za-z0-9])(?:[A-Z]{2,}(?: +[A-Z0-9]{1,})+|[A-Z]{3,})(?![A-Za-z0-9])",
+        _normalize_caps,
+        text,
+    )
+    return text
+
+
 def clean_script_for_tts(raw_text: str) -> str:
-    """Strip markdown, URLs, and stage/pause tags so TTS only receives clean spoken prose."""
+    """Strip markdown, URLs, and stage/pause tags and normalize mixed-language spacing for TTS."""
     text = (raw_text or "").strip()
     text = re.sub(r"(?i)<[^>]*pause[^>]*>", "\n\n", text)
     text = re.sub(r"(?i)\[[^\]]*pause[^\]]*\]", "\n\n", text)
@@ -116,46 +182,121 @@ def clean_script_for_tts(raw_text: str) -> str:
     text = re.sub(r"【[^】]{1,20}】", "", text)
     text = re.sub(r"[#*_`~>|]", "", text)
     text = re.sub(r"<[^>]+>", "", text)
+    text = _normalize_english_tokens_for_tts(text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     return text.strip()
 
 
+def _split_long_unit(unit: str, max_chars: int) -> list[str]:
+    """Break an oversized paragraph cleanly on sentence, then clause, then character boundaries."""
+    if len(unit) <= max_chars:
+        return [unit]
+    pieces: list[str] = []
+    sentences = [s.strip() for s in re.split(r"(?<=[。！？!?])", unit) if s.strip()]
+    for sent in sentences:
+        if len(sent) <= max_chars:
+            pieces.append(sent)
+            continue
+        clauses = [c.strip() for c in re.split(r"(?<=[，、；,;])", sent) if c.strip()]
+        buf = ""
+        for cl in clauses:
+            if len(cl) > max_chars:
+                if buf:
+                    pieces.append(buf)
+                    buf = ""
+                for start in range(0, len(cl), max_chars):
+                    pieces.append(cl[start : start + max_chars])
+                continue
+            cand = f"{buf} {cl}".strip() if buf else cl
+            if len(cand) <= max_chars:
+                buf = cand
+            else:
+                if buf:
+                    pieces.append(buf)
+                buf = cl
+        if buf:
+            pieces.append(buf)
+    return pieces
+
+
 def split_script_chunks(script: str, max_chars: int = MAX_TTS_CHUNK_CHARS) -> list[str]:
-    """Keep single-call synthesis when under limit; otherwise split cleanly on paragraph/sentence boundaries."""
+    """Split script into balanced chunks <= max_chars to avoid long-context TTS drift & tiny tails."""
     cleaned = script.strip()
+    if not cleaned:
+        return []
     if len(cleaned) <= max_chars:
-        return [cleaned] if cleaned else []
+        return [cleaned]
 
     paragraphs = [p.strip() for p in re.split(r"\n+", cleaned) if p.strip()]
-    chunks: list[str] = []
-    current = ""
+    units: list[str] = []
     for para in paragraphs:
-        if len(para) > max_chars:
-            sentences = re.split(r"(?<=[。！？])", para)
-            for sent in sentences:
-                sent = sent.strip()
-                if not sent:
-                    continue
-                if len(current) + len(sent) + 1 <= max_chars:
-                    current = f"{current} {sent}".strip()
-                else:
-                    if current:
-                        chunks.append(current)
-                    current = sent[:max_chars]
-            continue
+        units.extend(_split_long_unit(para, max_chars))
 
-        candidate = f"{current}\n{para}".strip() if current else para
-        if len(candidate) <= max_chars:
-            current = candidate
+    n = len(units)
+    if n <= 1:
+        return units
+
+    greedy_chunks: list[str] = []
+    cur = ""
+    for u in units:
+        cand = f"{cur}\n{u}" if cur else u
+        if len(cand) <= max_chars:
+            cur = cand
         else:
-            if current:
-                chunks.append(current)
-            current = para
+            if cur:
+                greedy_chunks.append(cur)
+            cur = u
+    if cur:
+        greedy_chunks.append(cur)
 
-    if current:
-        chunks.append(current)
-    return chunks
+    k = len(greedy_chunks)
+    if k <= 1 or n > 120:
+        return greedy_chunks
+
+    lens = [len(u) for u in units]
+    pref = [0]
+    for ln in lens:
+        pref.append(pref[-1] + ln)
+
+    def group_len(i: int, j: int) -> int:
+        return (pref[j] - pref[i]) + max(0, j - i - 1)
+
+    ideal = group_len(0, n) / k
+    dp: list[list[tuple[int, float, int] | None]] = [[None] * (n + 1) for _ in range(k + 1)]
+    for j in range(1, n + 1):
+        gl = group_len(0, j)
+        if gl <= max_chars:
+            dp[1][j] = (gl, (gl - ideal) ** 2, 0)
+
+    for c in range(2, k + 1):
+        for j in range(c, n + 1):
+            best: tuple[int, float, int] | None = None
+            for i in range(j - 1, c - 2, -1):
+                gl = group_len(i, j)
+                if gl > max_chars:
+                    break
+                prev = dp[c - 1][i]
+                if prev is None:
+                    continue
+                cand_score = (max(prev[0], gl), prev[1] + (gl - ideal) ** 2, i)
+                if best is None or cand_score[:2] < best[:2]:
+                    best = cand_score
+            dp[c][j] = best
+
+    if dp[k][n] is None:
+        return greedy_chunks
+
+    bounds: list[tuple[int, int]] = []
+    idx = n
+    for c in range(k, 0, -1):
+        entry = dp[c][idx]
+        assert entry is not None
+        prev_i = entry[2]
+        bounds.append((prev_i, idx))
+        idx = prev_i
+    bounds.reverse()
+    return ["\n".join(units[i:j]) for i, j in bounds]
 
 
 def generate_podcast_script(
@@ -165,14 +306,14 @@ def generate_podcast_script(
     edition_key: EditionKey,
     date_str: str,
 ) -> str:
-    """Use Gemini text model to adapt verified BriefingContent into a 6-8 min spoken deep-dive script."""
+    """Use Gemini text model to adapt verified BriefingContent into a 6-7 min spoken deep-dive script."""
     from google import genai
     from google.genai import types
 
     payload = build_script_source_payload(content, edition_key=edition_key, date_str=date_str)
     greeting_hint = "早上好 / 早安" if edition_key == "morning" else "晚上好"
     prompt = (
-        f"请将以下《每日科技与影视{EDITION_LABELS[edition_key]}》（{date_str}）改写为一期 6～8 分钟单人深度精讲播客文稿（开场可用「{greeting_hint}」）：\n\n"
+        f"请将以下《每日科技与影视{EDITION_LABELS[edition_key]}》（{date_str}）改写为一期 6～7 分钟单人深度精讲播客文稿（开场可用「{greeting_hint}」）：\n\n"
         f"{json.dumps(payload, ensure_ascii=False, indent=2)}"
     )
 
@@ -196,12 +337,20 @@ def generate_podcast_script(
                 text = clean_script_for_tts(getattr(resp, "text", "") or "")
                 if len(text) < 200:
                     raise ValueError(f"Generated podcast script unexpectedly short ({len(text)} chars)")
-                if len(text) > MAX_TTS_CHUNK_CHARS - 50:
-                    logger.info("Podcast script (%d chars) exceeds single-chunk budget; tightening...", len(text))
+                for tighten_round in range(1, 3):
+                    if len(text) <= MAX_SCRIPT_CHARS:
+                        break
+                    target_hi = 1950 if tighten_round == 1 else 1850
+                    logger.info(
+                        "Podcast script (%d chars) exceeds %d-char budget; tightening (pass %d)...",
+                        len(text),
+                        MAX_SCRIPT_CHARS,
+                        tighten_round,
+                    )
                     trim_prompt = (
-                        f"以下口播稿共 {len(text)} 字，偏长。请在不遗漏核心数据、结论与版块结构的前提下，"
-                        "精简压缩至 1,800～2,100 个中文口语字符（约 6～7 分钟），严禁出现任何括号或语音标签，"
-                        "严禁提及 ColorOS：\n\n" + text
+                        f"以下口播稿共 {len(text)} 字符，偏长。请在不遗漏核心数据、结论与版块结构的前提下，"
+                        f"精简压缩至 1,650～{target_hi} 个字符以内（约 5.5～6.5 分钟），保留完整版块过渡，"
+                        "严禁出现任何括号或语音标签，严禁提及 ColorOS：\n\n" + text
                     )
                     trim_resp = client.models.generate_content(
                         model=model_name,
@@ -214,6 +363,8 @@ def generate_podcast_script(
                     trimmed = clean_script_for_tts(getattr(trim_resp, "text", "") or "")
                     if 900 <= len(trimmed) < len(text):
                         text = trimmed
+                    else:
+                        break
                 logger.info("Generated podcast script (%d chars) using %s.", len(text), model_name)
                 return text
             except Exception as exc:  # noqa: BLE001
@@ -238,6 +389,32 @@ def _extract_audio_b64(resp_json: dict[str, Any]) -> str:
     raise ValueError("TTS response contained no audio payload")
 
 
+def _wav_duration_float(wav_bytes: bytes) -> float:
+    try:
+        with wave.open(io.BytesIO(wav_bytes), "rb") as w:
+            rate = w.getframerate() or 24000
+            return w.getnframes() / float(rate)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def _is_chunk_duration_outlier(chunk_text: str, duration_sec: float) -> tuple[bool, float]:
+    """Detect severe truncation or runaway hallucination relative to bilingual speaking pace."""
+    cjk_chars = len(re.findall(r"[\u4e00-\u9fff]", chunk_text))
+    ascii_tokens = len(re.findall(r"[A-Za-z0-9]+", chunk_text))
+    expected_sec = cjk_chars * 0.21 + ascii_tokens * 0.35
+    if duration_sec <= 0.0:
+        return True, expected_sec
+    if expected_sec < 15.0:
+        # Tiny unit-test strings only fail on extreme multi-second hallucinations
+        return duration_sec > expected_sec * 3.0 + 15.0, expected_sec
+    if duration_sec < expected_sec * 0.45:
+        return True, expected_sec
+    if duration_sec > expected_sec * 1.75 + 8.0:
+        return True, expected_sec
+    return False, expected_sec
+
+
 def synthesize_tts_wav(
     settings: Settings,
     script_text: str,
@@ -260,6 +437,7 @@ def synthesize_tts_wav(
     wav_segments: list[bytes] = []
     active_model_idx = 0
     active_voice_idx = 0
+    outlier_retries_used = 0
 
     for idx, chunk in enumerate(chunks, start=1):
         logger.info(
@@ -309,7 +487,21 @@ def synthesize_tts_wav(
 
             if resp.status_code == 200:
                 b64 = _extract_audio_b64(resp.json())
-                chunk_wav = base64.b64decode(b64)
+                candidate_wav = base64.b64decode(b64)
+                dur = _wav_duration_float(candidate_wav)
+                is_outlier, expected_dur = _is_chunk_duration_outlier(chunk, dur)
+                if is_outlier and outlier_retries_used < 1 and retry < 4:
+                    outlier_retries_used += 1
+                    logger.warning(
+                        "TTS chunk %d/%d duration anomaly (%.1fs vs expected ~%.1fs); retrying once.",
+                        idx,
+                        len(chunks),
+                        dur,
+                        expected_dur,
+                    )
+                    time.sleep(3)
+                    continue
+                chunk_wav = candidate_wav
                 break
 
             last_err = f"HTTP {resp.status_code}: {resp.text[:240]}"
@@ -337,24 +529,140 @@ def synthesize_tts_wav(
 
 
 def stitch_wav_segments(segments: list[bytes], gap_seconds: float = 0.4) -> bytes:
-    """Combine one or more 24kHz mono WAV byte buffers into one standard RIFF WAV."""
+    """Normalize per-chunk RMS, apply 12ms splice fades, and combine mono/PCM16 WAV chunks cleanly."""
+    if not segments:
+        raise ValueError("No WAV segments to stitch")
     if len(segments) == 1:
         return segments[0]
 
+    import sys
+
+    parsed: list[tuple[wave._wave_params, bytes]] = []
+    for seg in segments:
+        with wave.open(io.BytesIO(seg), "rb") as w:
+            parsed.append((w.getparams(), w.readframes(w.getnframes())))
+
+    ref_params = parsed[0][0]
+    can_normalize_pcm16 = ref_params.sampwidth == 2 and all(
+        p.sampwidth == 2 and p.nchannels == ref_params.nchannels and p.framerate == ref_params.framerate
+        for p, _ in parsed
+    )
+
     out_buf = io.BytesIO()
-    params = None
     with wave.open(out_buf, "wb") as out_wav:
-        for i, seg in enumerate(segments):
-            with wave.open(io.BytesIO(seg), "rb") as w:
-                if params is None:
-                    params = w.getparams()
-                    out_wav.setnchannels(params.nchannels)
-                    out_wav.setsampwidth(params.sampwidth)
-                    out_wav.setframerate(params.framerate)
+        out_wav.setnchannels(ref_params.nchannels)
+        out_wav.setsampwidth(ref_params.sampwidth)
+        out_wav.setframerate(ref_params.framerate)
+
+        if not can_normalize_pcm16:
+            silence = b"\x00" * (int(ref_params.framerate * gap_seconds) * ref_params.nchannels * ref_params.sampwidth)
+            for i, (_, raw) in enumerate(parsed):
                 if i > 0 and gap_seconds > 0:
-                    silence_frames = int(params.framerate * gap_seconds)
-                    out_wav.writeframes(b"\x00" * (silence_frames * params.nchannels * params.sampwidth))
-                out_wav.writeframes(w.readframes(w.getnframes()))
+                    out_wav.writeframes(silence)
+                out_wav.writeframes(raw)
+            return out_buf.getvalue()
+
+        ch = ref_params.nchannels
+        rate = ref_params.framerate
+        edge_pad = int(rate * 0.06) * ch
+        min_keep_len = int(rate * 0.25) * ch
+
+        pcms: list[array.array] = []
+        rms_values: list[float] = []
+        for _, raw in parsed:
+            pcm = array.array("h")
+            pcm.frombytes(raw)
+            if sys.byteorder != "little":
+                pcm.byteswap()
+            n_samples = len(pcm)
+            if n_samples == 0:
+                pcms.append(pcm)
+                rms_values.append(0.0)
+                continue
+
+            # Trim excessive silent heads/tails (>60ms) without large intermediate list allocations
+            first_idx = -1
+            for k, s in enumerate(pcm):
+                if abs(s) > 120:
+                    first_idx = k
+                    break
+            if first_idx != -1:
+                last_idx = first_idx
+                for k in range(n_samples - 1, first_idx - 1, -1):
+                    if abs(pcm[k]) > 120:
+                        last_idx = k
+                        break
+                lo = max(0, ((first_idx - edge_pad) // ch) * ch)
+                hi = min(n_samples, (((last_idx + 1 + edge_pad + ch - 1) // ch) * ch))
+                if hi - lo >= min_keep_len:
+                    pcm = pcm[lo:hi]
+                    n_samples = len(pcm)
+
+            # Remove subtle DC offset if present
+            mean_val = sum(pcm) / n_samples
+            if abs(mean_val) > 4.0:
+                dc = round(mean_val)
+                pcm = array.array("h", (max(-32768, min(32767, s - dc)) for s in pcm))
+
+            active_sq = 0
+            active_cnt = 0
+            total_sq = 0
+            for s in pcm:
+                sq = s * s
+                total_sq += sq
+                if abs(s) > 150:
+                    active_sq += sq
+                    active_cnt += 1
+            if active_cnt >= max(1, n_samples // 20):
+                rms = math.sqrt(active_sq / active_cnt)
+            else:
+                rms = math.sqrt(total_sq / n_samples) if n_samples else 0.0
+            pcms.append(pcm)
+            rms_values.append(rms)
+
+        nonzero_rms = sorted(r for r in rms_values if r > 1.0)
+        target_rms = nonzero_rms[len(nonzero_rms) // 2] if nonzero_rms else 0.0
+        fade_samples = min(int(rate * 0.012) * ch, *(max(ch, len(p) // 4) for p in pcms if len(p) > 0))
+        silence = b"\x00" * (int(rate * gap_seconds) * ch * 2)
+
+        for i, (pcm, rms) in enumerate(zip(pcms, rms_values)):
+            if i > 0 and gap_seconds > 0:
+                out_wav.writeframes(silence)
+            n_samples = len(pcm)
+            if n_samples == 0:
+                continue
+
+            gain = 1.0
+            if target_rms > 0 and rms > 1.0:
+                gain = max(0.55, min(1.85, target_rms / rms))
+                peak = max(abs(s) for s in pcm)
+                if peak > 0 and peak * gain > 30500.0:
+                    gain = 30500.0 / peak
+
+            if abs(gain - 1.0) > 0.02 or fade_samples >= ch:
+                scaled = array.array("h", pcm)
+                if abs(gain - 1.0) > 0.02:
+                    for idx_s in range(n_samples):
+                        scaled[idx_s] = max(-32768, min(32767, round(scaled[idx_s] * gain)))
+                # Apply 12ms linear fade-in / fade-out across frame boundaries to eliminate splice clicks
+                fade_frames = min(fade_samples // ch, n_samples // (4 * ch))
+                if fade_frames > 0:
+                    for f in range(fade_frames):
+                        w_in = (f + 1) / (fade_frames + 1)
+                        w_out = (fade_frames - f) / (fade_frames + 1)
+                        head_base = f * ch
+                        tail_base = n_samples - (fade_frames - f) * ch
+                        for c_idx in range(ch):
+                            scaled[head_base + c_idx] = round(scaled[head_base + c_idx] * w_in)
+                            scaled[tail_base + c_idx] = round(scaled[tail_base + c_idx] * w_out)
+                pcm_out = scaled
+            else:
+                pcm_out = pcm
+
+            if sys.byteorder != "little":
+                pcm_out.byteswap()
+            out_wav.writeframes(pcm_out.tobytes())
+
     return out_buf.getvalue()
 
 

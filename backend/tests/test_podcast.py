@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import array
 import base64
 import io
 import json
+import math
 import subprocess
 import wave
 from pathlib import Path
@@ -29,13 +31,13 @@ from backend.publisher import publish_edition
 from backend.renderer import render_briefing_html
 
 
-def _make_sine_wav(duration_sec: float = 0.6, rate: int = 24000) -> bytes:
+def _make_sine_wav(duration_sec: float = 0.6, rate: int = 24000, amplitude: int = 6000) -> bytes:
     buf = io.BytesIO()
     n_frames = int(rate * duration_sec)
     # Gentle non-silent 440Hz-ish triangle wave so loudnorm measures valid finite dBFS
     samples = bytearray()
     for i in range(n_frames):
-        val = int(6000 * ((i % 55) / 55.0 - 0.5))
+        val = int(amplitude * ((i % 55) / 55.0 - 0.5))
         samples += int(val).to_bytes(2, "little", signed=True)
     with wave.open(buf, "wb") as w:
         w.setnchannels(1)
@@ -78,10 +80,54 @@ def test_clean_and_split_script() -> None:
     assert all(len(c) <= 180 for c in chunks)
 
 
+def test_tts_text_hygiene_and_balanced_chunk_partition() -> None:
+    raw = (
+        "A24旗下新片《CLUB KID》在WhenToStream上线，Seed 2.2 Preview在多模态AI与API以及VOD、IMAX和RTX 5090测试里表现亮眼，"
+        "OpenAI与GitHub携手HeyGen推进新标准。"
+    )
+    cleaned = clean_script_for_tts(raw)
+    assert "Club Kid" in cleaned
+    assert "CLUB KID" not in cleaned
+    assert "When To Stream" in cleaned
+    assert "WhenToStream" not in cleaned
+    assert "Preview 在" in cleaned
+    assert "A24 旗下" in cleaned
+    # Acronyms, brand styling & consonant codes preserved
+    for token in ("AI", "API", "VOD", "IMAX", "RTX 5090", "OpenAI", "GitHub", "HeyGen"):
+        assert token in cleaned
+
+    # Ensure balanced DP prevents tiny orphan tail chunks (e.g. 2197 + 101)
+    paras = [
+        "开场导览与今日核心指标回顾。" * 10,
+        "AI 基础设施与开源智能体深度解读。" * 22,
+        "智能终端与芯片供应链新动态分析。" * 20,
+        "商业并购与重点市场走势复盘。" * 18,
+        "影视流媒体排期与海外片厂重磅新片前瞻。" * 20,
+        "感谢收听本期节目，明天见。",
+    ]
+    script = "\n\n".join(paras)
+    chunks = split_script_chunks(script, max_chars=780)
+    assert len(chunks) >= 2
+    assert all(len(c) <= 780 for c in chunks)
+    # No tiny < 220 char orphan chunk at the end
+    assert min(len(c) for c in chunks) >= 220
+
+
 def test_stitch_and_master_wav_to_48k_aac_m4a(tmp_path: Path, caplog) -> None:
-    wav1 = _make_sine_wav(0.8)
-    wav2 = _make_sine_wav(0.8)
+    wav1 = _make_sine_wav(0.8, amplitude=2000)
+    wav2 = _make_sine_wav(0.8, amplitude=9000)
     combined = stitch_wav_segments([wav1, wav2], gap_seconds=0.2)
+
+    # Verify stitched segments had their RMS levels balanced closer together
+    with wave.open(io.BytesIO(combined), "rb") as w:
+        pcm = array.array("h")
+        pcm.frombytes(w.readframes(w.getnframes()))
+    seg1_samples = pcm[: int(24000 * 0.7)]
+    seg2_samples = pcm[-int(24000 * 0.7) :]
+    rms1 = math.sqrt(sum(s * s for s in seg1_samples) / len(seg1_samples))
+    rms2 = math.sqrt(sum(s * s for s in seg2_samples) / len(seg2_samples))
+    assert max(rms1, rms2) / max(1.0, min(rms1, rms2)) < 2.5
+
     out_m4a = tmp_path / "episode.m4a"
     with caplog.at_level("WARNING"):
         duration_sec, size_bytes = master_wav_to_m4a(combined, out_m4a)
@@ -101,6 +147,38 @@ def test_stitch_and_master_wav_to_48k_aac_m4a(tmp_path: Path, caplog) -> None:
     assert stream["codec_name"] == "aac"
     assert stream["sample_rate"] == "48000"
     assert stream["channels"] == 1
+
+
+def test_synthesize_tts_retries_once_on_duration_outlier(tmp_path: Path) -> None:
+    cfg = Settings.from_env(repo_root=tmp_path)
+    cfg = Settings(
+        repo_root=cfg.repo_root,
+        data_dir=cfg.data_dir,
+        public_dir=cfg.public_dir,
+        archive_dir=cfg.archive_dir,
+        dedup_ledger_path=cfg.dedup_ledger_path,
+        gemini_api_key="test-key",
+        gemini_model=cfg.gemini_model,
+        enable_google_search=False,
+        site_base_url="https://example.com/",
+    )
+    too_short_b64 = base64.b64encode(_make_sine_wav(0.5)).decode("ascii")
+    healthy_b64 = base64.b64encode(_make_sine_wav(20.0)).decode("ascii")
+    calls = 0
+
+    def fake_post(url: str, *, headers: dict, json: dict, timeout: float):  # noqa: A002
+        nonlocal calls
+        calls += 1
+        data = too_short_b64 if calls == 1 else healthy_b64
+        return httpx.Response(200, json={"output_audio": {"data": data}})
+
+    long_chunk = "这是一段用于检测时长异常重试机制的完整新闻精讲测试文稿内容，长度超过一百字。" * 3
+    with patch("backend.podcast.httpx.post", side_effect=fake_post), patch("backend.podcast.time.sleep"):
+        out_wav = synthesize_tts_wav(cfg, long_chunk)
+
+    assert calls == 2
+    with wave.open(io.BytesIO(out_wav), "rb") as w:
+        assert w.getnframes() >= 24000 * 19
 
 
 def test_synthesize_tts_falls_back_on_quota_and_missing_voice(tmp_path: Path) -> None:
@@ -205,3 +283,4 @@ def test_publisher_writes_audio_metadata_rss_and_prunes_old_m4a(tmp_path: Path) 
         ],
     )
     assert "<enclosure" not in build_podcast_rss_xml(empty_idx, "https://fabiettogh.github.io/daily-briefing/")
+
