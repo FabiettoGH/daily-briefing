@@ -44,6 +44,8 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
 
     private var activeEpisodeUrl: String? = null
     private var activeEpisodeDurationSec: Int? = null
+    @Volatile
+    private var pendingAutoPlay: Boolean = false
 
     init {
         playerManager.bindIfAvailable()
@@ -73,7 +75,28 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun refreshCurrent(initial: Boolean = false) {
+    fun openLatestFromNotification(autoPlay: Boolean, isNewIntent: Boolean) {
+        if (autoPlay) {
+            pendingAutoPlay = true
+        }
+        if (isNewIntent) {
+            _uiState.update {
+                it.copy(
+                    selectedPathOrUrl = "latest.html",
+                    selectedIssueId = null,
+                )
+            }
+            refreshCurrent(initial = false, autoPlayAfterLoad = autoPlay)
+        } else if (autoPlay) {
+            val state = _uiState.value
+            if (!state.isLoading && state.currentAudioUrl != null && state.selectedIssueId != null) {
+                pendingAutoPlay = false
+                playCurrentIssueAudio()
+            }
+        }
+    }
+
+    fun refreshCurrent(initial: Boolean = false, autoPlayAfterLoad: Boolean = false) {
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -88,6 +111,9 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
             val indexResult = repo.refreshIndex()
 
             val latestMeta = latestResult.getOrNull() ?: repo.getCachedLatest()
+            if (latestMeta != null) {
+                repo.markIssueNotified(latestMeta.id)
+            }
             val archiveList = indexResult.getOrNull()?.items ?: repo.getCachedIndex()?.items.orEmpty()
 
             val currentTarget = _uiState.value.selectedPathOrUrl
@@ -155,7 +181,12 @@ class BriefingViewModel(application: Application) : AndroidViewModel(application
                         errorMessage = null,
                     )
                 }
+                if ((autoPlayAfterLoad || pendingAutoPlay) && resolvedAudio != null && resolvedIssueId != null) {
+                    pendingAutoPlay = false
+                    playCurrentIssueAudio()
+                }
             }.onFailure { err ->
+                pendingAutoPlay = false
                 _uiState.update { state ->
                     state.copy(
                         archiveItems = archiveList,

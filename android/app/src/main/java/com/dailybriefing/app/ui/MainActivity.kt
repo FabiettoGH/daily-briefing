@@ -1,9 +1,15 @@
 package com.dailybriefing.app.ui
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,25 +41,49 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dailybriefing.app.notification.BriefingNotifier
 import com.dailybriefing.app.ui.components.ArchiveSheet
 import com.dailybriefing.app.ui.components.BriefingWebView
 import com.dailybriefing.app.ui.components.PodcastPlayerBar
 import com.dailybriefing.app.ui.theme.DailyBriefingTheme
 
 class MainActivity : ComponentActivity() {
+    private val vm: BriefingViewModel by lazy {
+        ViewModelProvider(this)[BriefingViewModel::class.java]
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        BriefingNotifier.ensureChannel(this)
+        handleNotificationIntent(intent, isNewIntent = false)
         setContent {
             DailyBriefingTheme {
-                BriefingScreen()
+                BriefingScreen(vm = vm)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent, isNewIntent = true)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?, isNewIntent: Boolean) {
+        val autoPlay = intent?.getBooleanExtra(BriefingNotifier.EXTRA_AUTO_PLAY, false) == true
+        val fromNotification = intent?.hasExtra(BriefingNotifier.EXTRA_ISSUE_ID) == true
+        if (fromNotification) {
+            vm.openLatestFromNotification(autoPlay = autoPlay, isNewIntent = isNewIntent)
         }
     }
 }
@@ -62,6 +93,23 @@ class MainActivity : ComponentActivity() {
 private fun BriefingScreen(
     vm: BriefingViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     val state by vm.uiState.collectAsStateWithLifecycle()
     val playback by vm.playbackState.collectAsStateWithLifecycle()
     var showArchiveSheet by remember { mutableStateOf(false) }

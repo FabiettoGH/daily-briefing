@@ -2,10 +2,10 @@ name: Daily Briefing Pipeline & GitHub Pages
 
 on:
   schedule:
-    # 北京时间 08:30 早报（UTC 00:30）
-    - cron: "30 0 * * *"
-    # 北京时间 18:30 晚报（UTC 10:30）
-    - cron: "30 10 * * *"
+    # 北京时间 08:13 早报（UTC 00:13，避开整半点高峰，约 08:23 前后上线）
+    - cron: "13 0 * * *"
+    # 北京时间 18:11 晚报（UTC 10:11，避开整半点高峰，约 18:21 前后上线）
+    - cron: "11 10 * * *"
   workflow_dispatch:
     inputs:
       edition:
@@ -57,7 +57,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             EDITION="${{ inputs.edition }}"
-          elif [ "${{ github.event.schedule }}" = "30 10 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" = "11 10 * * *" ]; then
             EDITION="evening"
           else
             EDITION="morning"

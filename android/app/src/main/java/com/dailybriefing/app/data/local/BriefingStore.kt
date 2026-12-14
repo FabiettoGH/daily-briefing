@@ -47,6 +47,17 @@ class BriefingStore(private val context: Context) {
         return decodeIndexOrNull(raw)
     }
 
+    suspend fun getLastNotifiedId(): String? {
+        return context.briefingDataStore.data.first()[KEY_LAST_NOTIFIED_ID]
+    }
+
+    suspend fun markIssueNotified(issueId: String) {
+        if (issueId.isBlank()) return
+        context.briefingDataStore.edit { prefs ->
+            prefs[KEY_LAST_NOTIFIED_ID] = issueId
+        }
+    }
+
     suspend fun saveLatestJson(rawJson: String) {
         context.briefingDataStore.edit { prefs ->
             prefs[KEY_LATEST_JSON] = rawJson
@@ -86,5 +97,6 @@ class BriefingStore(private val context: Context) {
         private val KEY_LATEST_JSON = stringPreferencesKey("latest_json")
         private val KEY_INDEX_JSON = stringPreferencesKey("index_json")
         private val KEY_LAST_SYNC_MS = longPreferencesKey("last_sync_epoch_ms")
+        private val KEY_LAST_NOTIFIED_ID = stringPreferencesKey("last_notified_issue_id")
     }
 }

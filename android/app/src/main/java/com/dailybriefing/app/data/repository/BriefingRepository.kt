@@ -27,6 +27,10 @@ class BriefingRepository(
 
     suspend fun getCachedIndex(): ArchiveIndex? = store.getCachedIndex()
 
+    suspend fun getLastNotifiedIssueId(): String? = store.getLastNotifiedId()
+
+    suspend fun markIssueNotified(issueId: String) = store.markIssueNotified(issueId)
+
     /**
      * Fetches latest.json from GitHub Pages, caches into DataStore, and notifies Glance widgets.
      * Falls back seamlessly to previously cached data when offline.
