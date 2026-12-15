@@ -276,11 +276,7 @@ internal fun injectEmbeddedAudioHeader(
         dockActive = dockState.hasActive || state.dockActive,
     )
 
-    var out = if (rawHtml.contains("</head>", ignoreCase = true)) {
-        rawHtml.replaceFirst(Regex("</head>", RegexOption.IGNORE_CASE), "$editorialCss\n</head>")
-    } else {
-        "$editorialCss\n$rawHtml"
-    }
+    var out = insertBeforeTagIgnoreCase(rawHtml, "</head>", "$editorialCss\n", useLast = false)
 
     if (state.hasAudio) {
         val titleRegex = Regex("""(<h1\s+class="masthead-title">.*?</h1>)""", setOf(RegexOption.DOT_MATCHES_ALL))
@@ -325,10 +321,26 @@ internal fun injectEmbeddedAudioHeader(
         dock = dockState,
     )
 
-    return if (out.contains("</body>", ignoreCase = true)) {
-        out.replaceFirst(Regex("</body>", RegexOption.IGNORE_CASE), "$floatingChrome\n</body>")
+    return insertBeforeTagIgnoreCase(out, "</body>", "$floatingChrome\n", useLast = true)
+}
+
+private fun insertBeforeTagIgnoreCase(
+    html: String,
+    tag: String,
+    snippet: String,
+    useLast: Boolean,
+): String {
+    val idx = if (useLast) html.lastIndexOf(tag, ignoreCase = true) else html.indexOf(tag, ignoreCase = true)
+    return if (idx >= 0) {
+        buildString(html.length + snippet.length) {
+            append(html, 0, idx)
+            append(snippet)
+            append(html, idx, html.length)
+        }
+    } else if (useLast) {
+        "$html\n$snippet"
     } else {
-        "$out\n$floatingChrome"
+        "$snippet\n$html"
     }
 }
 

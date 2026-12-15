@@ -167,18 +167,40 @@ private fun BriefingScreen(
     var showArchiveSheet by remember { mutableStateOf(false) }
     var showExpandedPlayer by remember { mutableStateOf(false) }
 
-    val activeChapters = remember(playback.currentEpisodeId, state.archiveItems, state.currentAudioChapters) {
-        vm.chaptersForEpisode(playback.currentEpisodeId)
+    val hasCurrentAudio = !state.currentAudioUrl.isNullOrBlank()
+    val showDock = playback.hasActiveEpisode || hasCurrentAudio
+
+    val activeChapters = remember(
+        playback.hasActiveEpisode,
+        playback.currentEpisodeId,
+        state.archiveItems,
+        state.currentAudioChapters,
+    ) {
+        if (playback.hasActiveEpisode) {
+            vm.chaptersForEpisode(playback.currentEpisodeId)
+        } else {
+            state.currentAudioChapters
+        }
     }
 
     val isCurrentActive = state.selectedIssueId != null && playback.currentEpisodeId == state.selectedIssueId
-    val effectiveDurationMs = playback.durationMs.coerceAtLeast(
-        if (isCurrentActive) (state.currentAudioDurationSec ?: 0) * 1000L else 0L
-    )
-    val currentChapter = remember(activeChapters, playback.positionMs) {
+    val savedCurrentProgress = state.selectedIssueId?.let { state.episodeProgressMap[it] }
+    val effectiveDurationMs = if (playback.hasActiveEpisode) {
+        playback.durationMs.coerceAtLeast(
+            if (isCurrentActive) (state.currentAudioDurationSec ?: 0) * 1000L else 0L
+        )
+    } else {
+        (state.currentAudioDurationSec ?: 0) * 1000L
+    }
+    val displayPositionMs = if (playback.hasActiveEpisode) {
+        playback.positionMs
+    } else {
+        (savedCurrentProgress?.positionMs ?: 0L).coerceIn(0L, effectiveDurationMs.coerceAtLeast(0L))
+    }
+    val currentChapter = remember(activeChapters, displayPositionMs) {
         if (activeChapters.isEmpty()) null
         else {
-            val sec = (playback.positionMs / 1000L).toInt()
+            val sec = (displayPositionMs / 1000L).toInt()
             activeChapters.lastOrNull { sec >= it.startSec } ?: activeChapters.first()
         }
     }
@@ -320,29 +342,40 @@ private fun BriefingScreen(
                         isPlaying = isPlayingThis,
                         isBuffering = isBufferingThis,
                         metaLabel = metaLabel,
-                        dockActive = playback.hasActiveEpisode,
+                        dockActive = showDock,
                     )
                 }
 
                 val dockProgress = if (effectiveDurationMs > 0L) {
-                    (playback.positionMs.toFloat() / effectiveDurationMs.toFloat()).coerceIn(0f, 1f)
+                    (displayPositionMs.toFloat() / effectiveDurationMs.toFloat()).coerceIn(0f, 1f)
                 } else {
                     0f
                 }
-                val dockTitle = if (currentChapter != null) {
-                    "${currentChapter.title} · ${playback.currentTitle.ifBlank { state.currentIssueFullTitle }}"
+                val dockTitle = if (playback.hasActiveEpisode) {
+                    if (currentChapter != null) {
+                        "${currentChapter.title} · ${playback.currentTitle.ifBlank { state.currentIssueFullTitle }}"
+                    } else {
+                        playback.currentTitle.ifBlank { state.currentIssueFullTitle }
+                    }
+                } else if (displayPositionMs >= 3_000L) {
+                    "继续收听 · ${state.headerTitle}"
                 } else {
-                    playback.currentTitle.ifBlank { state.currentIssueFullTitle }
+                    "AI 精讲 · ${state.headerTitle}"
+                }
+                val dockTimeText = if (playback.hasActiveEpisode || displayPositionMs >= 1_000L) {
+                    formatTimeMs(displayPositionMs)
+                } else {
+                    formatDurationBadge(state.currentAudioDurationSec) ?: "00:00"
                 }
                 val dockState = WebDockPlayerState(
-                    hasActive = playback.hasActiveEpisode,
+                    hasActive = showDock,
                     title = dockTitle,
-                    timeText = formatTimeMs(playback.positionMs),
+                    timeText = dockTimeText,
                     progressPct = dockProgress,
                     speedText = formatSpeed(playback.playbackSpeed),
                     isPlaying = playback.isPlaying,
                     isBuffering = playback.isBuffering,
-                    showSwitchBtn = !isCurrentActive && !state.currentAudioUrl.isNullOrBlank(),
+                    showSwitchBtn = playback.hasActiveEpisode && !isCurrentActive && hasCurrentAudio,
                     errorText = playback.errorMessage,
                 )
 
@@ -597,18 +630,29 @@ private fun BriefingScreen(
         )
     }
 
-    if (showExpandedPlayer && playback.hasActiveEpisode) {
+    if (showExpandedPlayer && showDock) {
         ExpandedPodcastPlayerSheet(
             issueTitle = state.currentIssueFullTitle,
-            isCurrentActive = isCurrentActive,
-            hasCurrentIssueAudio = !state.currentAudioUrl.isNullOrBlank(),
+            isCurrentActive = isCurrentActive || !playback.hasActiveEpisode,
+            hasCurrentIssueAudio = hasCurrentAudio,
             effectiveDurationMs = effectiveDurationMs,
             activeChapters = activeChapters,
             playback = playback,
             onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
             onTogglePlay = { vm.toggleActiveOrPlayCurrentAudio() },
-            onSeekTo = { vm.seekAudioTo(it) },
-            onSkipBy = { vm.skipAudioBy(it) },
+            onSeekTo = { target ->
+                if (!playback.hasActiveEpisode) {
+                    vm.playCurrentIssueAudio()
+                }
+                vm.seekAudioTo(target)
+            },
+            onSkipBy = { delta ->
+                if (!playback.hasActiveEpisode) {
+                    vm.playCurrentIssueAudio()
+                } else {
+                    vm.skipAudioBy(delta)
+                }
+            },
             onCycleSpeed = { vm.cycleAudioSpeed() },
             onDismiss = { showExpandedPlayer = false },
         )

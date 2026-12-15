@@ -140,4 +140,38 @@ class BriefingApiAndModelsTest {
         assertTrue(injected.contains("精讲播客 · 时长 07:29"))
         assertTrue(injected.contains("每日科技与影视晚报"))
     }
+
+    @Test
+    fun injectEmbeddedAudioHeader_preservesEscapedJsStringsAndFloatingDock() {
+        val sampleHtml = """
+            <html><head><title>Test</title></head><body>
+            <header class="masthead">
+              <h1 class="masthead-title">每日科技与影视早报</h1>
+            </header>
+            </body></html>
+        """.trimIndent()
+
+        val injected = com.dailybriefing.app.ui.components.injectEmbeddedAudioHeader(
+            rawHtml = sampleHtml,
+            state = com.dailybriefing.app.ui.components.EmbeddedAudioHeaderState(
+                hasAudio = true,
+                isPlaying = false,
+                metaLabel = "精讲播客 · 时长 06:06",
+                dockActive = true,
+            ),
+            dockState = com.dailybriefing.app.ui.components.WebDockPlayerState(
+                hasActive = true,
+                title = "AI 精讲 · 每日早报",
+                timeText = "06:06",
+                progressPct = 0.25f,
+                speedText = "1.0x",
+            ),
+        )
+        assertTrue(injected.contains("id=\"db-floating-dock\""))
+        assertTrue(injected.contains("style=\"display:flex;\""))
+        assertTrue(injected.contains("window.__dbSyncChrome = function(s)"))
+        // Ensure Regex replacement did not strip backslashes from JSON-encoded SVG literals
+        assertTrue(injected.contains("""var PLAY_SVG = "\u003Csvg viewBox=\"0 0 24 24\"\u003E"""))
+        assertTrue(injected.contains("""var PAUSE_SVG = "\u003Csvg viewBox=\"0 0 24 24\"\u003E"""))
+    }
 }
