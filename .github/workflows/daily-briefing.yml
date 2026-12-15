@@ -2,10 +2,10 @@ name: Daily Briefing Pipeline & GitHub Pages
 
 on:
   schedule:
-    # 北京时间 08:07 早报（UTC 00:07，预留 XHIGH 深度思考时间，约 08:16–08:22 上线，衔接 08:25 客户端首检）
-    - cron: "07 0 * * *"
-    # 北京时间 18:06 晚报（UTC 10:06，预留 XHIGH 深度思考时间，约 18:15–18:21 上线，衔接 18:23 客户端首检）
-    - cron: "06 10 * * *"
+    # 北京时间 07:53 早报（UTC 23:53，避开 UTC 零点 GitHub Actions 全球拥堵高峰，约 08:02–08:12 上线，稳稳衔接 08:20 客户端首检）
+    - cron: "53 23 * * *"
+    # 北京时间 18:06 晚报（UTC 10:06，去掉前导零规范 cron 写法，约 18:15–18:21 上线，衔接 18:20/18:35 客户端检查）
+    - cron: "6 10 * * *"
   workflow_dispatch:
     inputs:
       edition:
@@ -57,7 +57,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             EDITION="${{ inputs.edition }}"
-          elif [ "${{ github.event.schedule }}" = "06 10 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" = "6 10 * * *" ]; then
             EDITION="evening"
           else
             EDITION="morning"
