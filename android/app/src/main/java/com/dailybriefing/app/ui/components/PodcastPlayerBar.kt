@@ -20,11 +20,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Forward10
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Replay10
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -45,11 +43,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dailybriefing.app.R
 import com.dailybriefing.app.audio.PodcastPlaybackState
 import com.dailybriefing.app.data.model.AudioChapter
 import com.dailybriefing.app.ui.theme.BriefingTheme
@@ -528,7 +528,7 @@ fun ExpandedPodcastPlayerSheet(
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Replay10,
+                        painter = painterResource(R.drawable.ic_replay_15),
                         contentDescription = "快退 15 秒",
                         tint = p.inkPrimary,
                         modifier = Modifier.size(28.dp),
@@ -569,7 +569,7 @@ fun ExpandedPodcastPlayerSheet(
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Forward10,
+                        painter = painterResource(R.drawable.ic_forward_15),
                         contentDescription = "快进 15 秒",
                         tint = p.inkPrimary,
                         modifier = Modifier.size(28.dp),

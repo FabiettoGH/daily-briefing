@@ -166,6 +166,15 @@ private fun BriefingScreen(
     val playback by vm.playbackState.collectAsStateWithLifecycle()
     var showArchiveSheet by remember { mutableStateOf(false) }
     var showExpandedPlayer by remember { mutableStateOf(false) }
+    var pendingSeekMs by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(playback.hasActiveEpisode, playback.isPlaying, playback.isBuffering, pendingSeekMs) {
+        val target = pendingSeekMs ?: return@LaunchedEffect
+        if (playback.hasActiveEpisode && !playback.isBuffering && playback.isPlaying) {
+            pendingSeekMs = null
+            vm.seekAudioTo(target)
+        }
+    }
 
     val hasCurrentAudio = !state.currentAudioUrl.isNullOrBlank()
     val showDock = playback.hasActiveEpisode || hasCurrentAudio
@@ -362,15 +371,17 @@ private fun BriefingScreen(
                 } else {
                     "AI 精讲 · ${state.headerTitle}"
                 }
-                val dockTimeText = if (playback.hasActiveEpisode || displayPositionMs >= 1_000L) {
-                    formatTimeMs(displayPositionMs)
+                val dockDurationText = if (effectiveDurationMs > 0L) {
+                    formatTimeMs(effectiveDurationMs)
                 } else {
                     formatDurationBadge(state.currentAudioDurationSec) ?: "00:00"
                 }
                 val dockState = WebDockPlayerState(
                     hasActive = showDock,
                     title = dockTitle,
-                    timeText = dockTimeText,
+                    timeText = formatTimeMs(displayPositionMs),
+                    durationText = dockDurationText,
+                    durationMs = effectiveDurationMs,
                     progressPct = dockProgress,
                     speedText = formatSpeed(playback.playbackSpeed),
                     isPlaying = playback.isPlaying,
@@ -401,6 +412,23 @@ private fun BriefingScreen(
                     onExpandPlayer = { showExpandedPlayer = true },
                     onTogglePlay = { vm.toggleActiveOrPlayCurrentAudio() },
                     onCycleSpeed = { vm.cycleAudioSpeed() },
+                    onSeekTo = { target ->
+                        if (playback.hasActiveEpisode) {
+                            vm.seekAudioTo(target)
+                        } else {
+                            pendingSeekMs = target
+                            vm.playCurrentIssueAudio()
+                        }
+                    },
+                    onSkipBy = { delta ->
+                        if (playback.hasActiveEpisode) {
+                            vm.skipAudioBy(delta)
+                        } else {
+                            val target = (displayPositionMs + delta).coerceIn(0L, effectiveDurationMs.coerceAtLeast(0L))
+                            pendingSeekMs = target
+                            vm.playCurrentIssueAudio()
+                        }
+                    },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -641,16 +669,20 @@ private fun BriefingScreen(
             onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
             onTogglePlay = { vm.toggleActiveOrPlayCurrentAudio() },
             onSeekTo = { target ->
-                if (!playback.hasActiveEpisode) {
+                if (playback.hasActiveEpisode) {
+                    vm.seekAudioTo(target)
+                } else {
+                    pendingSeekMs = target
                     vm.playCurrentIssueAudio()
                 }
-                vm.seekAudioTo(target)
             },
             onSkipBy = { delta ->
-                if (!playback.hasActiveEpisode) {
-                    vm.playCurrentIssueAudio()
-                } else {
+                if (playback.hasActiveEpisode) {
                     vm.skipAudioBy(delta)
+                } else {
+                    val target = (displayPositionMs + delta).coerceIn(0L, effectiveDurationMs.coerceAtLeast(0L))
+                    pendingSeekMs = target
+                    vm.playCurrentIssueAudio()
                 }
             },
             onCycleSpeed = { vm.cycleAudioSpeed() },

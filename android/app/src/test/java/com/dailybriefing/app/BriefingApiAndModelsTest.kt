@@ -162,13 +162,19 @@ class BriefingApiAndModelsTest {
             dockState = com.dailybriefing.app.ui.components.WebDockPlayerState(
                 hasActive = true,
                 title = "AI 精讲 · 每日早报",
-                timeText = "06:06",
+                timeText = "01:30",
+                durationText = "06:06",
+                durationMs = 366_000L,
                 progressPct = 0.25f,
-                speedText = "1.0x",
             ),
         )
         assertTrue(injected.contains("id=\"db-floating-dock\""))
         assertTrue(injected.contains("style=\"display:flex;\""))
+        assertTrue(injected.contains("dailybriefing://skip-back"))
+        assertTrue(injected.contains("dailybriefing://skip-forward"))
+        assertTrue(injected.contains("id=\"db-dock-scrubber\""))
+        assertTrue(injected.contains("dailybriefing://seek?ms="))
+        assertTrue(!injected.contains("id=\"db-dock-speed\""))
         assertTrue(injected.contains("window.__dbSyncChrome = function(s)"))
         // Ensure Regex replacement did not strip backslashes from JSON-encoded SVG literals
         assertTrue(injected.contains("""var PLAY_SVG = "\u003Csvg viewBox=\"0 0 24 24\"\u003E"""))

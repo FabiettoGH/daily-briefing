@@ -36,6 +36,8 @@ data class WebDockPlayerState(
     val hasActive: Boolean = false,
     val title: String = "",
     val timeText: String = "00:00",
+    val durationText: String = "00:00",
+    val durationMs: Long = 0L,
     val progressPct: Float = 0f,
     val speedText: String = "1.0x",
     val isPlaying: Boolean = false,
@@ -65,6 +67,8 @@ fun BriefingWebView(
     onExpandPlayer: () -> Unit = {},
     onTogglePlay: () -> Unit = {},
     onCycleSpeed: () -> Unit = {},
+    onSeekTo: (Long) -> Unit = {},
+    onSkipBy: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -85,6 +89,8 @@ fun BriefingWebView(
     val currentOnExpandPlayer by rememberUpdatedState(onExpandPlayer)
     val currentOnTogglePlay by rememberUpdatedState(onTogglePlay)
     val currentOnCycleSpeed by rememberUpdatedState(onCycleSpeed)
+    val currentOnSeekTo by rememberUpdatedState(onSeekTo)
+    val currentOnSkipBy by rememberUpdatedState(onSkipBy)
 
     val lastContentKey = remember { arrayOf("") }
     val lastLoadKey = remember { arrayOf("") }
@@ -148,6 +154,12 @@ fun BriefingWebView(
                                 "expand-player" -> currentOnExpandPlayer()
                                 "toggle-play" -> currentOnTogglePlay()
                                 "cycle-speed" -> currentOnCycleSpeed()
+                                "skip-back" -> currentOnSkipBy(-15_000L)
+                                "skip-forward" -> currentOnSkipBy(15_000L)
+                                "seek" -> {
+                                    val ms = targetUri.getQueryParameter("ms")?.toLongOrNull()
+                                    if (ms != null) currentOnSeekTo(ms)
+                                }
                                 "share" -> {
                                     val title = targetUri.getQueryParameter("title").orEmpty()
                                     val text = targetUri.getQueryParameter("text").orEmpty()
@@ -360,6 +372,10 @@ private const val SVG_REFRESH =
     """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 0-14.9-5.2L3.5 8.5"/><path d="M3.5 3.8v4.7h4.7"/><path d="M3.5 12.5a8.5 8.5 0 0 0 14.9 5.2l2.1-2.2"/><path d="M20.5 20.2v-4.7h-4.7"/></svg>"""
 private const val SVG_WAVE =
     """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4.5 10v4M8.25 6.5v11M12 4.5v15M15.75 7.5v9M19.5 10v4"/></svg>"""
+private const val SVG_SKIP_BACK_15 =
+    """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 5.4A7.6 7.6 0 1 1 4.95 10.6" stroke-width="1.85"/><path d="M13.2 2.9 10.2 5.4 13.2 7.9" stroke-width="1.85"/><path d="M8.6 11.6 9.8 10.7v5.1M15.1 10.7h-2.7l-.2 2.3H14c1 0 1.6.55 1.6 1.4 0 .85-.65 1.4-1.6 1.4h-1.8" stroke-width="1.5"/></svg>"""
+private const val SVG_SKIP_FWD_15 =
+    """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 5.4A7.6 7.6 0 1 0 19.05 10.6" stroke-width="1.85"/><path d="M10.8 2.9 13.8 5.4 10.8 7.9" stroke-width="1.85"/><path d="M8.6 11.6 9.8 10.7v5.1M15.1 10.7h-2.7l-.2 2.3H14c1 0 1.6.55 1.6 1.4 0 .85-.65 1.4-1.6 1.4h-1.8" stroke-width="1.5"/></svg>"""
 
 private fun buildLiquidGlassChromeHtml(
     darkTheme: Boolean,
@@ -375,7 +391,7 @@ private fun buildLiquidGlassChromeHtml(
     val hasError = !dock.errorText.isNullOrBlank()
     val errorDisplay = if (hasError) "block" else "none"
     val progressRowDisplay = if (hasError) "none" else "flex"
-    val pct = (dock.progressPct.coerceIn(0f, 1f) * 100f)
+    val pctStr = "%.2f".format(Locale.US, dock.progressPct.coerceIn(0f, 1f) * 100f)
     val dockIcon = when {
         dock.isBuffering -> SVG_BUFFERING
         dock.isPlaying -> SVG_PAUSE
@@ -403,21 +419,28 @@ private fun buildLiquidGlassChromeHtml(
 
 <aside id="db-floating-dock" class="db-floating-dock" style="display:$dockDisplay;" aria-label="播客悬浮控制器">
   <div class="db-glass db-dock-pill">
-    <div class="db-dock-tap-area" onclick="location.href='dailybriefing://expand-player'">
-      <div class="db-dock-emblem">$SVG_WAVE</div>
-      <div class="db-dock-info">
-        <div class="db-dock-title-row">
-          <span id="db-dock-title" class="db-dock-title">${escapeHtml(dock.title)}</span>
-          <a id="db-dock-switch" class="db-dock-switch" style="display:$switchDisplay;" href="dailybriefing://play-current" onclick="event.stopPropagation();">切播本期</a>
-        </div>
-        <div id="db-dock-error" class="db-dock-error" style="display:$errorDisplay;">${escapeHtml(dock.errorText.orEmpty())}</div>
-        <div id="db-dock-progress-row" class="db-dock-progress-row" style="display:$progressRowDisplay;">
-          <div class="db-dock-track"><div id="db-dock-fill" class="db-dock-fill" style="width:${"%.2f".format(Locale.US, pct)}%;"></div></div>
-          <span id="db-dock-time" class="db-dock-time">${escapeHtml(dock.timeText)}</span>
-        </div>
+    <div class="db-dock-top">
+      <div class="db-dock-title-tap" onclick="location.href='dailybriefing://expand-player'">
+        <span class="db-dock-wave">$SVG_WAVE</span>
+        <span id="db-dock-title" class="db-dock-title">${escapeHtml(dock.title)}</span>
+        <a id="db-dock-switch" class="db-dock-switch" style="display:$switchDisplay;" href="dailybriefing://play-current" onclick="event.stopPropagation();">切播本期</a>
+      </div>
+      <div class="db-dock-skips">
+        <a class="db-dock-skip-btn" href="dailybriefing://skip-back" onclick="event.stopPropagation();" aria-label="快退 15 秒">$SVG_SKIP_BACK_15</a>
+        <a class="db-dock-skip-btn" href="dailybriefing://skip-forward" onclick="event.stopPropagation();" aria-label="快进 15 秒">$SVG_SKIP_FWD_15</a>
       </div>
     </div>
-    <a id="db-dock-speed" class="db-dock-speed" href="dailybriefing://cycle-speed" onclick="event.stopPropagation();">${escapeHtml(dock.speedText)}</a>
+    <div id="db-dock-error" class="db-dock-error" style="display:$errorDisplay;">${escapeHtml(dock.errorText.orEmpty())}</div>
+    <div id="db-dock-progress-row" class="db-dock-progress-row" style="display:$progressRowDisplay;">
+      <span id="db-dock-time" class="db-dock-time">${escapeHtml(dock.timeText)}</span>
+      <div id="db-dock-scrubber" class="db-dock-scrubber" role="slider" aria-label="调节播放进度">
+        <div class="db-dock-track">
+          <div id="db-dock-fill" class="db-dock-fill" style="width:$pctStr%;"></div>
+          <div id="db-dock-thumb" class="db-dock-thumb" style="left:$pctStr%;"></div>
+        </div>
+      </div>
+      <span id="db-dock-dur" class="db-dock-time db-dock-dur">${escapeHtml(dock.durationText)}</span>
+    </div>
   </div>
   <a id="db-dock-play" class="db-glass db-dock-orb" href="dailybriefing://toggle-play" aria-label="$dockAria">$dockIcon</a>
 </aside>
@@ -429,6 +452,86 @@ private fun buildLiquidGlassChromeHtml(
   var BUF_SVG = ${jsonString(SVG_BUFFERING)};
   var lastDockIconKey = "";
   var lastMhIconKey = "";
+  var totalDurMs = ${dock.durationMs};
+  var isScrubbing = false;
+  var scrubFrac = 0;
+  var scrubLockUntil = 0;
+
+  function fmtMs(ms) {
+    var sec = Math.max(0, Math.floor((ms || 0) / 1000));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function applyScrubVisual(frac) {
+    var pct = (Math.max(0, Math.min(1, frac)) * 100).toFixed(2) + "%";
+    var fill = document.getElementById("db-dock-fill");
+    var thumb = document.getElementById("db-dock-thumb");
+    if (fill) fill.style.width = pct;
+    if (thumb) thumb.style.left = pct;
+    if (totalDurMs > 0) {
+      var timeEl = document.getElementById("db-dock-time");
+      if (timeEl) timeEl.textContent = fmtMs(Math.round(frac * totalDurMs));
+    }
+  }
+
+  function calcFrac(el, clientX) {
+    var rect = el.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return 0;
+    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  }
+
+  var scrubber = document.getElementById("db-dock-scrubber");
+  if (scrubber) {
+    scrubber.addEventListener("touchstart", function(e) {
+      if (!e.touches || !e.touches.length) return;
+      e.stopPropagation();
+      e.preventDefault();
+      isScrubbing = true;
+      scrubber.classList.add("is-scrubbing");
+      scrubFrac = calcFrac(scrubber, e.touches[0].clientX);
+      applyScrubVisual(scrubFrac);
+    }, { passive: false });
+
+    scrubber.addEventListener("touchmove", function(e) {
+      if (!isScrubbing || !e.touches || !e.touches.length) return;
+      e.stopPropagation();
+      e.preventDefault();
+      scrubFrac = calcFrac(scrubber, e.touches[0].clientX);
+      applyScrubVisual(scrubFrac);
+    }, { passive: false });
+
+    function finishScrub(commit) {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      scrubber.classList.remove("is-scrubbing");
+      if (commit && totalDurMs > 0) {
+        scrubLockUntil = Date.now() + 650;
+        var targetMs = Math.round(scrubFrac * totalDurMs);
+        location.href = "dailybriefing://seek?ms=" + targetMs;
+      }
+    }
+
+    scrubber.addEventListener("touchend", function(e) {
+      e.stopPropagation();
+      finishScrub(true);
+    }, { passive: true });
+
+    scrubber.addEventListener("touchcancel", function(e) {
+      e.stopPropagation();
+      finishScrub(false);
+    }, { passive: true });
+
+    scrubber.addEventListener("click", function(e) {
+      e.stopPropagation();
+      if (Date.now() < scrubLockUntil || totalDurMs <= 0) return;
+      scrubFrac = calcFrac(scrubber, e.clientX);
+      applyScrubVisual(scrubFrac);
+      scrubLockUntil = Date.now() + 650;
+      location.href = "dailybriefing://seek?ms=" + Math.round(scrubFrac * totalDurMs);
+    });
+  }
 
   window.__dbSyncChrome = function(s) {
     if (!s) return;
@@ -436,7 +539,7 @@ private fun buildLiquidGlassChromeHtml(
     if (typeof s.statusTop === "number") root.style.setProperty("--db-status-top", s.statusTop + "px");
     if (typeof s.navBottom === "number") root.style.setProperty("--db-nav-bot", s.navBottom + "px");
     if (typeof s.bannerTop === "number") root.style.setProperty("--db-banner-top", s.bannerTop + "px");
-    root.style.setProperty("--db-bot-pad", (s.dockActive ? (s.navBottom + 96) : (s.navBottom + 28)) + "px");
+    root.style.setProperty("--db-bot-pad", (s.dockActive ? (s.navBottom + 108) : (s.navBottom + 28)) + "px");
 
     var pillText = document.getElementById("db-nav-pill-text");
     if (pillText && pillText.textContent !== s.navPillText) pillText.textContent = s.navPillText;
@@ -482,6 +585,8 @@ private fun buildLiquidGlassChromeHtml(
     }
     if (!s.dockActive) return;
 
+    if (typeof s.dockDurMs === "number") totalDurMs = s.dockDurMs;
+
     var dTitle = document.getElementById("db-dock-title");
     if (dTitle && dTitle.textContent !== s.dockTitle) dTitle.textContent = s.dockTitle;
 
@@ -501,14 +606,17 @@ private fun buildLiquidGlassChromeHtml(
       }
     }
 
-    var dFill = document.getElementById("db-dock-fill");
-    if (dFill) dFill.style.width = s.dockPct + "%";
+    var dDur = document.getElementById("db-dock-dur");
+    if (dDur && dDur.textContent !== s.dockDur) dDur.textContent = s.dockDur;
 
-    var dTime = document.getElementById("db-dock-time");
-    if (dTime && dTime.textContent !== s.dockTime) dTime.textContent = s.dockTime;
-
-    var dSpeed = document.getElementById("db-dock-speed");
-    if (dSpeed && dSpeed.textContent !== s.dockSpeed) dSpeed.textContent = s.dockSpeed;
+    if (!isScrubbing && Date.now() >= scrubLockUntil) {
+      var dFill = document.getElementById("db-dock-fill");
+      var dThumb = document.getElementById("db-dock-thumb");
+      if (dFill) dFill.style.width = s.dockPct + "%";
+      if (dThumb) dThumb.style.left = s.dockPct + "%";
+      var dTime = document.getElementById("db-dock-time");
+      if (dTime && dTime.textContent !== s.dockTime) dTime.textContent = s.dockTime;
+    }
 
     var dPlay = document.getElementById("db-dock-play");
     if (dPlay) {
@@ -548,8 +656,9 @@ private fun buildChromeSyncJson(
         append("\"dockActive\":").append(dock.hasActive).append(',')
         append("\"dockTitle\":").append(jsonString(dock.title)).append(',')
         append("\"dockTime\":").append(jsonString(dock.timeText)).append(',')
+        append("\"dockDur\":").append(jsonString(dock.durationText)).append(',')
+        append("\"dockDurMs\":").append(dock.durationMs).append(',')
         append("\"dockPct\":").append(pctStr).append(',')
-        append("\"dockSpeed\":").append(jsonString(dock.speedText)).append(',')
         append("\"dockPlaying\":").append(dock.isPlaying).append(',')
         append("\"dockBuffering\":").append(dock.isBuffering).append(',')
         append("\"dockSwitch\":").append(dock.showSwitchBtn).append(',')
@@ -602,7 +711,7 @@ private fun buildIos27EditorialCss(
     val barFill = if (darkTheme) "#F5F5F7" else "#1D1D1F"
     val colorScheme = if (darkTheme) "dark" else "light"
     val negative = if (darkTheme) "#FF453A" else "#D70015"
-    val initialBotPad = if (dockActive) navBottomDp + 96 else navBottomDp + 28
+    val initialBotPad = if (dockActive) navBottomDp + 108 else navBottomDp + 28
 
     // Exact 0% Ultra-Clear Crystal iOS 27 Liquid Glass tokens from the approved prototype
     val glassFill = if (darkTheme) {
@@ -806,13 +915,13 @@ private fun buildIos27EditorialCss(
     flex-shrink: 0;
   }
 
-  /* Bottom Dual-Piece Floating Liquid Glass Podcast Dock */
+  /* Bottom Dual-Piece Floating Liquid Glass Podcast Dock (Plan A: Title + 15s Skips + Scrubbable Progress) */
   .db-floating-dock {
     position: fixed;
-    bottom: calc(var(--db-nav-bot) + 14px);
+    bottom: calc(var(--db-nav-bot) + 12px);
     left: 0;
     right: 0;
-    padding: 0 16px;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -823,53 +932,44 @@ private fun buildIos27EditorialCss(
     pointer-events: auto;
     flex: 1;
     min-width: 0;
-    height: 58px;
-    border-radius: 999px;
-    padding: 0 11px 0 9px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .db-dock-pill:active { transform: scale(0.985); }
-  .db-dock-tap-area {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-  }
-  .db-dock-emblem {
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
-    background: $emblemBg;
-    color: $emblemFg;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .db-dock-emblem svg { width: 18px; height: 18px; display: block; }
-  .db-dock-info {
-    flex: 1;
-    min-width: 0;
+    height: 74px;
+    border-radius: 28px;
+    padding: 7px 13px 6px 14px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 4px;
   }
-  .db-dock-title-row {
+  .db-dock-top {
     display: flex;
     align-items: center;
     gap: 6px;
     min-width: 0;
   }
+  .db-dock-title-tap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .db-dock-wave {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    color: $inkPrimary;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.82;
+  }
+  .db-dock-wave svg { width: 15px; height: 15px; display: block; }
   .db-dock-title {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
     color: $inkPrimary;
     white-space: nowrap;
     overflow: hidden;
@@ -889,6 +989,29 @@ private fun buildIos27EditorialCss(
     text-decoration: none;
     align-items: center;
   }
+  .db-dock-skips {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .db-dock-skip-btn {
+    width: 31px;
+    height: 31px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $inkPrimary;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+  .db-dock-skip-btn:active {
+    transform: scale(0.88);
+    background: $accentSoft;
+  }
+  .db-dock-skip-btn svg { width: 20px; height: 20px; display: block; }
   .db-dock-error {
     font-size: 11px;
     color: $negative;
@@ -901,45 +1024,63 @@ private fun buildIos27EditorialCss(
     align-items: center;
     gap: 8px;
   }
-  .db-dock-track {
+  .db-dock-scrubber {
     flex: 1;
-    height: 3px;
+    min-width: 0;
+    padding: 10px 0;
+    margin: -8px 0;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .db-dock-track {
+    position: relative;
+    width: 100%;
+    height: 4px;
     border-radius: 999px;
     background: $barTrack;
-    overflow: hidden;
   }
   .db-dock-fill {
     height: 100%;
     border-radius: 999px;
     background: $barFill;
-    transition: width 0.2s linear;
+    transition: width 0.18s linear;
+  }
+  .db-dock-thumb {
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: $barFill;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    transform: translate(-50%, -50%);
+    transition: left 0.18s linear, transform 0.12s ease;
+    pointer-events: none;
+  }
+  .db-dock-scrubber.is-scrubbing .db-dock-fill {
+    transition: none;
+  }
+  .db-dock-scrubber.is-scrubbing .db-dock-thumb {
+    transition: transform 0.1s ease;
+    transform: translate(-50%, -50%) scale(1.42);
   }
   .db-dock-time {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     color: $inkSecondary;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-  .db-dock-speed {
     flex-shrink: 0;
-    padding: 4px 8px;
-    border-radius: 999px;
-    background: $accentSoft;
-    color: $inkPrimary;
-    font-size: 11px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    text-decoration: none;
-    line-height: 1.2;
-    -webkit-tap-highlight-color: transparent;
   }
-  .db-dock-speed:active { transform: scale(0.92); }
+  .db-dock-dur {
+    color: $inkMuted;
+  }
   .db-dock-orb {
     pointer-events: auto;
-    flex: 0 0 58px;
-    width: 58px;
-    height: 58px;
+    flex: 0 0 62px;
+    width: 62px;
+    height: 62px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
@@ -947,8 +1088,8 @@ private fun buildIos27EditorialCss(
     color: $inkPrimary;
     text-decoration: none;
   }
-  .db-dock-orb:active { transform: scale(0.93); }
-  .db-dock-orb svg { width: 22px; height: 22px; fill: currentColor; display: block; }
+  .db-dock-orb:active { transform: scale(0.92); }
+  .db-dock-orb svg { width: 23px; height: 23px; fill: currentColor; display: block; }
 
   .db-spin-icon { animation: db-spin 0.85s linear infinite; }
   @keyframes db-spin {
