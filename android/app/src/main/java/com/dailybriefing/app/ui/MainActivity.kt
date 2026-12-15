@@ -28,17 +28,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,7 +65,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.dailybriefing.app.audio.PodcastPlaybackState
 import com.dailybriefing.app.notification.BriefingNotifier
 import com.dailybriefing.app.ui.components.ArchiveSheet
 import com.dailybriefing.app.ui.components.BriefingWebView
@@ -72,6 +72,7 @@ import com.dailybriefing.app.ui.components.EmbeddedAudioHeaderState
 import com.dailybriefing.app.ui.components.PodcastPlayerBar
 import com.dailybriefing.app.ui.components.formatDurationBadge
 import com.dailybriefing.app.ui.components.formatTimeMs
+import com.dailybriefing.app.ui.theme.BriefingColors
 import com.dailybriefing.app.ui.theme.DailyBriefingTheme
 
 class MainActivity : ComponentActivity() {
@@ -133,50 +134,76 @@ private fun BriefingScreen(
     var showArchiveSheet by remember { mutableStateOf(false) }
 
     Scaffold(
-        containerColor = Color(0xFFF8FAFC),
+        containerColor = BriefingColors.Canvas,
         topBar = {
             Column {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                        titleContentColor = Color(0xFF0F172A),
-                        actionIconContentColor = Color(0xFF1E293B),
+                        containerColor = BriefingColors.Surface,
+                        titleContentColor = BriefingColors.InkPrimary,
+                        actionIconContentColor = BriefingColors.InkSecondary,
                     ),
                     title = {
-                        Column {
-                            Text(
-                                text = state.headerTitle,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(3.5.dp)
+                                    .height(28.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(BriefingColors.Accent),
                             )
-                            if (state.headerSubtitle.isNotBlank()) {
+                            Column {
                                 Text(
-                                    text = state.headerSubtitle,
-                                    fontSize = 12.sp,
-                                    color = Color(0xFF64748B),
+                                    text = state.headerTitle,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = (-0.2).sp,
+                                    color = BriefingColors.InkPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
+                                if (state.headerSubtitle.isNotBlank()) {
+                                    Text(
+                                        text = state.headerSubtitle,
+                                        fontSize = 11.5.sp,
+                                        color = BriefingColors.InkMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
                     },
                     actions = {
-                        TextButton(onClick = { showArchiveSheet = true }) {
-                            Icon(
-                                imageVector = Icons.Outlined.History,
-                                contentDescription = "历史归档",
-                                tint = Color(0xFF2563EB),
-                            )
-                            Spacer(modifier = Modifier.padding(horizontal = 2.dp))
-                            Text(
-                                text = "历史归档",
-                                color = Color(0xFF2563EB),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                        Surface(
+                            onClick = { showArchiveSheet = true },
+                            shape = RoundedCornerShape(999.dp),
+                            color = BriefingColors.AccentTint,
+                            border = BorderStroke(1.dp, BriefingColors.AccentSoft),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.History,
+                                    contentDescription = "历史归档",
+                                    tint = BriefingColors.AccentDark,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = "归档",
+                                    color = BriefingColors.AccentDark,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                         }
+                        Spacer(modifier = Modifier.width(4.dp))
                         IconButton(
                             onClick = { vm.refreshCurrent(initial = false) },
                             enabled = !state.isRefreshing,
@@ -184,11 +211,22 @@ private fun BriefingScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Refresh,
                                 contentDescription = "刷新",
+                                tint = if (state.isRefreshing) BriefingColors.InkSubtle else BriefingColors.InkSecondary,
                             )
                         }
                     },
                 )
-                HorizontalDivider(color = Color(0xFFE2E8F0))
+                if (state.isRefreshing) {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(2.dp),
+                        color = BriefingColors.Accent,
+                        trackColor = BriefingColors.AccentSoft,
+                    )
+                } else {
+                    HorizontalDivider(color = BriefingColors.Hairline)
+                }
             }
         },
         bottomBar = {
@@ -214,40 +252,87 @@ private fun BriefingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(Color(0xFFF8FAFC)),
+                .background(BriefingColors.Canvas),
         ) {
             when {
                 state.isLoading && state.htmlContent.isBlank() -> {
-                    Column(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = 32.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = BriefingColors.Surface,
+                        border = BorderStroke(1.dp, BriefingColors.Hairline),
                     ) {
-                        CircularProgressIndicator(color = Color(0xFF2563EB))
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "正在加载 ${state.headerTitle}...",
-                            color = Color(0xFF64748B),
-                            fontSize = 14.sp,
-                        )
+                        Column(
+                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            CircularProgressIndicator(
+                                color = BriefingColors.Accent,
+                                strokeWidth = 3.dp,
+                                modifier = Modifier.size(32.dp),
+                            )
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Text(
+                                text = "正在加载 ${state.headerTitle}",
+                                color = BriefingColors.InkPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "正在获取最新早晚报与播客内容...",
+                                color = BriefingColors.InkMuted,
+                                fontSize = 12.sp,
+                            )
+                        }
                     }
                 }
 
                 state.htmlContent.isBlank() && state.errorMessage != null -> {
-                    Column(
+                    Surface(
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                            .padding(horizontal = 28.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = BriefingColors.Surface,
+                        border = BorderStroke(1.dp, BriefingColors.Hairline),
                     ) {
-                        Text(
-                            text = state.errorMessage ?: "加载失败",
-                            color = Color(0xFF334155),
-                            fontSize = 14.sp,
-                        )
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Button(onClick = { vm.refreshCurrent(initial = true) }) {
-                            Text("重试")
+                        Column(
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(BriefingColors.WarningBg),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.WarningAmber,
+                                    contentDescription = null,
+                                    tint = BriefingColors.WarningFg,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = state.errorMessage ?: "加载失败",
+                                color = BriefingColors.InkSecondary,
+                                fontSize = 14.sp,
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = { vm.refreshCurrent(initial = true) },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = BriefingColors.Accent),
+                            ) {
+                                Text("重新加载", fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
@@ -257,18 +342,25 @@ private fun BriefingScreen(
                         val bannerError = state.errorMessage
                         if (!bannerError.isNullOrBlank()) {
                             Surface(
-                                color = Color(0xFFFEF3C7),
+                                color = BriefingColors.WarningBg,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                        .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.WarningAmber,
+                                        contentDescription = null,
+                                        tint = BriefingColors.WarningFg,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = bannerError,
-                                        color = Color(0xFF92400E),
+                                        color = BriefingColors.WarningFg,
                                         fontSize = 12.sp,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
@@ -277,21 +369,25 @@ private fun BriefingScreen(
                                     TextButton(onClick = { vm.refreshCurrent(initial = false) }) {
                                         Text(
                                             text = "重试",
-                                            color = Color(0xFFB45309),
+                                            color = BriefingColors.WarningAction,
                                             fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
+                                            fontWeight = FontWeight.Bold,
                                         )
                                     }
-                                    IconButton(onClick = { vm.dismissError() }) {
+                                    IconButton(
+                                        onClick = { vm.dismissError() },
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
                                         Icon(
                                             imageVector = Icons.Outlined.Close,
                                             contentDescription = "关闭提示",
-                                            tint = Color(0xFF92400E),
+                                            tint = BriefingColors.WarningFg,
+                                            modifier = Modifier.size(16.dp),
                                         )
                                     }
                                 }
                             }
-                            HorizontalDivider(color = Color(0xFFFDE68A))
+                            HorizontalDivider(color = BriefingColors.WarningBorder)
                         }
 
                         val embeddedAudioState = remember(

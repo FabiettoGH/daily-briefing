@@ -1,6 +1,8 @@
 package com.dailybriefing.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,12 +43,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybriefing.app.audio.PodcastPlaybackState
 import com.dailybriefing.app.data.model.AudioChapter
+import com.dailybriefing.app.ui.theme.BriefingColors
 
 @Composable
 fun PodcastPlayerBar(
@@ -70,17 +74,16 @@ fun PodcastPlayerBar(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = Color.White,
-        shadowElevation = 6.dp,
+        color = BriefingColors.Surface,
+        shadowElevation = 8.dp,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding(),
         ) {
-            HorizontalDivider(color = Color(0xFFE2E8F0))
+            HorizontalDivider(color = BriefingColors.Hairline)
 
-            // Active player bar (persists across issue switching / background / screen off)
             val effectiveDurationMs = playback.durationMs.coerceAtLeast(
                 if (isCurrentActive) (issueDurationSec ?: 0) * 1000L else 0L
             )
@@ -102,7 +105,7 @@ fun PodcastPlayerBar(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -114,88 +117,115 @@ fun PodcastPlayerBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
+                            if (playback.isPlaying) {
+                                Icon(
+                                    imageVector = Icons.Outlined.GraphicEq,
+                                    contentDescription = null,
+                                    tint = BriefingColors.Accent,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                            }
                             Text(
                                 text = playback.currentTitle.ifBlank { issueTitle },
-                                fontSize = 13.sp,
+                                fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0F172A),
+                                color = BriefingColors.InkPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false),
                             )
                             if (!isCurrentActive && !issueAudioUrl.isNullOrBlank()) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(Color(0xFFDBEAFE))
-                                        .clickable { onPlayCurrentIssue() }
-                                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                                Surface(
+                                    onClick = { onPlayCurrentIssue() },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = BriefingColors.AccentSoft,
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.PlayArrow,
-                                        contentDescription = "切播本期",
-                                        tint = Color(0xFF1D4ED8),
-                                        modifier = Modifier.size(12.dp),
-                                    )
-                                    Text(
-                                        text = "切播本期",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF1D4ED8),
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.PlayArrow,
+                                            contentDescription = "切播本期",
+                                            tint = BriefingColors.AccentDark,
+                                            modifier = Modifier.size(12.dp),
+                                        )
+                                        Text(
+                                            text = "切播本期",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = BriefingColors.AccentDark,
+                                        )
+                                    }
                                 }
                             }
                         }
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = if (!playback.errorMessage.isNullOrBlank()) {
                                 playback.errorMessage
                             } else {
                                 "${formatTimeMs(displayPosMs)} / ${formatTimeMs(effectiveDurationMs)}"
                             },
-                            fontSize = 11.sp,
-                            color = if (!playback.errorMessage.isNullOrBlank()) Color(0xFFDC2626) else Color(0xFF64748B),
+                            style = TextStyle(
+                                fontSize = 11.5.sp,
+                                fontFeatureSettings = "tnum",
+                                color = if (!playback.errorMessage.isNullOrBlank()) {
+                                    BriefingColors.ErrorFg
+                                } else {
+                                    BriefingColors.InkMuted
+                                },
+                            ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
 
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(Color(0xFFF1F5F9))
-                                    .clickable { onCycleSpeed() }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                            ) {
-                                Text(
-                                    text = formatSpeed(playback.playbackSpeed),
-                                    fontSize = 12.sp,
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(BriefingColors.SurfaceMuted)
+                                .border(1.dp, BriefingColors.Hairline, RoundedCornerShape(8.dp))
+                                .clickable { onCycleSpeed() }
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                        ) {
+                            Text(
+                                text = formatSpeed(playback.playbackSpeed),
+                                style = TextStyle(
+                                    fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1E293B),
-                                )
-                            }
+                                    fontFeatureSettings = "tnum",
+                                    color = BriefingColors.InkSecondary,
+                                ),
+                            )
+                        }
 
-                            IconButton(
-                                onClick = { onSkipBy(-15_000L) },
-                                modifier = Modifier.size(36.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Replay10,
-                                    contentDescription = "快退 15 秒",
-                                    tint = Color(0xFF334155),
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
+                        IconButton(
+                            onClick = { onSkipBy(-15_000L) },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Replay10,
+                                contentDescription = "快退 15 秒",
+                                tint = BriefingColors.InkSecondary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
 
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF2563EB))
-                                    .clickable { onToggleActiveOrPlayCurrent() },
-                                contentAlignment = Alignment.Center,
-                            ) {
+                        Surface(
+                            onClick = { onToggleActiveOrPlayCurrent() },
+                            shape = CircleShape,
+                            color = BriefingColors.Accent,
+                            shadowElevation = 2.dp,
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
                                 if (playback.isBuffering) {
                                     CircularProgressIndicator(
                                         color = Color.White,
@@ -211,85 +241,93 @@ fun PodcastPlayerBar(
                                         },
                                         contentDescription = if (playback.isPlaying) "暂停" else "播放",
                                         tint = Color.White,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(22.dp),
                                     )
                                 }
                             }
+                        }
 
-                            IconButton(
-                                onClick = { onSkipBy(15_000L) },
-                                modifier = Modifier.size(36.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Forward10,
-                                    contentDescription = "快进 15 秒",
-                                    tint = Color(0xFF334155),
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
+                        IconButton(
+                            onClick = { onSkipBy(15_000L) },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Forward10,
+                                contentDescription = "快进 15 秒",
+                                tint = BriefingColors.InkSecondary,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                     }
+                }
 
-                    if (effectiveDurationMs > 0L) {
-                        Slider(
-                            value = sliderValue,
-                            onValueChange = {
-                                isDragging = true
-                                dragFraction = it
-                            },
-                            onValueChangeFinished = {
-                                val target = (dragFraction * effectiveDurationMs).toLong()
-                                isDragging = false
-                                onSeekTo(target)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(22.dp),
-                            colors = SliderDefaults.colors(
-                                thumbColor = Color(0xFF2563EB),
-                                activeTrackColor = Color(0xFF2563EB),
-                                inactiveTrackColor = Color(0xFFE2E8F0),
-                            ),
-                        )
-                    }
+                if (effectiveDurationMs > 0L) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Slider(
+                        value = sliderValue,
+                        onValueChange = {
+                            isDragging = true
+                            dragFraction = it
+                        },
+                        onValueChangeFinished = {
+                            val target = (dragFraction * effectiveDurationMs).toLong()
+                            isDragging = false
+                            onSeekTo(target)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(28.dp),
+                        colors = SliderDefaults.colors(
+                            thumbColor = BriefingColors.Accent,
+                            activeTrackColor = BriefingColors.Accent,
+                            inactiveTrackColor = BriefingColors.Hairline,
+                        ),
+                    )
+                }
 
-                    if (activeChapters.isNotEmpty()) {
-                        val currentSec = (displayPosMs / 1000L).toInt()
-                        val currentChapterIdx = activeChapters.indexOfLast { currentSec >= it.startSec }
-                            .coerceAtLeast(0)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            itemsIndexed(activeChapters) { idx, chapter ->
-                                val isActiveChapter = idx == currentChapterIdx
+                if (activeChapters.isNotEmpty()) {
+                    val currentSec = (displayPosMs / 1000L).toInt()
+                    val currentChapterIdx = activeChapters.indexOfLast { currentSec >= it.startSec }
+                        .coerceAtLeast(0)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        itemsIndexed(activeChapters) { idx, chapter ->
+                            val isActiveChapter = idx == currentChapterIdx
+                            Surface(
+                                onClick = { onSeekTo(chapter.startSec * 1000L) },
+                                shape = RoundedCornerShape(999.dp),
+                                color = if (isActiveChapter) BriefingColors.Accent else BriefingColors.SurfaceMuted,
+                                border = if (isActiveChapter) null else BorderStroke(1.dp, BriefingColors.Hairline),
+                            ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(if (isActiveChapter) Color(0xFF2563EB) else Color(0xFFF1F5F9))
-                                        .clickable { onSeekTo(chapter.startSec * 1000L) }
-                                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 ) {
                                     Text(
                                         text = chapter.title,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (isActiveChapter) Color.White else Color(0xFF334155),
+                                        color = if (isActiveChapter) Color.White else BriefingColors.InkSecondary,
                                         maxLines = 1,
                                     )
                                     Text(
                                         text = formatTimeMs(chapter.startSec * 1000L),
-                                        fontSize = 10.sp,
-                                        color = if (isActiveChapter) Color(0xFFDBEAFE) else Color(0xFF64748B),
+                                        style = TextStyle(
+                                            fontSize = 10.sp,
+                                            fontFeatureSettings = "tnum",
+                                            color = if (isActiveChapter) BriefingColors.AccentSoft else BriefingColors.InkMuted,
+                                        ),
                                         maxLines = 1,
                                     )
                                 }
                             }
                         }
                     }
+                }
             }
         }
     }
