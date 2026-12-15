@@ -12,19 +12,20 @@ This repository hosts **Daily Briefing** (`FabiettoGH/daily-briefing`), an autom
   - `worker/` & `notification/`: Background sync (`BriefingSyncWorker.kt`) and notifications (`BriefingNotifier.kt`).
   - `ui/`:
     - `BriefingViewModel.kt`: Owns `BriefingUiState` and `playbackState`. **Keep its public state fields and action methods stable** when modifying UI.
-    - `theme/Theme.kt`: Material 3 color scheme, typography, and design tokens (`BriefingColors`).
-    - `MainActivity.kt`: Top bar, loading/error/offline states, WebView host, and bottom player integration.
-    - `components/BriefingWebView.kt`: WebView + `SwipeRefreshLayout` + masthead audio play button injection (`dailybriefing://` deep links).
-    - `components/PodcastPlayerBar.kt`: Persistent bottom podcast player bar with scrubber, speed toggle, 15s skip, and chapter pills.
-    - `components/ArchiveSheet.kt`: Modal bottom sheet for searching, filtering (All / Morning / Evening), and selecting/playing archive issues.
-  - `widget/`: Jetpack Glance home screen widget (`BriefingWidget.kt`, `BriefingWidgetReceiver.kt`, `RefreshWidgetAction.kt`).
+    - `theme/Theme.kt`: Adaptive Light/Dark `BriefingPalette` (`BriefingTheme.palette`) & `DailyBriefingTheme(darkTheme)`.
+    - `components/LiquidGlass.kt`: Colorless iOS 27-inspired `LiquidGlassContainer` and `ScrollEdgeFeather` primitives.
+    - `MainActivity.kt`: Full-bleed edge-to-edge WebView host with floating top Liquid Glass navigation capsules (including Light/Dark toggle), loading/error/offline overlays, and bottom floating podcast dock.
+    - `components/BriefingWebView.kt`: WebView + `SwipeRefreshLayout` + adaptive Light/Dark editorial CSS injection (`#db-ios27-editorial-css`) & masthead audio button (`dailybriefing://play-current`, `dailybriefing://share`).
+    - `components/PodcastPlayerBar.kt`: Dual-piece floating Liquid Glass bottom dock (mini-player pill + detached circular Play/Pause orb) and expandable `ModalBottomSheet` Now Playing & Chapters view.
+    - `components/ArchiveSheet.kt`: iOS 27 rounded bottom sheet with Liquid Glass segmented filter, monochrome inset cards with playback progress bars, and bottom floating Liquid Glass search capsule.
+  - `widget/`: Jetpack Glance home screen widget (`BriefingWidget.kt`, `BriefingWidgetReceiver.kt`, `RefreshWidgetAction.kt`) styled with smoked translucent crystal drawables (`res/drawable/widget_*.xml`).
 
 ## Contracts & Boundaries for AI Assistants
 
-1. **Preserve Data & ViewModel Contracts**: UI refactors should stay within `android/app/src/main/java/com/dailybriefing/app/ui/` (excluding `BriefingViewModel.kt` public API) and `android/app/src/main/res/`. Do not rename or remove `BriefingUiState` fields, `PodcastPlaybackState` fields, or `dailybriefing://play-current` / `dailybriefing://share` URL schemes.
-2. **Design Language (Editorial Light Theme)**:
-   - Align native Compose UI with the WebView HTML palette (`#F8FAFC` background, `#FFFFFF` elevated surfaces, `#0F172A` primary text, `#475569`/`#64748B` secondary text, `#2563EB` primary accent, `#E2E8F0` hairline dividers, `#DBEAFE`/`#EDE9FE` morning/evening badges).
-   - Keep `BriefingWebView` background `#F8FAFC` and `color-scheme: light` so native chrome and WebView content blend seamlessly.
+1. **Preserve Data & ViewModel Contracts**: UI refactors should stay within `android/app/src/main/java/com/dailybriefing/app/ui/` (excluding `BriefingViewModel.kt` public API), `android/app/src/main/java/com/dailybriefing/app/widget/`, and `android/app/src/main/res/`. Do not rename or remove `BriefingUiState` fields, `PodcastPlaybackState` fields, `injectEmbeddedAudioHeader(rawHtml, state)` compatibility, or `dailybriefing://play-current` / `dailybriefing://share` URL schemes.
+2. **Design Language (Restrained iOS 27 Liquid Glass + Editorial Monochrome)**:
+   - **Control Layer**: Colorless translucent `LiquidGlassContainer` capsules floating above content with `ScrollEdgeFeather` gradients to prevent text-on-text clutter. Avoid neon glows or rainbow gradients.
+   - **Content Layer**: Adaptive Light (`#F2F2F5` canvas, `#FFFFFF` cards, `#1D1D1F` ink) and Dark (`#000000` canvas, `#151517` cards, `#F5F5F7` ink), synchronized cleanly into `BriefingWebView` via CSS injection.
 3. **Verification**:
-   - Android unit tests & compilation: `cd android && ./gradlew testDebugUnitTest` (or `./gradlew assembleDebug`).
+   - Android unit tests & compilation: `cd android && ./gradlew testDebugUnitTest assembleDebug`.
    - Backend tests: `pytest backend/tests`.
