@@ -81,25 +81,24 @@ fun LiquidGlassContainer(
     val cornerRadiusPx = with(density) {
         if (cornerRadiusHint >= 500.dp) -1f else cornerRadiusHint.toPx()
     }
-    val blurRadiusPx = with(density) { 16.dp.toPx() }
+    val blurRadiusPx = with(density) { 6.5.dp.toPx() }
 
-    // When real hardware blur is active, use ultra-clear translucent glass tint so the
-    // blurred & edge-refracted content underneath gleams cleanly like crystal water.
-    // Otherwise fall back to a higher-opacity refined frosted fill.
+    // 0% Ultra-Clear Crystal Liquid Glass tint: minimal milkiness so the crisp
+    // 6.5dp GPU blur + AGSL convex bevel lensing shines through like pure water.
     val fillBrush = if (hasLiveHardwareBlur) {
         if (p.isDark) {
             Brush.verticalGradient(
-                0.0f to Color(0x5230323A),
-                0.45f to Color(0x42181A20),
-                0.78f to Color(0x3B12141A),
-                1.0f to Color(0x4D2A2C34),
+                0.0f to Color(0x36FFFFFF),
+                0.35f to Color(0x281A1C22),
+                0.74f to Color(0x22101218),
+                1.0f to Color(0x30282B34),
             )
         } else {
             Brush.verticalGradient(
-                0.0f to Color(0x78FFFFFF),
-                0.42f to Color(0x4AFFFFFF),
-                0.76f to Color(0x3DFFFFFF),
-                1.0f to Color(0x6BFFFFFF),
+                0.0f to Color(0x5CFFFFFF),
+                0.38f to Color(0x29FFFFFF),
+                0.72f to Color(0x18FFFFFF),
+                1.0f to Color(0x4DFFFFFF),
             )
         }
     } else {
@@ -112,17 +111,17 @@ fun LiquidGlassContainer(
 
     val bevelBrush = Brush.linearGradient(
         colors = listOf(
-            p.glassInnerTopRim,
-            p.glassInnerTopRim.copy(alpha = if (p.isDark) 0.16f else 0.36f),
-            if (p.isDark) Color(0x0AFFFFFF) else Color(0x0E000000),
-            p.glassInnerBottomRim.copy(alpha = if (p.isDark) 0.18f else 0.42f),
-            p.glassInnerBottomRim,
+            if (p.isDark) Color(0xB8FFFFFF) else Color(0xFFFFFFFF),
+            p.glassInnerTopRim.copy(alpha = if (p.isDark) 0.22f else 0.42f),
+            if (p.isDark) Color(0x0DFFFFFF) else Color(0x12000000),
+            p.glassInnerBottomRim.copy(alpha = if (p.isDark) 0.24f else 0.46f),
+            if (p.isDark) Color(0x88FFFFFF) else Color(0xF5FFFFFF),
         ),
     )
 
     val topLipGloss = Brush.verticalGradient(
         colors = listOf(
-            if (p.isDark) Color(0x2EFFFFFF) else Color(0x80FFFFFF),
+            if (p.isDark) Color(0x3AFFFFFF) else Color(0x96FFFFFF),
             Color.Transparent,
         ),
     )
@@ -406,17 +405,17 @@ private class RealBackdropBlurView(context: Context) : View(context) {
         val shader = RuntimeShader(LIQUID_GLASS_AGSL)
         shader.setFloatUniform("uSize", width.coerceAtLeast(1f), height.coerceAtLeast(1f))
         shader.setFloatUniform("uRadius", cornerRadius.coerceAtLeast(1f))
-        shader.setFloatUniform("uRefractPx", (minOf(width, height) * 0.14f).coerceIn(6f, 20f))
+        shader.setFloatUniform("uRefractPx", (minOf(width, height) * 0.22f).coerceIn(9f, 26f))
         shader.setFloatUniform("uIsDark", if (isDark) 1.0f else 0.0f)
         val refractEffect = RenderEffect.createRuntimeShaderEffect(shader, "uContent")
         return RenderEffect.createChainEffect(refractEffect, baseBlur)
     }
 
     companion object {
-        // Pure colorless optical Liquid Glass AGSL shader:
+        // 0% Ultra-Clear optical Liquid Glass AGSL shader:
         // - Exact rounded-box SDF for pill/circle geometry
-        // - Snell-inspired convex edge refraction pulling & magnifying background pixels near bevel
-        // - Subtle colorless optical clarity & saturation lift + soft top/bottom internal reflection
+        // - Pronounced convex edge refraction pulling & curving background lines near the glass bevel
+        // - Crisp colorless optical contrast + bright top/bottom internal Fresnel reflection
         private const val LIQUID_GLASS_AGSL = """
             uniform shader uContent;
             uniform float2 uSize;
@@ -435,11 +434,10 @@ private class RealBackdropBlurView(context: Context) : View(context) {
                 float r = min(uRadius, min(halfSize.x, halfSize.y));
                 float d = sdRoundBox(p, halfSize, r);
 
-                float bevelWidth = max(min(uSize.x, uSize.y) * 0.34, 8.0);
+                float bevelWidth = max(min(uSize.x, uSize.y) * 0.40, 10.0);
                 float t = clamp(1.0 - (-d / bevelWidth), 0.0, 1.0);
                 float lens = t * t * (3.0 - 2.0 * t);
 
-                // Compute analytic outward normal via finite difference on SDF
                 float eps = 1.5;
                 float gx = sdRoundBox(p + float2(eps, 0.0), halfSize, r) - sdRoundBox(p - float2(eps, 0.0), halfSize, r);
                 float gy = sdRoundBox(p + float2(0.0, eps), halfSize, r) - sdRoundBox(p - float2(0.0, eps), halfSize, r);
@@ -447,30 +445,30 @@ private class RealBackdropBlurView(context: Context) : View(context) {
                 float gLen = max(length(grad), 0.0001);
                 float2 normal = grad / gLen;
 
-                // Convex glass lensing: bend coordinates slightly inward along the curved bevel
+                // Convex crystal lensing along the perimeter bevel
                 float2 sampleCoord = fragCoord - normal * (lens * uRefractPx);
                 sampleCoord = clamp(sampleCoord, float2(0.5), uSize - float2(0.5));
 
-                // Whisper-subtle optical dispersion along the very outer bevel (colorless crystal sparkle)
-                float disp = lens * 1.1;
+                // Subtle colorless crystal edge dispersion (1.5px micro-prismatic sparkle at outer rim)
+                float disp = lens * lens * 1.5;
                 half rCh = uContent.eval(clamp(sampleCoord - normal * disp, float2(0.5), uSize - float2(0.5))).r;
                 half gCh = uContent.eval(sampleCoord).g;
                 half bCh = uContent.eval(clamp(sampleCoord + normal * disp, float2(0.5), uSize - float2(0.5))).b;
                 half3 rgb = half3(rCh, gCh, bCh);
 
-                // Optical contrast & gentle saturation lift so glass feels crisp, never muddy
+                // Crisp crystal contrast & saturation lift
                 half luma = dot(rgb, half3(0.299, 0.587, 0.114));
-                rgb = mix(half3(luma), rgb, half(1.22));
+                rgb = mix(half3(luma), rgb, half(1.30));
                 if (uIsDark > 0.5) {
-                    rgb = clamp(rgb * half(1.06) + half3(0.025), half3(0.0), half3(1.0));
+                    rgb = clamp(rgb * half(1.08) + half3(0.02), half3(0.0), half3(1.0));
                 } else {
-                    rgb = clamp(rgb * half(1.04) + half3(0.03), half3(0.0), half3(1.0));
+                    rgb = clamp(rgb * half(1.06) + half3(0.025), half3(0.0), half3(1.0));
                 }
 
-                // Vertical Fresnel specular reflection concentrated along curved top & bottom edges
-                float topGlow = pow(clamp(-normal.y, 0.0, 1.0), 2.0) * lens;
-                float botGlow = pow(clamp(normal.y, 0.0, 1.0), 2.0) * lens;
-                float specAmt = (uIsDark > 0.5) ? (topGlow * 0.24 + botGlow * 0.12) : (topGlow * 0.30 + botGlow * 0.18);
+                // Bright dual-sided Fresnel caustic reflection (top entry + bottom internal bounce)
+                float topGlow = pow(clamp(-normal.y, 0.0, 1.0), 1.8) * lens;
+                float botGlow = pow(clamp(normal.y, 0.0, 1.0), 1.8) * lens;
+                float specAmt = (uIsDark > 0.5) ? (topGlow * 0.32 + botGlow * 0.18) : (topGlow * 0.40 + botGlow * 0.28);
                 rgb = clamp(rgb + half3(specAmt), half3(0.0), half3(1.0));
 
                 return half4(rgb, half(1.0));
