@@ -97,7 +97,7 @@ fun PodcastPlayerBar(
     Box(modifier = modifier.fillMaxWidth()) {
         ScrollEdgeFeather(
             top = false,
-            height = 104.dp,
+            height = 58.dp,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
 

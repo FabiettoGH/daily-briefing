@@ -44,6 +44,7 @@ fun BriefingWebView(
     darkTheme: Boolean = false,
     topInsetDp: Int = 104,
     bottomInsetDp: Int = 36,
+    backdropSource: LiquidGlassBackdropSource? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -92,8 +93,16 @@ fun BriefingWebView(
                         val targetY = pendingScrollY[0]
                         if (targetY >= 0 && view != null) {
                             pendingScrollY[0] = -1
-                            view.post { view.scrollTo(0, targetY) }
+                            view.post {
+                                view.scrollTo(0, targetY)
+                                backdropSource?.let { it.contentVersion++ }
+                            }
+                        } else {
+                            backdropSource?.let { it.contentVersion++ }
                         }
+                        view?.postDelayed({
+                            backdropSource?.let { it.contentVersion++ }
+                        }, 140L)
                     }
 
                     override fun shouldOverrideUrlLoading(
@@ -146,6 +155,8 @@ fun BriefingWebView(
                 setOnRefreshListener { currentOnRefresh() }
                 addView(webView)
                 tag = webView
+                backdropSource?.contentView = this
+                backdropSource?.scrollProvider = { webView.scrollY }
             }
         },
         update = { swipeLayout ->
@@ -156,6 +167,8 @@ fun BriefingWebView(
                 swipeLayout.isRefreshing = isRefreshing
             }
             val webView = swipeLayout.tag as? WebView ?: return@AndroidView
+            backdropSource?.contentView = swipeLayout
+            backdropSource?.scrollProvider = { webView.scrollY }
             webView.setBackgroundColor(canvasColorInt)
             if (htmlContent.isBlank()) {
                 lastContentKey[0] = ""
@@ -186,6 +199,7 @@ fun BriefingWebView(
                     "UTF-8",
                     null,
                 )
+                backdropSource?.let { it.contentVersion++ }
             }
         },
     )
@@ -360,17 +374,18 @@ private fun buildIos27EditorialCss(
   }
 
   /* 3-Column KPI Strip */
-  .kpi-table { border-spacing: 8px 0 !important; margin: 0 -8px 12px -8px !important; width: calc(100% + 16px) !important; border-collapse: separate !important; }
+  .kpi-table { border-spacing: 8px 0 !important; margin: 0 -8px 12px -8px !important; width: calc(100% + 16px) !important; border-collapse: separate !important; table-layout: fixed !important; }
   .kpi-cell {
     background: $surface !important;
     border: 0.75px solid $border !important;
     border-radius: 18px !important;
-    padding: 12px 11px !important;
+    padding: 12px 10px !important;
     box-shadow: none !important;
+    vertical-align: top !important;
   }
-  .kpi-label { color: $inkMuted !important; font-size: 11px !important; font-weight: 600 !important; }
-  .kpi-value { color: $inkPrimary !important; font-size: 17px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; margin-top: 3px !important; }
-  .kpi-sub { color: $inkSubtle !important; font-size: 10.5px !important; margin-top: 3px !important; }
+  .kpi-label { color: $inkMuted !important; font-size: 11px !important; font-weight: 600 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .kpi-value { color: $inkPrimary !important; font-size: 15.5px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; margin-top: 4px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .kpi-sub { color: $inkSubtle !important; font-size: 10.5px !important; margin-top: 3px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
 
   /* Inset Grouped Highlights Card */
   .hl-card {

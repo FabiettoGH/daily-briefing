@@ -21,11 +21,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -47,6 +50,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -72,7 +76,9 @@ import com.dailybriefing.app.ui.components.ArchiveSheet
 import com.dailybriefing.app.ui.components.BriefingWebView
 import com.dailybriefing.app.ui.components.EmbeddedAudioHeaderState
 import com.dailybriefing.app.ui.components.LiquidCardShape
+import com.dailybriefing.app.ui.components.LiquidGlassBackdropSource
 import com.dailybriefing.app.ui.components.LiquidGlassContainer
+import com.dailybriefing.app.ui.components.LocalLiquidGlassBackdrop
 import com.dailybriefing.app.ui.components.PodcastPlayerBar
 import com.dailybriefing.app.ui.components.ScrollEdgeFeather
 import com.dailybriefing.app.ui.components.formatDurationBadge
@@ -137,6 +143,8 @@ private fun BriefingScreen(
 ) {
     val context = LocalContext.current
     val p = BriefingTheme.palette
+    val backdropSource = remember { LiquidGlassBackdropSource() }
+    val statusTopDp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { }
@@ -161,157 +169,163 @@ private fun BriefingScreen(
         vm.chaptersForEpisode(playback.currentEpisodeId)
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(p.canvas),
-    ) {
-        when {
-            state.isLoading && state.htmlContent.isBlank() -> {
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = 32.dp),
-                    shape = LiquidCardShape,
-                    color = p.surface,
-                    border = BorderStroke(0.75.dp, p.hairline),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+    CompositionLocalProvider(LocalLiquidGlassBackdrop provides backdropSource) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(p.canvas),
+        ) {
+            when {
+                state.isLoading && state.htmlContent.isBlank() -> {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = 32.dp),
+                        shape = LiquidCardShape,
+                        color = p.surface,
+                        border = BorderStroke(0.75.dp, p.hairline),
                     ) {
-                        CircularProgressIndicator(
-                            color = p.inkPrimary,
-                            strokeWidth = 2.5.dp,
-                            modifier = Modifier.size(30.dp),
-                        )
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Text(
-                            text = "正在加载 ${state.headerTitle}",
-                            color = p.inkPrimary,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "正在获取最新早晚报与播客内容…",
-                            color = p.inkMuted,
-                            fontSize = 12.sp,
-                        )
-                    }
-                }
-            }
-
-            state.htmlContent.isBlank() && state.errorMessage != null -> {
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = 28.dp),
-                    shape = LiquidCardShape,
-                    color = p.surface,
-                    border = BorderStroke(0.75.dp, p.hairline),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(p.warningBg),
-                            contentAlignment = Alignment.Center,
+                        Column(
+                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.WarningAmber,
-                                contentDescription = null,
-                                tint = p.warningFg,
-                                modifier = Modifier.size(22.dp),
+                            CircularProgressIndicator(
+                                color = p.inkPrimary,
+                                strokeWidth = 2.5.dp,
+                                modifier = Modifier.size(30.dp),
+                            )
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Text(
+                                text = "正在加载 ${state.headerTitle}",
+                                color = p.inkPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "正在获取最新早晚报与播客内容…",
+                                color = p.inkMuted,
+                                fontSize = 12.sp,
                             )
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = state.errorMessage ?: "加载失败",
-                            color = p.inkSecondary,
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { vm.refreshCurrent(initial = true) },
-                            shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = p.accent,
-                                contentColor = p.accentOn,
-                            ),
+                    }
+                }
+
+                state.htmlContent.isBlank() && state.errorMessage != null -> {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = 28.dp),
+                        shape = LiquidCardShape,
+                        color = p.surface,
+                        border = BorderStroke(0.75.dp, p.hairline),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
                         ) {
-                            Text("重新加载", fontWeight = FontWeight.SemiBold)
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(p.warningBg),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.WarningAmber,
+                                    contentDescription = null,
+                                    tint = p.warningFg,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = state.errorMessage ?: "加载失败",
+                                color = p.inkSecondary,
+                                fontSize = 14.sp,
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = { vm.refreshCurrent(initial = true) },
+                                shape = CircleShape,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = p.accent,
+                                    contentColor = p.accentOn,
+                                ),
+                            ) {
+                                Text("重新加载", fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
-            }
 
-            else -> {
-                val embeddedAudioState = remember(
-                    state.selectedIssueId,
-                    state.currentAudioUrl,
-                    state.currentAudioDurationSec,
-                    state.episodeProgressMap,
-                    playback.currentEpisodeId,
-                    playback.isPlaying,
-                    playback.isBuffering,
-                    playback.hasActiveEpisode,
-                ) {
-                    val hasAudio = !state.currentAudioUrl.isNullOrBlank()
-                    val isThisActive = state.selectedIssueId != null &&
-                        playback.currentEpisodeId == state.selectedIssueId
-                    val isPlayingThis = isThisActive && playback.isPlaying
-                    val isBufferingThis = isThisActive && playback.isBuffering
-                    val durBadge = formatDurationBadge(state.currentAudioDurationSec)
-                    val saved = state.selectedIssueId?.let { state.episodeProgressMap[it] }
-                    val metaLabel = when {
-                        !hasAudio -> ""
-                        isBufferingThis -> "正在加载本期音频…"
-                        isPlayingThis -> listOfNotNull("正在播放本期播客", durBadge).joinToString(" · ")
-                        saved?.completed == true -> listOfNotNull("已听完", durBadge?.let { "时长 $it" }).joinToString(" · ")
-                        saved != null && saved.positionMs >= 3_000L ->
-                            "上次听到 ${formatTimeMs(saved.positionMs)}" + (durBadge?.let { " / $it" } ?: "")
-                        durBadge != null -> "精讲播客 · 时长 $durBadge"
-                        else -> "收听本期 AI 精讲播客"
+                else -> {
+                    val embeddedAudioState = remember(
+                        state.selectedIssueId,
+                        state.currentAudioUrl,
+                        state.currentAudioDurationSec,
+                        state.episodeProgressMap,
+                        playback.currentEpisodeId,
+                        playback.isPlaying,
+                        playback.isBuffering,
+                        playback.hasActiveEpisode,
+                    ) {
+                        val hasAudio = !state.currentAudioUrl.isNullOrBlank()
+                        val isThisActive = state.selectedIssueId != null &&
+                            playback.currentEpisodeId == state.selectedIssueId
+                        val isPlayingThis = isThisActive && playback.isPlaying
+                        val isBufferingThis = isThisActive && playback.isBuffering
+                        val durBadge = formatDurationBadge(state.currentAudioDurationSec)
+                        val saved = state.selectedIssueId?.let { state.episodeProgressMap[it] }
+                        val metaLabel = when {
+                            !hasAudio -> ""
+                            isBufferingThis -> "正在加载本期音频…"
+                            isPlayingThis -> listOfNotNull("正在播放本期播客", durBadge).joinToString(" · ")
+                            saved?.completed == true -> listOfNotNull("已听完", durBadge?.let { "时长 $it" }).joinToString(" · ")
+                            saved != null && saved.positionMs >= 3_000L ->
+                                "上次听到 ${formatTimeMs(saved.positionMs)}" + (durBadge?.let { " / $it" } ?: "")
+                            durBadge != null -> "精讲播客 · 时长 $durBadge"
+                            else -> "收听本期 AI 精讲播客"
+                        }
+                        EmbeddedAudioHeaderState(
+                            hasAudio = hasAudio,
+                            isPlaying = isPlayingThis,
+                            isBuffering = isBufferingThis,
+                            metaLabel = metaLabel,
+                            dockActive = playback.hasActiveEpisode,
+                        )
                     }
-                    EmbeddedAudioHeaderState(
-                        hasAudio = hasAudio,
-                        isPlaying = isPlayingThis,
-                        isBuffering = isBufferingThis,
-                        metaLabel = metaLabel,
-                        dockActive = playback.hasActiveEpisode,
+
+                    val computedTopInsetDp = statusTopDp.value.toInt().coerceAtLeast(24) +
+                        if (!state.errorMessage.isNullOrBlank()) 112 else 64
+
+                    // Full-bleed WebView content gliding underneath top & bottom floating Liquid Glass controls
+                    BriefingWebView(
+                        htmlContent = state.htmlContent,
+                        baseUrl = state.baseUrl,
+                        renderVersion = state.renderVersion,
+                        isRefreshing = state.isRefreshing,
+                        onRefresh = { vm.refreshCurrent(initial = false) },
+                        audioHeaderState = embeddedAudioState,
+                        onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
+                        darkTheme = isDark,
+                        topInsetDp = computedTopInsetDp,
+                        bottomInsetDp = if (playback.hasActiveEpisode) 114 else 38,
+                        backdropSource = backdropSource,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
-
-                // Full-bleed WebView content gliding underneath top & bottom floating Liquid Glass controls
-                BriefingWebView(
-                    htmlContent = state.htmlContent,
-                    baseUrl = state.baseUrl,
-                    renderVersion = state.renderVersion,
-                    isRefreshing = state.isRefreshing,
-                    onRefresh = { vm.refreshCurrent(initial = false) },
-                    audioHeaderState = embeddedAudioState,
-                    onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
-                    darkTheme = isDark,
-                    topInsetDp = if (!state.errorMessage.isNullOrBlank()) 148 else 98,
-                    bottomInsetDp = if (playback.hasActiveEpisode) 114 else 38,
-                    modifier = Modifier.fillMaxSize(),
-                )
             }
-        }
 
-        // Gentle Top Scroll Edge Feathering (prevents text-on-text clutter)
-        ScrollEdgeFeather(
-            top = true,
-            height = 108.dp,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
+            // Focused Top Scroll Edge Feather behind status bar so clock/battery stay legible
+            // while floating Liquid Glass capsules below refract full-contrast scrolling cards
+            ScrollEdgeFeather(
+                top = true,
+                height = (statusTopDp + 18.dp).coerceAtLeast(48.dp),
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
 
         // Floating iOS 27 Liquid Glass Top Navigation Layer
         Column(
@@ -517,6 +531,7 @@ private fun BriefingScreen(
             onCycleSpeed = { vm.cycleAudioSpeed() },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
+        }
     }
 
     if (showArchiveSheet) {
