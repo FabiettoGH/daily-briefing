@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -50,7 +51,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -75,13 +75,14 @@ import com.dailybriefing.app.notification.BriefingNotifier
 import com.dailybriefing.app.ui.components.ArchiveSheet
 import com.dailybriefing.app.ui.components.BriefingWebView
 import com.dailybriefing.app.ui.components.EmbeddedAudioHeaderState
+import com.dailybriefing.app.ui.components.ExpandedPodcastPlayerSheet
 import com.dailybriefing.app.ui.components.LiquidCardShape
-import com.dailybriefing.app.ui.components.LiquidGlassBackdropSource
 import com.dailybriefing.app.ui.components.LiquidGlassContainer
-import com.dailybriefing.app.ui.components.LocalLiquidGlassBackdrop
 import com.dailybriefing.app.ui.components.PodcastPlayerBar
 import com.dailybriefing.app.ui.components.ScrollEdgeFeather
+import com.dailybriefing.app.ui.components.WebDockPlayerState
 import com.dailybriefing.app.ui.components.formatDurationBadge
+import com.dailybriefing.app.ui.components.formatSpeed
 import com.dailybriefing.app.ui.components.formatTimeMs
 import com.dailybriefing.app.ui.theme.BriefingTheme
 import com.dailybriefing.app.ui.theme.DailyBriefingTheme
@@ -143,8 +144,8 @@ private fun BriefingScreen(
 ) {
     val context = LocalContext.current
     val p = BriefingTheme.palette
-    val backdropSource = remember { LiquidGlassBackdropSource() }
     val statusTopDp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottomDp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { }
@@ -164,184 +165,231 @@ private fun BriefingScreen(
     val state by vm.uiState.collectAsStateWithLifecycle()
     val playback by vm.playbackState.collectAsStateWithLifecycle()
     var showArchiveSheet by remember { mutableStateOf(false) }
+    var showExpandedPlayer by remember { mutableStateOf(false) }
 
     val activeChapters = remember(playback.currentEpisodeId, state.archiveItems, state.currentAudioChapters) {
         vm.chaptersForEpisode(playback.currentEpisodeId)
     }
 
-    CompositionLocalProvider(LocalLiquidGlassBackdrop provides backdropSource) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(p.canvas),
-        ) {
-            when {
-                state.isLoading && state.htmlContent.isBlank() -> {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(horizontal = 32.dp),
-                        shape = LiquidCardShape,
-                        color = p.surface,
-                        border = BorderStroke(0.75.dp, p.hairline),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            CircularProgressIndicator(
-                                color = p.inkPrimary,
-                                strokeWidth = 2.5.dp,
-                                modifier = Modifier.size(30.dp),
-                            )
-                            Spacer(modifier = Modifier.height(14.dp))
-                            Text(
-                                text = "正在加载 ${state.headerTitle}",
-                                color = p.inkPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "正在获取最新早晚报与播客内容…",
-                                color = p.inkMuted,
-                                fontSize = 12.sp,
-                            )
-                        }
-                    }
-                }
+    val isCurrentActive = state.selectedIssueId != null && playback.currentEpisodeId == state.selectedIssueId
+    val effectiveDurationMs = playback.durationMs.coerceAtLeast(
+        if (isCurrentActive) (state.currentAudioDurationSec ?: 0) * 1000L else 0L
+    )
+    val currentChapter = remember(activeChapters, playback.positionMs) {
+        if (activeChapters.isEmpty()) null
+        else {
+            val sec = (playback.positionMs / 1000L).toInt()
+            activeChapters.lastOrNull { sec >= it.startSec } ?: activeChapters.first()
+        }
+    }
 
-                state.htmlContent.isBlank() && state.errorMessage != null -> {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(horizontal = 28.dp),
-                        shape = LiquidCardShape,
-                        color = p.surface,
-                        border = BorderStroke(0.75.dp, p.hairline),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(p.warningBg),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.WarningAmber,
-                                    contentDescription = null,
-                                    tint = p.warningFg,
-                                    modifier = Modifier.size(22.dp),
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = state.errorMessage ?: "加载失败",
-                                color = p.inkSecondary,
-                                fontSize = 14.sp,
-                                textAlign = TextAlign.Center,
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(
-                                onClick = { vm.refreshCurrent(initial = true) },
-                                shape = CircleShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = p.accent,
-                                    contentColor = p.accentOn,
-                                ),
-                            ) {
-                                Text("重新加载", fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                    }
-                }
+    val shortSub = state.headerSubtitle
+        .substringBefore("·")
+        .trim()
+        .removePrefix("2026-")
+        .removePrefix("2025-")
+    val pillText = if (shortSub.isNotBlank() && shortSub.length <= 10) {
+        "${state.headerTitle} · $shortSub"
+    } else {
+        state.headerTitle
+    }
 
-                else -> {
-                    val embeddedAudioState = remember(
-                        state.selectedIssueId,
-                        state.currentAudioUrl,
-                        state.currentAudioDurationSec,
-                        state.episodeProgressMap,
-                        playback.currentEpisodeId,
-                        playback.isPlaying,
-                        playback.isBuffering,
-                        playback.hasActiveEpisode,
+    val hasWebContent = state.htmlContent.isNotBlank()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(p.canvas),
+    ) {
+        when {
+            state.isLoading && !hasWebContent -> {
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 32.dp),
+                    shape = LiquidCardShape,
+                    color = p.surface,
+                    border = BorderStroke(0.75.dp, p.hairline),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        val hasAudio = !state.currentAudioUrl.isNullOrBlank()
-                        val isThisActive = state.selectedIssueId != null &&
-                            playback.currentEpisodeId == state.selectedIssueId
-                        val isPlayingThis = isThisActive && playback.isPlaying
-                        val isBufferingThis = isThisActive && playback.isBuffering
-                        val durBadge = formatDurationBadge(state.currentAudioDurationSec)
-                        val saved = state.selectedIssueId?.let { state.episodeProgressMap[it] }
-                        val metaLabel = when {
-                            !hasAudio -> ""
-                            isBufferingThis -> "正在加载本期音频…"
-                            isPlayingThis -> listOfNotNull("正在播放本期播客", durBadge).joinToString(" · ")
-                            saved?.completed == true -> listOfNotNull("已听完", durBadge?.let { "时长 $it" }).joinToString(" · ")
-                            saved != null && saved.positionMs >= 3_000L ->
-                                "上次听到 ${formatTimeMs(saved.positionMs)}" + (durBadge?.let { " / $it" } ?: "")
-                            durBadge != null -> "精讲播客 · 时长 $durBadge"
-                            else -> "收听本期 AI 精讲播客"
-                        }
-                        EmbeddedAudioHeaderState(
-                            hasAudio = hasAudio,
-                            isPlaying = isPlayingThis,
-                            isBuffering = isBufferingThis,
-                            metaLabel = metaLabel,
-                            dockActive = playback.hasActiveEpisode,
+                        CircularProgressIndicator(
+                            color = p.inkPrimary,
+                            strokeWidth = 2.5.dp,
+                            modifier = Modifier.size(30.dp),
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text(
+                            text = "正在加载 ${state.headerTitle}",
+                            color = p.inkPrimary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "正在获取最新早晚报与播客内容…",
+                            color = p.inkMuted,
+                            fontSize = 12.sp,
                         )
                     }
-
-                    val computedTopInsetDp = statusTopDp.value.toInt().coerceAtLeast(24) +
-                        if (!state.errorMessage.isNullOrBlank()) 112 else 64
-
-                    // Full-bleed WebView content gliding underneath top & bottom floating Liquid Glass controls
-                    BriefingWebView(
-                        htmlContent = state.htmlContent,
-                        baseUrl = state.baseUrl,
-                        renderVersion = state.renderVersion,
-                        isRefreshing = state.isRefreshing,
-                        onRefresh = { vm.refreshCurrent(initial = false) },
-                        audioHeaderState = embeddedAudioState,
-                        onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
-                        darkTheme = isDark,
-                        topInsetDp = computedTopInsetDp,
-                        bottomInsetDp = if (playback.hasActiveEpisode) 114 else 38,
-                        backdropSource = backdropSource,
-                        modifier = Modifier.fillMaxSize(),
-                    )
                 }
             }
 
-            // Focused Top Scroll Edge Feather behind status bar so clock/battery stay legible
-            // while floating Liquid Glass capsules below refract full-contrast scrolling cards
+            !hasWebContent && state.errorMessage != null -> {
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 28.dp),
+                    shape = LiquidCardShape,
+                    color = p.surface,
+                    border = BorderStroke(0.75.dp, p.hairline),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(p.warningBg),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.WarningAmber,
+                                contentDescription = null,
+                                tint = p.warningFg,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = state.errorMessage ?: "加载失败",
+                            color = p.inkSecondary,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(
+                            onClick = { vm.refreshCurrent(initial = true) },
+                            shape = CircleShape,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = p.accent,
+                                contentColor = p.accentOn,
+                            ),
+                        ) {
+                            Text("重新加载", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+
+            else -> {
+                val embeddedAudioState = remember(
+                    state.selectedIssueId,
+                    state.currentAudioUrl,
+                    state.currentAudioDurationSec,
+                    state.episodeProgressMap,
+                    playback.currentEpisodeId,
+                    playback.isPlaying,
+                    playback.isBuffering,
+                    playback.hasActiveEpisode,
+                ) {
+                    val hasAudio = !state.currentAudioUrl.isNullOrBlank()
+                    val isThisActive = state.selectedIssueId != null &&
+                        playback.currentEpisodeId == state.selectedIssueId
+                    val isPlayingThis = isThisActive && playback.isPlaying
+                    val isBufferingThis = isThisActive && playback.isBuffering
+                    val durBadge = formatDurationBadge(state.currentAudioDurationSec)
+                    val saved = state.selectedIssueId?.let { state.episodeProgressMap[it] }
+                    val metaLabel = when {
+                        !hasAudio -> ""
+                        isBufferingThis -> "正在加载本期音频…"
+                        isPlayingThis -> listOfNotNull("正在播放本期播客", durBadge).joinToString(" · ")
+                        saved?.completed == true -> listOfNotNull("已听完", durBadge?.let { "时长 $it" }).joinToString(" · ")
+                        saved != null && saved.positionMs >= 3_000L ->
+                            "上次听到 ${formatTimeMs(saved.positionMs)}" + (durBadge?.let { " / $it" } ?: "")
+                        durBadge != null -> "精讲播客 · 时长 $durBadge"
+                        else -> "收听本期 AI 精讲播客"
+                    }
+                    EmbeddedAudioHeaderState(
+                        hasAudio = hasAudio,
+                        isPlaying = isPlayingThis,
+                        isBuffering = isBufferingThis,
+                        metaLabel = metaLabel,
+                        dockActive = playback.hasActiveEpisode,
+                    )
+                }
+
+                val dockProgress = if (effectiveDurationMs > 0L) {
+                    (playback.positionMs.toFloat() / effectiveDurationMs.toFloat()).coerceIn(0f, 1f)
+                } else {
+                    0f
+                }
+                val dockTitle = if (currentChapter != null) {
+                    "${currentChapter.title} · ${playback.currentTitle.ifBlank { state.currentIssueFullTitle }}"
+                } else {
+                    playback.currentTitle.ifBlank { state.currentIssueFullTitle }
+                }
+                val dockState = WebDockPlayerState(
+                    hasActive = playback.hasActiveEpisode,
+                    title = dockTitle,
+                    timeText = formatTimeMs(playback.positionMs),
+                    progressPct = dockProgress,
+                    speedText = formatSpeed(playback.playbackSpeed),
+                    isPlaying = playback.isPlaying,
+                    isBuffering = playback.isBuffering,
+                    showSwitchBtn = !isCurrentActive && !state.currentAudioUrl.isNullOrBlank(),
+                    errorText = playback.errorMessage,
+                )
+
+                val bannerExtraTopDp = if (!state.errorMessage.isNullOrBlank()) 56 else 0
+
+                // Full-bleed WebView with native 120fps Chromium backdrop-filter Liquid Glass chrome
+                BriefingWebView(
+                    htmlContent = state.htmlContent,
+                    baseUrl = state.baseUrl,
+                    renderVersion = state.renderVersion,
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = { vm.refreshCurrent(initial = false) },
+                    audioHeaderState = embeddedAudioState,
+                    onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
+                    darkTheme = isDark,
+                    navPillText = pillText,
+                    statusTopDp = statusTopDp.value.toInt(),
+                    navBottomDp = navBottomDp.value.toInt(),
+                    bannerExtraTopDp = bannerExtraTopDp,
+                    dockState = dockState,
+                    onToggleTheme = onToggleTheme,
+                    onOpenArchive = { showArchiveSheet = true },
+                    onExpandPlayer = { showExpandedPlayer = true },
+                    onTogglePlay = { vm.toggleActiveOrPlayCurrentAudio() },
+                    onCycleSpeed = { vm.cycleAudioSpeed() },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+
+        // Native Compose fallback floating top bar ONLY when WebView has no HTML loaded yet
+        if (!hasWebContent) {
             ScrollEdgeFeather(
                 top = true,
                 height = (statusTopDp + 18.dp).coerceAtLeast(48.dp),
                 modifier = Modifier.align(Alignment.TopCenter),
             )
 
-        // Floating iOS 27 Liquid Glass Top Navigation Layer
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .statusBarsPadding(),
-        ) {
             Row(
                 modifier = Modifier
+                    .align(Alignment.TopCenter)
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Left Floating Crystal Edition Pill
                 LiquidGlassContainer(
                     modifier = Modifier.height(40.dp),
                     shape = CircleShape,
@@ -358,16 +406,6 @@ private fun BriefingScreen(
                                 .clip(CircleShape)
                                 .background(p.inkPrimary),
                         )
-                        val shortSub = state.headerSubtitle
-                            .substringBefore("·")
-                            .trim()
-                            .removePrefix("2026-")
-                            .removePrefix("2025-")
-                        val pillText = if (shortSub.isNotBlank() && shortSub.length <= 10) {
-                            "${state.headerTitle} · $shortSub"
-                        } else {
-                            state.headerTitle
-                        }
                         Text(
                             text = pillText,
                             fontSize = 13.sp,
@@ -379,7 +417,6 @@ private fun BriefingScreen(
                     }
                 }
 
-                // Right Grouped Floating Crystal Action Capsule ([Theme | Archive | Refresh])
                 LiquidGlassContainer(
                     modifier = Modifier.height(40.dp),
                     shape = CircleShape,
@@ -448,6 +485,32 @@ private fun BriefingScreen(
                 }
             }
 
+            if (playback.hasActiveEpisode) {
+                PodcastPlayerBar(
+                    issueTitle = state.currentIssueFullTitle,
+                    issueId = state.selectedIssueId,
+                    issueAudioUrl = state.currentAudioUrl,
+                    issueDurationSec = state.currentAudioDurationSec,
+                    activeChapters = activeChapters,
+                    playback = playback,
+                    onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
+                    onToggleActiveOrPlayCurrent = { vm.toggleActiveOrPlayCurrentAudio() },
+                    onSeekTo = { vm.seekAudioTo(it) },
+                    onSkipBy = { vm.skipAudioBy(it) },
+                    onCycleSpeed = { vm.cycleAudioSpeed() },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
+        }
+
+        // Thin refresh progress bar & floating offline warning banner below floating top capsules
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(top = 52.dp),
+        ) {
             if (state.isRefreshing) {
                 LinearProgressIndicator(
                     modifier = Modifier
@@ -460,9 +523,8 @@ private fun BriefingScreen(
                 )
             }
 
-            // Floating compact offline/error banner
             val bannerError = state.errorMessage
-            if (!bannerError.isNullOrBlank() && state.htmlContent.isNotBlank()) {
+            if (!bannerError.isNullOrBlank() && hasWebContent) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = p.warningBg,
@@ -515,23 +577,6 @@ private fun BriefingScreen(
                 }
             }
         }
-
-        // Floating Dual-Piece Liquid Glass Bottom Podcast Dock
-        PodcastPlayerBar(
-            issueTitle = state.currentIssueFullTitle,
-            issueId = state.selectedIssueId,
-            issueAudioUrl = state.currentAudioUrl,
-            issueDurationSec = state.currentAudioDurationSec,
-            activeChapters = activeChapters,
-            playback = playback,
-            onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
-            onToggleActiveOrPlayCurrent = { vm.toggleActiveOrPlayCurrentAudio() },
-            onSeekTo = { vm.seekAudioTo(it) },
-            onSkipBy = { vm.skipAudioBy(it) },
-            onCycleSpeed = { vm.cycleAudioSpeed() },
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
-        }
     }
 
     if (showArchiveSheet) {
@@ -549,6 +594,23 @@ private fun BriefingScreen(
                 vm.playArchiveAudio(item)
             },
             onDismiss = { showArchiveSheet = false },
+        )
+    }
+
+    if (showExpandedPlayer && playback.hasActiveEpisode) {
+        ExpandedPodcastPlayerSheet(
+            issueTitle = state.currentIssueFullTitle,
+            isCurrentActive = isCurrentActive,
+            hasCurrentIssueAudio = !state.currentAudioUrl.isNullOrBlank(),
+            effectiveDurationMs = effectiveDurationMs,
+            activeChapters = activeChapters,
+            playback = playback,
+            onPlayCurrentIssue = { vm.playCurrentIssueAudio() },
+            onTogglePlay = { vm.toggleActiveOrPlayCurrentAudio() },
+            onSeekTo = { vm.seekAudioTo(it) },
+            onSkipBy = { vm.skipAudioBy(it) },
+            onCycleSpeed = { vm.cycleAudioSpeed() },
+            onDismiss = { showExpandedPlayer = false },
         )
     }
 }

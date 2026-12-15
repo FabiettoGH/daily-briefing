@@ -1,33 +1,15 @@
 package com.dailybriefing.app.ui.components
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.graphics.Canvas
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.Outline
-import android.graphics.RenderEffect
-import android.graphics.RenderNode
-import android.graphics.RuntimeShader
-import android.graphics.Shader
-import android.os.Build
-import android.view.View
-import android.view.ViewOutlineProvider
-import android.view.ViewTreeObserver
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,88 +22,46 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.dailybriefing.app.ui.theme.BriefingTheme
 
-@Stable
-class LiquidGlassBackdropSource {
-    var contentView: View? = null
-    var scrollProvider: (() -> Int)? = null
-    var contentVersion: Int = 0
-}
-
-val LocalLiquidGlassBackdrop = compositionLocalOf<LiquidGlassBackdropSource?> { null }
-
 /**
- * Pure colorless iOS 27 Liquid Glass container backed by real GPU hardware backdrop blur
- * (Android 12+ RenderNode + RenderEffect.createBlurEffect) and AGSL RuntimeShader
- * convex edge refraction (Android 13+ API 33+).
+ * Pure colorless iOS 27 Liquid Glass Compose container for native Compose surfaces
+ * (modals, sheets, loading/error states). Zero WebView RenderNode capture so it never flickers,
+ * and respects wrap-content width cleanly.
  */
 @Composable
 fun LiquidGlassContainer(
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
     cornerRadiusHint: Dp = 999.dp,
-    elevation: Dp = 14.dp,
-    enableLiveBackdrop: Boolean = true,
+    elevation: Dp = 10.dp,
     onClick: (() -> Unit)? = null,
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val p = BriefingTheme.palette
-    val backdropSource = LocalLiquidGlassBackdrop.current
-    val hasLiveHardwareBlur = enableLiveBackdrop &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-        backdropSource?.contentView != null
 
-    val density = LocalDensity.current
-    val cornerRadiusPx = with(density) {
-        if (cornerRadiusHint >= 500.dp) -1f else cornerRadiusHint.toPx()
-    }
-    val blurRadiusPx = with(density) { 6.5.dp.toPx() }
-
-    // 0% Ultra-Clear Crystal Liquid Glass tint: minimal milkiness so the crisp
-    // 6.5dp GPU blur + AGSL convex bevel lensing shines through like pure water.
-    val fillBrush = if (hasLiveHardwareBlur) {
-        if (p.isDark) {
-            Brush.verticalGradient(
-                0.0f to Color(0x36FFFFFF),
-                0.35f to Color(0x281A1C22),
-                0.74f to Color(0x22101218),
-                1.0f to Color(0x30282B34),
-            )
-        } else {
-            Brush.verticalGradient(
-                0.0f to Color(0x5CFFFFFF),
-                0.38f to Color(0x29FFFFFF),
-                0.72f to Color(0x18FFFFFF),
-                1.0f to Color(0x4DFFFFFF),
-            )
-        }
-    } else {
-        Brush.verticalGradient(
-            0.0f to p.glassFillTop,
-            0.45f to p.glassFillMid,
-            1.0f to p.glassFillBottom,
-        )
-    }
+    val fillBrush = Brush.verticalGradient(
+        0.0f to p.glassFillTop,
+        0.45f to p.glassFillMid,
+        1.0f to p.glassFillBottom,
+    )
 
     val bevelBrush = Brush.linearGradient(
         colors = listOf(
-            if (p.isDark) Color(0xB8FFFFFF) else Color(0xFFFFFFFF),
-            p.glassInnerTopRim.copy(alpha = if (p.isDark) 0.22f else 0.42f),
-            if (p.isDark) Color(0x0DFFFFFF) else Color(0x12000000),
-            p.glassInnerBottomRim.copy(alpha = if (p.isDark) 0.24f else 0.46f),
-            if (p.isDark) Color(0x88FFFFFF) else Color(0xF5FFFFFF),
+            p.glassInnerTopRim,
+            p.glassInnerTopRim.copy(alpha = if (p.isDark) 0.16f else 0.36f),
+            if (p.isDark) Color(0x0AFFFFFF) else Color(0x0E000000),
+            p.glassInnerBottomRim.copy(alpha = if (p.isDark) 0.18f else 0.42f),
+            p.glassInnerBottomRim,
         ),
     )
 
     val topLipGloss = Brush.verticalGradient(
         colors = listOf(
-            if (p.isDark) Color(0x3AFFFFFF) else Color(0x96FFFFFF),
+            if (p.isDark) Color(0x28FFFFFF) else Color(0x70FFFFFF),
             Color.Transparent,
         ),
     )
@@ -135,352 +75,41 @@ fun LiquidGlassContainer(
                 spotColor = p.glassShadow,
             )
             .clip(shape)
+            .background(fillBrush)
+            .border(width = 0.75.dp, color = p.glassOuterRim, shape = shape)
+            .drawWithContent {
+                drawContent()
+                val inset = 1.dp.toPx()
+                val radiusPx = if (cornerRadiusHint >= 500.dp) {
+                    minOf(size.width, size.height) / 2f
+                } else {
+                    cornerRadiusHint.toPx()
+                }
+                drawRoundRect(
+                    brush = bevelBrush,
+                    topLeft = Offset(inset, inset),
+                    size = Size(size.width - inset * 2f, size.height - inset * 2f),
+                    cornerRadius = CornerRadius(
+                        (radiusPx - inset).coerceAtLeast(0f),
+                        (radiusPx - inset).coerceAtLeast(0f),
+                    ),
+                    style = Stroke(width = 1.35.dp.toPx()),
+                )
+                val glossHeight = (size.height * 0.28f).coerceAtLeast(4f)
+                val horizPad = size.width * 0.08f
+                drawRoundRect(
+                    brush = topLipGloss,
+                    topLeft = Offset(horizPad, inset),
+                    size = Size((size.width - horizPad * 2f).coerceAtLeast(0f), glossHeight),
+                    cornerRadius = CornerRadius(radiusPx, radiusPx),
+                )
+            }
             .let { base -> if (onClick != null) base.clickable(onClick = onClick) else base },
         contentAlignment = contentAlignment,
-    ) {
-        // Real GPU backdrop blur + AGSL edge lensing layer (API 31+ / 33+)
-        if (hasLiveHardwareBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            AndroidView(
-                modifier = Modifier.matchParentSize(),
-                factory = { ctx ->
-                    RealBackdropBlurView(ctx).apply {
-                        configure(
-                            source = backdropSource,
-                            blurRadiusPx = blurRadiusPx,
-                            cornerRadiusPx = cornerRadiusPx,
-                            isDark = p.isDark,
-                        )
-                    }
-                },
-                update = { view ->
-                    view.configure(
-                        source = backdropSource,
-                        blurRadiusPx = blurRadiusPx,
-                        cornerRadiusPx = cornerRadiusPx,
-                        isDark = p.isDark,
-                    )
-                },
-            )
-        }
-
-        // Specular glass tint + dual caustic bevel rim + child controls
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(fillBrush)
-                .border(width = 0.75.dp, color = p.glassOuterRim, shape = shape)
-                .drawWithContent {
-                    drawContent()
-                    val inset = 1.dp.toPx()
-                    val radiusPx = if (cornerRadiusHint >= 500.dp) {
-                        minOf(size.width, size.height) / 2f
-                    } else {
-                        cornerRadiusHint.toPx()
-                    }
-                    // Inner curved caustic bevel ring (top + bottom specular edges)
-                    drawRoundRect(
-                        brush = bevelBrush,
-                        topLeft = Offset(inset, inset),
-                        size = Size(size.width - inset * 2f, size.height - inset * 2f),
-                        cornerRadius = CornerRadius(
-                            (radiusPx - inset).coerceAtLeast(0f),
-                            (radiusPx - inset).coerceAtLeast(0f),
-                        ),
-                        style = Stroke(width = 1.4.dp.toPx()),
-                    )
-                    // Crisp top convex light-entry sheen
-                    val glossHeight = (size.height * 0.28f).coerceAtLeast(4f)
-                    val horizPad = size.width * 0.08f
-                    drawRoundRect(
-                        brush = topLipGloss,
-                        topLeft = Offset(horizPad, inset),
-                        size = Size((size.width - horizPad * 2f).coerceAtLeast(0f), glossHeight),
-                        cornerRadius = CornerRadius(radiusPx, radiusPx),
-                    )
-                },
-            contentAlignment = contentAlignment,
-            content = content,
-        )
-    }
+        content = content,
+    )
 }
 
-/**
- * Hardware-accelerated live backdrop blur + AGSL Liquid Glass refraction view.
- * Draws the sibling contentView (SwipeRefreshLayout/WebView) into a private RenderNode
- * with chained RenderEffects (Gaussian blur + AGSL rounded-pill optical lensing on API 33+).
- * Uses scroll/position/version dirty tracking so idle CPU/GPU cost is zero.
- */
-@RequiresApi(Build.VERSION_CODES.S)
-@SuppressLint("ViewConstructor")
-private class RealBackdropBlurView(context: Context) : View(context) {
-
-    private val blurNode = RenderNode("DailyBriefingLiquidGlass")
-    private val selfLoc = IntArray(2)
-    private val srcLoc = IntArray(2)
-
-    private var source: LiquidGlassBackdropSource? = null
-    private var blurRadiusPx: Float = 36f
-    private var cornerRadiusPx: Float = -1f
-    private var isDark: Boolean = false
-
-    private var lastScrollY: Int = Int.MIN_VALUE
-    private var lastVersion: Int = Int.MIN_VALUE
-    private var lastSelfX: Int = Int.MIN_VALUE
-    private var lastSelfY: Int = Int.MIN_VALUE
-    private var lastEffectWidth: Int = -1
-    private var lastEffectHeight: Int = -1
-    private var lastEffectDark: Boolean = false
-    private var isRecording: Boolean = false
-    private var forceNextCapture: Boolean = true
-
-    private val preDrawListener = ViewTreeObserver.OnPreDrawListener {
-        val src = source ?: return@OnPreDrawListener true
-        val content = src.contentView ?: return@OnPreDrawListener true
-        if (!isAttachedToWindow || !content.isAttachedToWindow || width <= 0 || height <= 0) {
-            return@OnPreDrawListener true
-        }
-        val currentScroll = src.scrollProvider?.invoke() ?: content.scrollY
-        getLocationInWindow(selfLoc)
-        val dirty = forceNextCapture ||
-            currentScroll != lastScrollY ||
-            src.contentVersion != lastVersion ||
-            selfLoc[0] != lastSelfX ||
-            selfLoc[1] != lastSelfY
-        if (dirty) {
-            lastScrollY = currentScroll
-            lastVersion = src.contentVersion
-            lastSelfX = selfLoc[0]
-            lastSelfY = selfLoc[1]
-            forceNextCapture = false
-            invalidate()
-        }
-        true
-    }
-
-    init {
-        setWillNotDraw(false)
-        clipToOutline = true
-        outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                val r = if (cornerRadiusPx < 0f) {
-                    minOf(view.width, view.height) / 2f
-                } else {
-                    cornerRadiusPx.coerceAtMost(minOf(view.width, view.height) / 2f)
-                }
-                outline.setRoundRect(0, 0, view.width, view.height, r)
-            }
-        }
-    }
-
-    fun configure(
-        source: LiquidGlassBackdropSource?,
-        blurRadiusPx: Float,
-        cornerRadiusPx: Float,
-        isDark: Boolean,
-    ) {
-        val changed = this.source != source ||
-            this.blurRadiusPx != blurRadiusPx ||
-            this.cornerRadiusPx != cornerRadiusPx ||
-            this.isDark != isDark
-        this.source = source
-        this.blurRadiusPx = blurRadiusPx
-        this.cornerRadiusPx = cornerRadiusPx
-        this.isDark = isDark
-        if (changed) {
-            lastEffectWidth = -1
-            forceNextCapture = true
-            invalidateOutline()
-            invalidate()
-        }
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        forceNextCapture = true
-        viewTreeObserver.addOnPreDrawListener(preDrawListener)
-        // Capture once after initial WebView paint finishes
-        postDelayed({
-            forceNextCapture = true
-            invalidate()
-        }, 180L)
-    }
-
-    override fun onDetachedFromWindow() {
-        if (viewTreeObserver.isAlive) {
-            viewTreeObserver.removeOnPreDrawListener(preDrawListener)
-        }
-        blurNode.discardDisplayList()
-        super.onDetachedFromWindow()
-    }
-
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        lastEffectWidth = -1
-        forceNextCapture = true
-        invalidateOutline()
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        if (!canvas.isHardwareAccelerated || isRecording) return
-        val content = source?.contentView ?: return
-        if (!content.isAttachedToWindow || width <= 0 || height <= 0) return
-        if (content.windowId != windowId) return
-
-        getLocationInWindow(selfLoc)
-        content.getLocationInWindow(srcLoc)
-        val dx = (selfLoc[0] - srcLoc[0]).toFloat()
-        val dy = (selfLoc[1] - srcLoc[1]).toFloat()
-
-        ensureRenderEffect()
-
-        isRecording = true
-        try {
-            blurNode.setPosition(0, 0, width, height)
-            val rc = blurNode.beginRecording(width, height)
-            try {
-                rc.translate(-dx, -dy)
-                content.draw(rc)
-            } finally {
-                blurNode.endRecording()
-            }
-            canvas.drawRenderNode(blurNode)
-        } catch (_: Throwable) {
-            // Gracefully fall back to translucent tint layer on rare OEM canvas quirks
-        } finally {
-            isRecording = false
-        }
-    }
-
-    private fun ensureRenderEffect() {
-        if (lastEffectWidth == width && lastEffectHeight == height && lastEffectDark == isDark) {
-            return
-        }
-        lastEffectWidth = width
-        lastEffectHeight = height
-        lastEffectDark = isDark
-
-        val blur = RenderEffect.createBlurEffect(
-            blurRadiusPx,
-            blurRadiusPx,
-            Shader.TileMode.MIRROR,
-        )
-
-        val effect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            runCatching {
-                buildLiquidGlassAgslEffect(
-                    width = width.toFloat(),
-                    height = height.toFloat(),
-                    cornerRadius = if (cornerRadiusPx < 0f) {
-                        minOf(width, height) / 2f
-                    } else {
-                        cornerRadiusPx.coerceAtMost(minOf(width, height) / 2f)
-                    },
-                    isDark = isDark,
-                    baseBlur = blur,
-                )
-            }.getOrElse {
-                buildColorBoostedBlur(blur)
-            }
-        } else {
-            buildColorBoostedBlur(blur)
-        }
-
-        blurNode.setRenderEffect(effect)
-    }
-
-    private fun buildColorBoostedBlur(blur: RenderEffect): RenderEffect {
-        val cm = ColorMatrix().apply { setSaturation(1.38f) }
-        val colorEffect = RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(cm))
-        return RenderEffect.createChainEffect(colorEffect, blur)
-    }
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun buildLiquidGlassAgslEffect(
-        width: Float,
-        height: Float,
-        cornerRadius: Float,
-        isDark: Boolean,
-        baseBlur: RenderEffect,
-    ): RenderEffect {
-        val shader = RuntimeShader(LIQUID_GLASS_AGSL)
-        shader.setFloatUniform("uSize", width.coerceAtLeast(1f), height.coerceAtLeast(1f))
-        shader.setFloatUniform("uRadius", cornerRadius.coerceAtLeast(1f))
-        shader.setFloatUniform("uRefractPx", (minOf(width, height) * 0.22f).coerceIn(9f, 26f))
-        shader.setFloatUniform("uIsDark", if (isDark) 1.0f else 0.0f)
-        val refractEffect = RenderEffect.createRuntimeShaderEffect(shader, "uContent")
-        return RenderEffect.createChainEffect(refractEffect, baseBlur)
-    }
-
-    companion object {
-        // 0% Ultra-Clear optical Liquid Glass AGSL shader:
-        // - Exact rounded-box SDF for pill/circle geometry
-        // - Pronounced convex edge refraction pulling & curving background lines near the glass bevel
-        // - Crisp colorless optical contrast + bright top/bottom internal Fresnel reflection
-        private const val LIQUID_GLASS_AGSL = """
-            uniform shader uContent;
-            uniform float2 uSize;
-            uniform float uRadius;
-            uniform float uRefractPx;
-            uniform float uIsDark;
-
-            float sdRoundBox(float2 p, float2 b, float r) {
-                float2 q = abs(p) - b + float2(r);
-                return length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - r;
-            }
-
-            half4 main(float2 fragCoord) {
-                float2 halfSize = uSize * 0.5;
-                float2 p = fragCoord - halfSize;
-                float r = min(uRadius, min(halfSize.x, halfSize.y));
-                float d = sdRoundBox(p, halfSize, r);
-
-                float bevelWidth = max(min(uSize.x, uSize.y) * 0.40, 10.0);
-                float t = clamp(1.0 - (-d / bevelWidth), 0.0, 1.0);
-                float lens = t * t * (3.0 - 2.0 * t);
-
-                float eps = 1.5;
-                float gx = sdRoundBox(p + float2(eps, 0.0), halfSize, r) - sdRoundBox(p - float2(eps, 0.0), halfSize, r);
-                float gy = sdRoundBox(p + float2(0.0, eps), halfSize, r) - sdRoundBox(p - float2(0.0, eps), halfSize, r);
-                float2 grad = float2(gx, gy);
-                float gLen = max(length(grad), 0.0001);
-                float2 normal = grad / gLen;
-
-                // Convex crystal lensing along the perimeter bevel
-                float2 sampleCoord = fragCoord - normal * (lens * uRefractPx);
-                sampleCoord = clamp(sampleCoord, float2(0.5), uSize - float2(0.5));
-
-                // Subtle colorless crystal edge dispersion (1.5px micro-prismatic sparkle at outer rim)
-                float disp = lens * lens * 1.5;
-                half rCh = uContent.eval(clamp(sampleCoord - normal * disp, float2(0.5), uSize - float2(0.5))).r;
-                half gCh = uContent.eval(sampleCoord).g;
-                half bCh = uContent.eval(clamp(sampleCoord + normal * disp, float2(0.5), uSize - float2(0.5))).b;
-                half3 rgb = half3(rCh, gCh, bCh);
-
-                // Crisp crystal contrast & saturation lift
-                half luma = dot(rgb, half3(0.299, 0.587, 0.114));
-                rgb = mix(half3(luma), rgb, half(1.30));
-                if (uIsDark > 0.5) {
-                    rgb = clamp(rgb * half(1.08) + half3(0.02), half3(0.0), half3(1.0));
-                } else {
-                    rgb = clamp(rgb * half(1.06) + half3(0.025), half3(0.0), half3(1.0));
-                }
-
-                // Bright dual-sided Fresnel caustic reflection (top entry + bottom internal bounce)
-                float topGlow = pow(clamp(-normal.y, 0.0, 1.0), 1.8) * lens;
-                float botGlow = pow(clamp(normal.y, 0.0, 1.0), 1.8) * lens;
-                float specAmt = (uIsDark > 0.5) ? (topGlow * 0.32 + botGlow * 0.18) : (topGlow * 0.40 + botGlow * 0.28);
-                rgb = clamp(rgb + half3(specAmt), half3(0.0), half3(1.0));
-
-                return half4(rgb, half(1.0));
-            }
-        """
-    }
-}
-
-/**
- * Ultra-subtle iOS 27 Scroll Edge Feathering gradient placed right behind the status bar
- * and bottom gesture handle so system icons stay readable while floating Liquid Glass stays vivid.
- */
 @Composable
 fun ScrollEdgeFeather(
     top: Boolean,

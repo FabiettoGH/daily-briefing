@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.view.ViewGroup
+import java.util.Locale
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -31,6 +32,18 @@ data class EmbeddedAudioHeaderState(
     val dockActive: Boolean = false,
 )
 
+data class WebDockPlayerState(
+    val hasActive: Boolean = false,
+    val title: String = "",
+    val timeText: String = "00:00",
+    val progressPct: Float = 0f,
+    val speedText: String = "1.0x",
+    val isPlaying: Boolean = false,
+    val isBuffering: Boolean = false,
+    val showSwitchBtn: Boolean = false,
+    val errorText: String? = null,
+)
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun BriefingWebView(
@@ -42,15 +55,24 @@ fun BriefingWebView(
     audioHeaderState: EmbeddedAudioHeaderState = EmbeddedAudioHeaderState(),
     onPlayCurrentIssue: () -> Unit = {},
     darkTheme: Boolean = false,
-    topInsetDp: Int = 104,
-    bottomInsetDp: Int = 36,
-    backdropSource: LiquidGlassBackdropSource? = null,
+    navPillText: String = "每日简报",
+    statusTopDp: Int = 36,
+    navBottomDp: Int = 24,
+    bannerExtraTopDp: Int = 0,
+    dockState: WebDockPlayerState = WebDockPlayerState(),
+    onToggleTheme: () -> Unit = {},
+    onOpenArchive: () -> Unit = {},
+    onExpandPlayer: () -> Unit = {},
+    onTogglePlay: () -> Unit = {},
+    onCycleSpeed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val refreshOffsetStartPx = remember(density, topInsetDp) {
-        with(density) { (topInsetDp - 12).coerceAtLeast(48).dp.roundToPx() }
+    val safeStatusTopDp = statusTopDp.coerceAtLeast(24)
+    val safeNavBottomDp = navBottomDp.coerceAtLeast(16)
+    val refreshOffsetStartPx = remember(density, safeStatusTopDp) {
+        with(density) { (safeStatusTopDp + 52).dp.roundToPx() }
     }
     val refreshOffsetEndPx = remember(density, refreshOffsetStartPx) {
         refreshOffsetStartPx + with(density) { 56.dp.roundToPx() }
@@ -58,9 +80,18 @@ fun BriefingWebView(
     val baseUri = remember(baseUrl) { Uri.parse(baseUrl) }
     val currentOnRefresh by rememberUpdatedState(onRefresh)
     val currentOnPlay by rememberUpdatedState(onPlayCurrentIssue)
+    val currentOnToggleTheme by rememberUpdatedState(onToggleTheme)
+    val currentOnOpenArchive by rememberUpdatedState(onOpenArchive)
+    val currentOnExpandPlayer by rememberUpdatedState(onExpandPlayer)
+    val currentOnTogglePlay by rememberUpdatedState(onTogglePlay)
+    val currentOnCycleSpeed by rememberUpdatedState(onCycleSpeed)
+
     val lastContentKey = remember { arrayOf("") }
-    val lastRenderKey = remember { arrayOf("") }
+    val lastLoadKey = remember { arrayOf("") }
+    val lastSyncedPayload = remember { arrayOf("") }
+    val latestSyncJs = remember { arrayOf("") }
     val pendingScrollY = remember { intArrayOf(-1) }
+    val pageLoaded = remember { booleanArrayOf(false) }
 
     val canvasColorInt = if (darkTheme) Color.parseColor("#000000") else Color.parseColor("#F2F2F5")
     val spinnerColorInt = if (darkTheme) Color.parseColor("#F5F5F7") else Color.parseColor("#1D1D1F")
@@ -75,7 +106,7 @@ fun BriefingWebView(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 )
                 settings.apply {
-                    javaScriptEnabled = false
+                    javaScriptEnabled = true
                     domStorageEnabled = false
                     useWideViewPort = true
                     loadWithOverviewMode = true
@@ -90,19 +121,16 @@ fun BriefingWebView(
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
+                        pageLoaded[0] = true
+                        val syncJs = latestSyncJs[0]
+                        if (syncJs.isNotBlank() && view != null) {
+                            view.evaluateJavascript(syncJs, null)
+                        }
                         val targetY = pendingScrollY[0]
                         if (targetY >= 0 && view != null) {
                             pendingScrollY[0] = -1
-                            view.post {
-                                view.scrollTo(0, targetY)
-                                backdropSource?.let { it.contentVersion++ }
-                            }
-                        } else {
-                            backdropSource?.let { it.contentVersion++ }
+                            view.post { view.scrollTo(0, targetY) }
                         }
-                        view?.postDelayed({
-                            backdropSource?.let { it.contentVersion++ }
-                        }, 140L)
                     }
 
                     override fun shouldOverrideUrlLoading(
@@ -113,16 +141,18 @@ fun BriefingWebView(
                         val scheme = targetUri.scheme?.lowercase() ?: return false
                         if (scheme == "dailybriefing") {
                             when (targetUri.host?.lowercase()) {
-                                "play-current" -> {
-                                    currentOnPlay()
-                                    return true
-                                }
+                                "play-current" -> currentOnPlay()
+                                "toggle-theme" -> currentOnToggleTheme()
+                                "open-archive" -> currentOnOpenArchive()
+                                "refresh" -> currentOnRefresh()
+                                "expand-player" -> currentOnExpandPlayer()
+                                "toggle-play" -> currentOnTogglePlay()
+                                "cycle-speed" -> currentOnCycleSpeed()
                                 "share" -> {
                                     val title = targetUri.getQueryParameter("title").orEmpty()
                                     val text = targetUri.getQueryParameter("text").orEmpty()
                                     val url = targetUri.getQueryParameter("url").orEmpty()
                                     shareNewsItem(context, title, text, url)
-                                    return true
                                 }
                             }
                             return true
@@ -155,8 +185,6 @@ fun BriefingWebView(
                 setOnRefreshListener { currentOnRefresh() }
                 addView(webView)
                 tag = webView
-                backdropSource?.contentView = this
-                backdropSource?.scrollProvider = { webView.scrollY }
             }
         },
         update = { swipeLayout ->
@@ -167,30 +195,50 @@ fun BriefingWebView(
                 swipeLayout.isRefreshing = isRefreshing
             }
             val webView = swipeLayout.tag as? WebView ?: return@AndroidView
-            backdropSource?.contentView = swipeLayout
-            backdropSource?.scrollProvider = { webView.scrollY }
             webView.setBackgroundColor(canvasColorInt)
             if (htmlContent.isBlank()) {
                 lastContentKey[0] = ""
-                lastRenderKey[0] = ""
+                lastLoadKey[0] = ""
+                lastSyncedPayload[0] = ""
+                latestSyncJs[0] = ""
                 pendingScrollY[0] = -1
+                pageLoaded[0] = false
                 return@AndroidView
             }
+
+            val syncPayload = buildChromeSyncJson(
+                navPillText = navPillText,
+                isRefreshing = isRefreshing,
+                statusTopDp = safeStatusTopDp,
+                navBottomDp = safeNavBottomDp,
+                bannerExtraTopDp = bannerExtraTopDp,
+                audioHeader = audioHeaderState,
+                dock = dockState,
+            )
+            val syncJs = "window.__dbSyncChrome && window.__dbSyncChrome($syncPayload);"
+            latestSyncJs[0] = syncJs
+
             val contentKey = "$renderVersion:${htmlContent.hashCode()}"
-            val audioKey = "${audioHeaderState.hasAudio}:${audioHeaderState.isPlaying}:${audioHeaderState.isBuffering}:${audioHeaderState.metaLabel}:${audioHeaderState.dockActive}:$darkTheme:$topInsetDp:$bottomInsetDp"
-            val fullRenderKey = "$contentKey|$audioKey"
-            if (lastRenderKey[0] != fullRenderKey) {
+            val loadKey = "$contentKey|$darkTheme|${audioHeaderState.hasAudio}"
+
+            if (lastLoadKey[0] != loadKey) {
                 val isSameDocument = lastContentKey[0] == contentKey
                 pendingScrollY[0] = if (isSameDocument) webView.scrollY else 0
                 lastContentKey[0] = contentKey
-                lastRenderKey[0] = fullRenderKey
+                lastLoadKey[0] = loadKey
+                lastSyncedPayload[0] = syncPayload
+                pageLoaded[0] = false
 
                 val decoratedHtml = injectEmbeddedAudioHeader(
                     rawHtml = htmlContent,
                     state = audioHeaderState,
                     darkTheme = darkTheme,
-                    topInsetDp = topInsetDp,
-                    bottomInsetDp = bottomInsetDp,
+                    navPillText = navPillText,
+                    statusTopDp = safeStatusTopDp,
+                    navBottomDp = safeNavBottomDp,
+                    bannerExtraTopDp = bannerExtraTopDp,
+                    isRefreshing = isRefreshing,
+                    dockState = dockState,
                 )
                 webView.loadDataWithBaseURL(
                     baseUrl,
@@ -199,7 +247,9 @@ fun BriefingWebView(
                     "UTF-8",
                     null,
                 )
-                backdropSource?.let { it.contentVersion++ }
+            } else if (pageLoaded[0] && lastSyncedPayload[0] != syncPayload) {
+                lastSyncedPayload[0] = syncPayload
+                webView.evaluateJavascript(syncJs, null)
             }
         },
     )
@@ -209,15 +259,21 @@ internal fun injectEmbeddedAudioHeader(
     rawHtml: String,
     state: EmbeddedAudioHeaderState,
     darkTheme: Boolean = false,
-    topInsetDp: Int = 104,
-    bottomInsetDp: Int = 36,
+    navPillText: String = "每日简报",
+    statusTopDp: Int = 36,
+    navBottomDp: Int = 24,
+    bannerExtraTopDp: Int = 0,
+    isRefreshing: Boolean = false,
+    dockState: WebDockPlayerState = WebDockPlayerState(),
 ): String {
     if (rawHtml.isBlank()) return rawHtml
 
     val editorialCss = buildIos27EditorialCss(
         darkTheme = darkTheme,
-        topInsetDp = topInsetDp,
-        bottomInsetDp = bottomInsetDp,
+        statusTopDp = statusTopDp,
+        navBottomDp = navBottomDp,
+        bannerExtraTopDp = bannerExtraTopDp,
+        dockActive = dockState.hasActive || state.dockActive,
     )
 
     var out = if (rawHtml.contains("</head>", ignoreCase = true)) {
@@ -226,51 +282,295 @@ internal fun injectEmbeddedAudioHeader(
         "$editorialCss\n$rawHtml"
     }
 
-    if (!state.hasAudio) return out
-    val titleRegex = Regex("""(<h1\s+class="masthead-title">.*?</h1>)""", setOf(RegexOption.DOT_MATCHES_ALL))
-    val match = titleRegex.find(out) ?: return out
+    if (state.hasAudio) {
+        val titleRegex = Regex("""(<h1\s+class="masthead-title">.*?</h1>)""", setOf(RegexOption.DOT_MATCHES_ALL))
+        val match = titleRegex.find(out)
+        if (match != null) {
+            val btnClass = when {
+                state.isPlaying && state.dockActive -> "masthead-play-btn is-playing is-compact-pill"
+                state.isPlaying -> "masthead-play-btn is-playing"
+                state.isBuffering -> "masthead-play-btn is-buffering"
+                state.dockActive -> "masthead-play-btn is-dock-active"
+                else -> "masthead-play-btn"
+            }
+            val btnAria = when {
+                state.isPlaying -> "暂停本期播客"
+                state.isBuffering -> "取消加载"
+                else -> "播放本期播客"
+            }
+            val iconSvg = when {
+                state.isPlaying -> SVG_PAUSE
+                state.isBuffering -> SVG_BUFFERING
+                else -> SVG_PLAY
+            }
+            val dotClass = if (state.isPlaying) "masthead-audio-dot is-live" else "masthead-audio-dot"
+            val metaStyle = if (state.metaLabel.isNotBlank()) "" else """ style="display:none;""""
+            val metaHtml =
+                """<div id="db-mh-meta" class="masthead-audio-meta"$metaStyle><span id="db-mh-dot" class="$dotClass"></span><span id="db-mh-meta-text">${escapeHtml(state.metaLabel)}</span></div>"""
 
-    val btnClass = when {
-        state.isPlaying -> "masthead-play-btn is-playing"
-        state.isBuffering -> "masthead-play-btn is-buffering"
-        state.dockActive -> "masthead-play-btn is-dock-active"
-        else -> "masthead-play-btn"
-    }
-    val btnAria = when {
-        state.isPlaying -> "暂停本期播客"
-        state.isBuffering -> "取消加载"
-        else -> "播放本期播客"
-    }
-    val iconSvg = when {
-        state.isPlaying ->
-            """<svg viewBox="0 0 24 24"><rect x="6.5" y="4.5" width="3.8" height="15" rx="1.4"/><rect x="13.7" y="4.5" width="3.8" height="15" rx="1.4"/></svg>"""
-        state.isBuffering ->
-            """<svg viewBox="0 0 24 24"><circle cx="6.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17.5" cy="12" r="2"/></svg>"""
-        else ->
-            """<svg viewBox="0 0 24 24"><path d="M8.5 5.4v13.2c0 .76.83 1.23 1.48.83l10.24-6.6a.96.96 0 0 0 0-1.66L9.98 4.57a.96.96 0 0 0-1.48.83z"/></svg>"""
-    }
-    val metaHtml = if (state.metaLabel.isNotBlank()) {
-        val dotClass = if (state.isPlaying) "masthead-audio-dot is-live" else "masthead-audio-dot"
-        """<div class="masthead-audio-meta"><span class="$dotClass"></span><span>${escapeHtml(state.metaLabel)}</span></div>"""
-    } else {
-        ""
+            val originalH1 = match.groupValues[1]
+            val compactText = if (state.dockActive && state.isPlaying) "<span>播报中</span>" else ""
+            val actionHtml =
+                """<a id="db-mh-play" class="$btnClass" href="dailybriefing://play-current" aria-label="$btnAria">$iconSvg$compactText</a>"""
+            val replacement =
+                """<div class="masthead-main"><div class="masthead-title-col">$originalH1$metaHtml</div>$actionHtml</div>"""
+            out = out.replaceRange(match.range, replacement)
+        }
     }
 
-    val originalH1 = match.groupValues[1]
-    val actionHtml = if (state.dockActive && state.isPlaying) {
-        """<a class="$btnClass is-compact-pill" href="dailybriefing://play-current" aria-label="$btnAria">$iconSvg<span>播报中</span></a>"""
+    val floatingChrome = buildLiquidGlassChromeHtml(
+        darkTheme = darkTheme,
+        navPillText = navPillText,
+        isRefreshing = isRefreshing,
+        dock = dockState,
+    )
+
+    return if (out.contains("</body>", ignoreCase = true)) {
+        out.replaceFirst(Regex("</body>", RegexOption.IGNORE_CASE), "$floatingChrome\n</body>")
     } else {
-        """<a class="$btnClass" href="dailybriefing://play-current" aria-label="$btnAria">$iconSvg</a>"""
+        "$out\n$floatingChrome"
     }
-    val replacement =
-        """<div class="masthead-main"><div class="masthead-title-col">$originalH1$metaHtml</div>$actionHtml</div>"""
-    return out.replaceRange(match.range, replacement)
+}
+
+private const val SVG_PLAY =
+    """<svg viewBox="0 0 24 24"><path d="M8.5 5.4v13.2c0 .76.83 1.23 1.48.83l10.24-6.6a.96.96 0 0 0 0-1.66L9.98 4.57a.96.96 0 0 0-1.48.83z"/></svg>"""
+private const val SVG_PAUSE =
+    """<svg viewBox="0 0 24 24"><rect x="6.5" y="4.5" width="3.8" height="15" rx="1.4"/><rect x="13.7" y="4.5" width="3.8" height="15" rx="1.4"/></svg>"""
+private const val SVG_BUFFERING =
+    """<svg viewBox="0 0 24 24" class="db-spin-icon"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="32 24" stroke-linecap="round"/></svg>"""
+private const val SVG_SUN =
+    """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>"""
+private const val SVG_MOON =
+    """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.7A8.5 8.5 0 0 1 9.3 3.6a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>"""
+private const val SVG_HISTORY =
+    """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5v4.8l3.2 2"/></svg>"""
+private const val SVG_REFRESH =
+    """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 0-14.9-5.2L3.5 8.5"/><path d="M3.5 3.8v4.7h4.7"/><path d="M3.5 12.5a8.5 8.5 0 0 0 14.9 5.2l2.1-2.2"/><path d="M20.5 20.2v-4.7h-4.7"/></svg>"""
+private const val SVG_WAVE =
+    """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4.5 10v4M8.25 6.5v11M12 4.5v15M15.75 7.5v9M19.5 10v4"/></svg>"""
+
+private fun buildLiquidGlassChromeHtml(
+    darkTheme: Boolean,
+    navPillText: String,
+    isRefreshing: Boolean,
+    dock: WebDockPlayerState,
+): String {
+    val themeIcon = if (darkTheme) SVG_SUN else SVG_MOON
+    val themeLabel = if (darkTheme) "切换浅色模式" else "切换深色模式"
+    val refreshClass = if (isRefreshing) "db-nav-btn is-refreshing" else "db-nav-btn"
+    val dockDisplay = if (dock.hasActive) "flex" else "none"
+    val switchDisplay = if (dock.showSwitchBtn) "inline-flex" else "none"
+    val hasError = !dock.errorText.isNullOrBlank()
+    val errorDisplay = if (hasError) "block" else "none"
+    val progressRowDisplay = if (hasError) "none" else "flex"
+    val pct = (dock.progressPct.coerceIn(0f, 1f) * 100f)
+    val dockIcon = when {
+        dock.isBuffering -> SVG_BUFFERING
+        dock.isPlaying -> SVG_PAUSE
+        else -> SVG_PLAY
+    }
+    val dockAria = if (dock.isPlaying) "暂停" else "播放"
+
+    return """
+<div class="db-feather-top" aria-hidden="true"></div>
+<div id="db-feather-bot" class="db-feather-bot" aria-hidden="true"></div>
+
+<nav class="db-floating-nav" aria-label="顶部悬浮导航">
+  <a id="db-nav-pill" class="db-glass db-nav-pill" href="dailybriefing://open-archive" aria-label="打开历史归档">
+    <span class="db-nav-dot"></span>
+    <span id="db-nav-pill-text" class="db-nav-pill-text">${escapeHtml(navPillText)}</span>
+  </a>
+  <div class="db-glass db-nav-actions">
+    <a class="db-nav-btn" href="dailybriefing://toggle-theme" aria-label="$themeLabel">$themeIcon</a>
+    <span class="db-nav-sep" aria-hidden="true"></span>
+    <a class="db-nav-btn" href="dailybriefing://open-archive" aria-label="历史归档">$SVG_HISTORY</a>
+    <span class="db-nav-sep" aria-hidden="true"></span>
+    <a id="db-nav-refresh" class="$refreshClass" href="dailybriefing://refresh" aria-label="刷新">$SVG_REFRESH</a>
+  </div>
+</nav>
+
+<aside id="db-floating-dock" class="db-floating-dock" style="display:$dockDisplay;" aria-label="播客悬浮控制器">
+  <div class="db-glass db-dock-pill">
+    <div class="db-dock-tap-area" onclick="location.href='dailybriefing://expand-player'">
+      <div class="db-dock-emblem">$SVG_WAVE</div>
+      <div class="db-dock-info">
+        <div class="db-dock-title-row">
+          <span id="db-dock-title" class="db-dock-title">${escapeHtml(dock.title)}</span>
+          <a id="db-dock-switch" class="db-dock-switch" style="display:$switchDisplay;" href="dailybriefing://play-current" onclick="event.stopPropagation();">切播本期</a>
+        </div>
+        <div id="db-dock-error" class="db-dock-error" style="display:$errorDisplay;">${escapeHtml(dock.errorText.orEmpty())}</div>
+        <div id="db-dock-progress-row" class="db-dock-progress-row" style="display:$progressRowDisplay;">
+          <div class="db-dock-track"><div id="db-dock-fill" class="db-dock-fill" style="width:${"%.2f".format(Locale.US, pct)}%;"></div></div>
+          <span id="db-dock-time" class="db-dock-time">${escapeHtml(dock.timeText)}</span>
+        </div>
+      </div>
+    </div>
+    <a id="db-dock-speed" class="db-dock-speed" href="dailybriefing://cycle-speed" onclick="event.stopPropagation();">${escapeHtml(dock.speedText)}</a>
+  </div>
+  <a id="db-dock-play" class="db-glass db-dock-orb" href="dailybriefing://toggle-play" aria-label="$dockAria">$dockIcon</a>
+</aside>
+
+<script id="db-chrome-sync-script">
+(function() {
+  var PLAY_SVG = ${jsonString(SVG_PLAY)};
+  var PAUSE_SVG = ${jsonString(SVG_PAUSE)};
+  var BUF_SVG = ${jsonString(SVG_BUFFERING)};
+  var lastDockIconKey = "";
+  var lastMhIconKey = "";
+
+  window.__dbSyncChrome = function(s) {
+    if (!s) return;
+    var root = document.documentElement;
+    if (typeof s.statusTop === "number") root.style.setProperty("--db-status-top", s.statusTop + "px");
+    if (typeof s.navBottom === "number") root.style.setProperty("--db-nav-bot", s.navBottom + "px");
+    if (typeof s.bannerTop === "number") root.style.setProperty("--db-banner-top", s.bannerTop + "px");
+    root.style.setProperty("--db-bot-pad", (s.dockActive ? (s.navBottom + 96) : (s.navBottom + 28)) + "px");
+
+    var pillText = document.getElementById("db-nav-pill-text");
+    if (pillText && pillText.textContent !== s.navPillText) pillText.textContent = s.navPillText;
+
+    var refBtn = document.getElementById("db-nav-refresh");
+    if (refBtn) {
+      if (s.isRefreshing) refBtn.classList.add("is-refreshing");
+      else refBtn.classList.remove("is-refreshing");
+    }
+
+    var mhMeta = document.getElementById("db-mh-meta");
+    var mhMetaText = document.getElementById("db-mh-meta-text");
+    var mhDot = document.getElementById("db-mh-dot");
+    if (mhMeta && mhMetaText) {
+      mhMeta.style.display = s.mhMeta ? "flex" : "none";
+      if (mhMetaText.textContent !== s.mhMeta) mhMetaText.textContent = s.mhMeta;
+      if (mhDot) {
+        if (s.mhPlaying) mhDot.classList.add("is-live");
+        else mhDot.classList.remove("is-live");
+      }
+    }
+
+    var mhBtn = document.getElementById("db-mh-play");
+    if (mhBtn) {
+      var mhKey = (s.mhPlaying ? "P" : (s.mhBuffering ? "B" : "I")) + (s.dockActive ? "D" : "N");
+      if (mhKey !== lastMhIconKey) {
+        lastMhIconKey = mhKey;
+        var cls = "masthead-play-btn";
+        if (s.mhPlaying && s.dockActive) cls += " is-playing is-compact-pill";
+        else if (s.mhPlaying) cls += " is-playing";
+        else if (s.mhBuffering) cls += " is-buffering";
+        else if (s.dockActive) cls += " is-dock-active";
+        mhBtn.className = cls;
+        var svg = s.mhPlaying ? PAUSE_SVG : (s.mhBuffering ? BUF_SVG : PLAY_SVG);
+        mhBtn.innerHTML = (s.mhPlaying && s.dockActive) ? (svg + "<span>播报中</span>") : svg;
+        mhBtn.setAttribute("aria-label", s.mhPlaying ? "暂停本期播客" : (s.mhBuffering ? "取消加载" : "播放本期播客"));
+      }
+    }
+
+    var dockEl = document.getElementById("db-floating-dock");
+    if (dockEl) {
+      dockEl.style.display = s.dockActive ? "flex" : "none";
+    }
+    if (!s.dockActive) return;
+
+    var dTitle = document.getElementById("db-dock-title");
+    if (dTitle && dTitle.textContent !== s.dockTitle) dTitle.textContent = s.dockTitle;
+
+    var dSwitch = document.getElementById("db-dock-switch");
+    if (dSwitch) dSwitch.style.display = s.dockSwitch ? "inline-flex" : "none";
+
+    var dErr = document.getElementById("db-dock-error");
+    var dProg = document.getElementById("db-dock-progress-row");
+    if (dErr && dProg) {
+      if (s.dockError) {
+        dErr.style.display = "block";
+        dErr.textContent = s.dockError;
+        dProg.style.display = "none";
+      } else {
+        dErr.style.display = "none";
+        dProg.style.display = "flex";
+      }
+    }
+
+    var dFill = document.getElementById("db-dock-fill");
+    if (dFill) dFill.style.width = s.dockPct + "%";
+
+    var dTime = document.getElementById("db-dock-time");
+    if (dTime && dTime.textContent !== s.dockTime) dTime.textContent = s.dockTime;
+
+    var dSpeed = document.getElementById("db-dock-speed");
+    if (dSpeed && dSpeed.textContent !== s.dockSpeed) dSpeed.textContent = s.dockSpeed;
+
+    var dPlay = document.getElementById("db-dock-play");
+    if (dPlay) {
+      var dkKey = s.dockBuffering ? "B" : (s.dockPlaying ? "P" : "I");
+      if (dkKey !== lastDockIconKey) {
+        lastDockIconKey = dkKey;
+        dPlay.innerHTML = s.dockBuffering ? BUF_SVG : (s.dockPlaying ? PAUSE_SVG : PLAY_SVG);
+        dPlay.setAttribute("aria-label", s.dockPlaying ? "暂停" : "播放");
+      }
+    }
+  };
+})();
+</script>
+""".trimIndent()
+}
+
+private fun buildChromeSyncJson(
+    navPillText: String,
+    isRefreshing: Boolean,
+    statusTopDp: Int,
+    navBottomDp: Int,
+    bannerExtraTopDp: Int,
+    audioHeader: EmbeddedAudioHeaderState,
+    dock: WebDockPlayerState,
+): String {
+    val pctStr = "%.2f".format(Locale.US, dock.progressPct.coerceIn(0f, 1f) * 100f)
+    return buildString {
+        append('{')
+        append("\"navPillText\":").append(jsonString(navPillText)).append(',')
+        append("\"isRefreshing\":").append(isRefreshing).append(',')
+        append("\"statusTop\":").append(statusTopDp).append(',')
+        append("\"navBottom\":").append(navBottomDp).append(',')
+        append("\"bannerTop\":").append(bannerExtraTopDp).append(',')
+        append("\"mhPlaying\":").append(audioHeader.isPlaying).append(',')
+        append("\"mhBuffering\":").append(audioHeader.isBuffering).append(',')
+        append("\"mhMeta\":").append(jsonString(audioHeader.metaLabel)).append(',')
+        append("\"dockActive\":").append(dock.hasActive).append(',')
+        append("\"dockTitle\":").append(jsonString(dock.title)).append(',')
+        append("\"dockTime\":").append(jsonString(dock.timeText)).append(',')
+        append("\"dockPct\":").append(pctStr).append(',')
+        append("\"dockSpeed\":").append(jsonString(dock.speedText)).append(',')
+        append("\"dockPlaying\":").append(dock.isPlaying).append(',')
+        append("\"dockBuffering\":").append(dock.isBuffering).append(',')
+        append("\"dockSwitch\":").append(dock.showSwitchBtn).append(',')
+        append("\"dockError\":").append(jsonString(dock.errorText.orEmpty()))
+        append('}')
+    }
+}
+
+private fun jsonString(raw: String): String {
+    val sb = StringBuilder(raw.length + 2)
+    sb.append('"')
+    for (ch in raw) {
+        when (ch) {
+            '\\' -> sb.append("\\\\")
+            '"' -> sb.append("\\\"")
+            '\n' -> sb.append("\\n")
+            '\r' -> sb.append("\\r")
+            '\t' -> sb.append("\\t")
+            '<' -> sb.append("\\u003C")
+            '>' -> sb.append("\\u003E")
+            else -> sb.append(ch)
+        }
+    }
+    sb.append('"')
+    return sb.toString()
 }
 
 private fun buildIos27EditorialCss(
     darkTheme: Boolean,
-    topInsetDp: Int,
-    bottomInsetDp: Int,
+    statusTopDp: Int,
+    navBottomDp: Int,
+    bannerExtraTopDp: Int,
+    dockActive: Boolean,
 ): String {
     val canvas = if (darkTheme) "#000000" else "#F2F2F5"
     val surface = if (darkTheme) "#151517" else "#FFFFFF"
@@ -282,33 +582,375 @@ private fun buildIos27EditorialCss(
     val border = if (darkTheme) "rgba(255,255,255,0.09)" else "rgba(0,0,0,0.06)"
     val accentBg = if (darkTheme) "#F5F5F7" else "#1D1D1F"
     val accentFg = if (darkTheme) "#0A0A0C" else "#FFFFFF"
+    val accentSoft = if (darkTheme) "rgba(255,255,255,0.12)" else "rgba(0,0,0,0.065)"
     val glassBtnBg = if (darkTheme) "rgba(255,255,255,0.12)" else "rgba(255,255,255,0.78)"
     val glassBtnBorder = if (darkTheme) "rgba(255,255,255,0.22)" else "rgba(0,0,0,0.10)"
     val glassBtnShadow = if (darkTheme) "0 6px 18px rgba(0,0,0,0.42), inset 0 1px 0.5px rgba(255,255,255,0.32)" else "0 6px 18px rgba(0,0,0,0.08), inset 0 1px 0.5px rgba(255,255,255,0.95)"
     val barTrack = if (darkTheme) "rgba(255,255,255,0.14)" else "rgba(0,0,0,0.08)"
     val barFill = if (darkTheme) "#F5F5F7" else "#1D1D1F"
     val colorScheme = if (darkTheme) "dark" else "light"
+    val negative = if (darkTheme) "#FF453A" else "#D70015"
+    val initialBotPad = if (dockActive) navBottomDp + 96 else navBottomDp + 28
+
+    // Exact 0% Ultra-Clear Crystal iOS 27 Liquid Glass tokens from the approved prototype
+    val glassFill = if (darkTheme) {
+        "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(28,28,32,0.32) 42%, rgba(18,18,22,0.28) 74%, rgba(255,255,255,0.15) 100%)"
+    } else {
+        "linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.16) 40%, rgba(255,255,255,0.10) 72%, rgba(255,255,255,0.32) 100%)"
+    }
+    val glassBackdrop = if (darkTheme) {
+        "blur(8px) saturate(170%) contrast(1.06) brightness(1.08)"
+    } else {
+        "blur(7.5px) saturate(172%) contrast(1.06) brightness(1.04)"
+    }
+    val glassShadow = if (darkTheme) {
+        "0 16px 38px rgba(0,0,0,0.56), 0 3px 10px rgba(0,0,0,0.34), 0 0 0 0.65px rgba(0,0,0,0.72), inset 0 1.8px 1px rgba(255,255,255,0.48), inset 0 -1.5px 1.5px rgba(255,255,255,0.24), inset 0 10px 18px rgba(255,255,255,0.06)"
+    } else {
+        "0 12px 32px rgba(0,0,0,0.11), 0 2px 7px rgba(0,0,0,0.06), 0 0 0 0.65px rgba(0,0,0,0.12), inset 0 2px 1px rgba(255,255,255,0.98), inset 0 -2px 2.5px rgba(255,255,255,0.88), inset 0 0 0 0.75px rgba(255,255,255,0.55), inset 0 10px 16px rgba(255,255,255,0.18), inset 0 -8px 12px rgba(0,0,0,0.04)"
+    }
+    val glassBevel = if (darkTheme) {
+        "linear-gradient(162deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.14) 32%, rgba(255,255,255,0.04) 55%, rgba(255,255,255,0.12) 78%, rgba(255,255,255,0.52) 100%)"
+    } else {
+        "linear-gradient(162deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.36) 28%, rgba(0,0,0,0.05) 52%, rgba(255,255,255,0.26) 76%, rgba(255,255,255,0.96) 100%)"
+    }
+    val glassLip = if (darkTheme) {
+        "linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.0) 100%)"
+    } else {
+        "linear-gradient(180deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.0) 100%)"
+    }
+    val featherTopBg = if (darkTheme) {
+        "linear-gradient(180deg, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.36) 58%, rgba(0,0,0,0) 100%)"
+    } else {
+        "linear-gradient(180deg, rgba(242,242,245,0.86) 0%, rgba(242,242,245,0.34) 58%, rgba(242,242,245,0) 100%)"
+    }
+    val featherBotBg = if (darkTheme) {
+        "linear-gradient(0deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.24) 55%, rgba(0,0,0,0) 100%)"
+    } else {
+        "linear-gradient(0deg, rgba(242,242,245,0.72) 0%, rgba(242,242,245,0.24) 55%, rgba(242,242,245,0) 100%)"
+    }
+    val navSepColor = if (darkTheme) "rgba(255,255,255,0.16)" else "rgba(0,0,0,0.10)"
+    val emblemBg = if (darkTheme) "rgba(255,255,255,0.14)" else "#1D1D1F"
+    val emblemFg = if (darkTheme) "#F5F5F7" else "#FFFFFF"
 
     return """
 <style id="db-ios27-editorial-css">
-  :root { color-scheme: $colorScheme; }
-  html, body {
+  :root {
+    color-scheme: $colorScheme;
+    --db-status-top: ${statusTopDp}px;
+    --db-nav-bot: ${navBottomDp}px;
+    --db-banner-top: ${bannerExtraTopDp}px;
+    --db-bot-pad: ${initialBotPad}px;
+  }
+  html {
+    background: $canvas !important;
+  }
+  body {
     background: $canvas !important;
     color: $inkSecondary !important;
     font-size: 15px !important;
     line-height: 1.64 !important;
+    padding-top: calc(var(--db-status-top) + 58px + var(--db-banner-top)) !important;
+    padding-bottom: var(--db-bot-pad) !important;
   }
   .page-wrap {
     max-width: 720px;
     margin: 0 auto;
-    padding-top: ${topInsetDp}px !important;
-    padding-bottom: ${bottomInsetDp}px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
     background: transparent !important;
   }
+
+  /* =====================================================================
+     TRUE 0% ULTRA-CLEAR iOS 27 LIQUID GLASS (120fps Hardware Chromium)
+     ===================================================================== */
+  .db-glass {
+    position: relative;
+    isolation: isolate;
+    background: $glassFill;
+    backdrop-filter: $glassBackdrop;
+    -webkit-backdrop-filter: $glassBackdrop;
+    box-shadow: $glassShadow;
+    color: $inkPrimary;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .db-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.45px;
+    background: $glassBevel;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .db-glass::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 1.5px;
+    height: 28%;
+    border-radius: inherit;
+    background: $glassLip;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .db-glass > * { position: relative; z-index: 3; }
+
+  .db-feather-top {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: calc(var(--db-status-top) + 16px);
+    background: $featherTopBg;
+    pointer-events: none;
+    z-index: 9980;
+  }
+  .db-feather-bot {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: calc(var(--db-nav-bot) + 34px);
+    background: $featherBotBg;
+    pointer-events: none;
+    z-index: 9980;
+  }
+
+  /* Top Floating Liquid Glass Navigation Bar */
+  .db-floating-nav {
+    position: fixed;
+    top: calc(var(--db-status-top) + 8px);
+    left: 0;
+    right: 0;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 9990;
+  }
+  .db-nav-pill {
+    pointer-events: auto;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: calc(100% - 134px);
+    text-decoration: none;
+  }
+  .db-nav-pill:active { transform: scale(0.97); }
+  .db-nav-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: $inkPrimary;
+    flex-shrink: 0;
+  }
+  .db-nav-pill-text {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: $inkPrimary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .db-nav-actions {
+    pointer-events: auto;
+    height: 40px;
+    padding: 0 4px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .db-nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $inkPrimary;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .db-nav-btn:active { transform: scale(0.90); }
+  .db-nav-btn svg { width: 17.5px; height: 17.5px; display: block; }
+  .db-nav-btn.is-refreshing { opacity: 0.55; pointer-events: none; }
+  .db-nav-btn.is-refreshing svg { animation: db-spin 0.9s linear infinite; }
+  .db-nav-sep {
+    width: 0.75px;
+    height: 15px;
+    background: $navSepColor;
+    flex-shrink: 0;
+  }
+
+  /* Bottom Dual-Piece Floating Liquid Glass Podcast Dock */
+  .db-floating-dock {
+    position: fixed;
+    bottom: calc(var(--db-nav-bot) + 14px);
+    left: 0;
+    right: 0;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 9990;
+  }
+  .db-dock-pill {
+    pointer-events: auto;
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+    border-radius: 999px;
+    padding: 0 11px 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .db-dock-pill:active { transform: scale(0.985); }
+  .db-dock-tap-area {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .db-dock-emblem {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: $emblemBg;
+    color: $emblemFg;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .db-dock-emblem svg { width: 18px; height: 18px; display: block; }
+  .db-dock-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .db-dock-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .db-dock-title {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: $inkPrimary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+  }
+  .db-dock-switch {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: $accentBg;
+    color: $accentFg;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    align-items: center;
+  }
+  .db-dock-error {
+    font-size: 11px;
+    color: $negative;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .db-dock-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .db-dock-track {
+    flex: 1;
+    height: 3px;
+    border-radius: 999px;
+    background: $barTrack;
+    overflow: hidden;
+  }
+  .db-dock-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: $barFill;
+    transition: width 0.2s linear;
+  }
+  .db-dock-time {
+    font-size: 11px;
+    font-weight: 600;
+    color: $inkSecondary;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .db-dock-speed {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: $accentSoft;
+    color: $inkPrimary;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    line-height: 1.2;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .db-dock-speed:active { transform: scale(0.92); }
+  .db-dock-orb {
+    pointer-events: auto;
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $inkPrimary;
+    text-decoration: none;
+  }
+  .db-dock-orb:active { transform: scale(0.93); }
+  .db-dock-orb svg { width: 22px; height: 22px; fill: currentColor; display: block; }
+
+  .db-spin-icon { animation: db-spin 0.85s linear infinite; }
+  @keyframes db-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* =====================================================================
+     MONOCHROME APPLE NEWS EDITORIAL TYPOGRAPHY
+     ===================================================================== */
   .masthead {
     background: transparent !important;
     border-bottom: none !important;
-    padding: 6px 18px 10px 18px !important;
+    padding: 4px 18px 10px 18px !important;
   }
   .masthead-top {
     margin-bottom: 6px !important;
@@ -373,7 +1015,7 @@ private fun buildIos27EditorialCss(
     margin: 4px 2px 10px 2px !important;
   }
 
-  /* 3-Column KPI Strip */
+  /* 3-Column KPI Strip (single-line lock) */
   .kpi-table { border-spacing: 8px 0 !important; margin: 0 -8px 12px -8px !important; width: calc(100% + 16px) !important; border-collapse: separate !important; table-layout: fixed !important; }
   .kpi-cell {
     background: $surface !important;

@@ -288,7 +288,7 @@ fun PodcastPlayerBar(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ExpandedPodcastPlayerSheet(
+fun ExpandedPodcastPlayerSheet(
     issueTitle: String,
     isCurrentActive: Boolean,
     hasCurrentIssueAudio: Boolean,
@@ -677,7 +677,7 @@ fun formatTimeMs(ms: Long): String {
     return "%02d:%02d".format(mins, secs)
 }
 
-private fun formatSpeed(speed: Float): String {
+fun formatSpeed(speed: Float): String {
     val rounded = kotlin.math.round(speed * 100f) / 100f
     return when {
         kotlin.math.abs(rounded - 1.0f) < 0.05f -> "1.0x"
