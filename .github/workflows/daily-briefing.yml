@@ -1,11 +1,7 @@
 name: Daily Briefing Pipeline & GitHub Pages
 
 on:
-  schedule:
-    # 北京时间 07:53 早报（UTC 23:53，避开 UTC 零点 GitHub Actions 全球拥堵高峰，约 08:02–08:12 上线，稳稳衔接 08:20 客户端首检）
-    - cron: "53 23 * * *"
-    # 北京时间 18:06 晚报（UTC 10:06，去掉前导零规范 cron 写法，约 18:15–18:21 上线，衔接 18:20/18:35 客户端检查）
-    - cron: "6 10 * * *"
+  # 定时由外部 cron-job.org 通过 workflow_dispatch 准点触发（07:53 早报 / 18:06 晚报），避免 GitHub 免费仓库自带 schedule 延迟数小时或重复触发
   workflow_dispatch:
     inputs:
       edition:
