@@ -25,6 +25,18 @@
         "台积电传成熟制程提价一成及港股小米大涨",
         "追光动画《林冲：风雪山神庙》定档12月31日"
       ]
+    },
+    {
+      "id": "2026-12-15-morning",
+      "date": "2026-12-15",
+      "edition_key": "morning",
+      "topics": [
+        "OpenAI 发布桌面代理 Skydive 实现接管 Mac 电脑",
+        "Rust 工具 llmfit 上榜 GitHub 趋势榜获 4 万 Star",
+        "苹果发布 iOS 27.3 为折叠机 iPhone Duo 升级面容解锁",
+        "Perplexity 以 350 亿美元估值完成新融资且英伟达参投",
+        "华纳兄弟发布指环王追捕咕噜首支先导预告"
+      ]
     }
   ]
 }

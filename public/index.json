@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-14T19:30:35+08:00",
+  "updated_at": "2026-12-15T08:48:56+08:00",
   "items": [
+    {
+      "id": "2026-12-15-morning",
+      "edition": "早报",
+      "edition_key": "morning",
+      "date": "2026-12-15",
+      "updated_at": "2026-12-15T08:48:56+08:00",
+      "title": "每日科技与影视早报 · 2026-12-15",
+      "lead": "OpenAI推出桌面代理Skydive，支持通过打字或语音指令让模型实时查看并操控用户的Mac电脑。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-morning.m4a",
+      "audio_duration_sec": 366,
+      "audio_size_bytes": 7929927,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 128
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 196
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 258
+        }
+      ]
+    },
     {
       "id": "2026-12-14-evening",
       "edition": "晚报",
@@ -13,7 +44,8 @@
       "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html",
       "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-evening.m4a",
       "audio_duration_sec": 449,
-      "audio_size_bytes": 9775241
+      "audio_size_bytes": 9775241,
+      "audio_chapters": []
     },
     {
       "id": "2026-12-14-morning",
@@ -26,7 +58,8 @@
       "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html",
       "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a",
       "audio_duration_sec": 469,
-      "audio_size_bytes": 10152598
+      "audio_size_bytes": 10152598,
+      "audio_chapters": []
     }
   ]
 }

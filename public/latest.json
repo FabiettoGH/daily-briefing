@@ -1,35 +1,53 @@
 {
   "schema_version": 1,
-  "id": "2026-12-14-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-14",
-  "updated_at": "2026-12-14T19:30:35+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-14",
+  "id": "2026-12-15-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-15",
+  "updated_at": "2026-12-15T08:48:56+08:00",
+  "title": "每日科技与影视早报 · 2026-12-15",
   "kpis": [
     {
-      "label": "恒生科技指数",
-      "value": "+2.04%",
-      "sub": "3,632.82 · 显著异动"
+      "label": "英伟达",
+      "value": "-3.07%",
+      "sub": "123.62 · 显著异动"
     },
     {
-      "label": "小米集团-W",
-      "value": "+4.56%",
-      "sub": "25.20 · 显著异动"
+      "label": "影坛与上线情报",
+      "value": "26条新讯",
+      "sub": "新片预告/流媒体/制片"
     },
     {
-      "label": "GitHub 今日飙升",
-      "value": "+2,731★",
-      "sub": "hyperframes"
+      "label": "奖季与十佳风向",
+      "value": "23条新讯",
+      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "HeyGen开源AI视频编辑器hyperframes，单日获赞超2700星。",
-    "港股恒生科技指数收涨2.04%，小米集团股价单日显著上涨4.56%。",
-    "追光动画《林冲：风雪山神庙》定档12月31日，戴敦邦操刀原型。"
+    "OpenAI推出桌面代理Skydive，支持通过打字或语音指令让模型实时查看并操控用户的Mac电脑。",
+    "苹果正式推送iOS 27.3等多款系统更新，为折叠屏手机iPhone Duo带来面容解锁功能与全新健康应用。",
+    "华纳兄弟发布指环王前传追捕咕噜首支先导预告，由安迪·瑟金斯执导且杰米·多南出演阿拉贡。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-evening.m4a",
-  "audio_duration_sec": 449,
-  "audio_size_bytes": 9775241
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-morning.m4a",
+  "audio_duration_sec": 366,
+  "audio_size_bytes": 7929927,
+  "audio_chapters": [
+    {
+      "title": "AI 前沿",
+      "start_sec": 0
+    },
+    {
+      "title": "智能终端",
+      "start_sec": 128
+    },
+    {
+      "title": "科技商业",
+      "start_sec": 196
+    },
+    {
+      "title": "影视文娱",
+      "start_sec": 258
+    }
+  ]
 }

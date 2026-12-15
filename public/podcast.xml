@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2026-12-15</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-morning.html</link>
+      <guid isPermaLink="false">2026-12-15-morning</guid>
+      <pubDate>Tue, 15 Dec 2026 08:48:56 +0800</pubDate>
+      <description>OpenAI推出桌面代理Skydive，支持通过打字或语音指令让模型实时查看并操控用户的Mac电脑。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-morning.m4a" length="7929927" type="audio/mp4" />
+      <itunes:duration>06:06</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-14</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-evening.html</link>
       <guid isPermaLink="false">2026-12-14-evening</guid>
