@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-15-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-15-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-15",
-  "updated_at": "2026-12-15T08:48:56+08:00",
-  "title": "每日科技与影视早报 · 2026-12-15",
+  "updated_at": "2026-12-15T18:50:25+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-15",
   "kpis": [
     {
-      "label": "英伟达",
-      "value": "-3.07%",
-      "sub": "123.62 · 显著异动"
+      "label": "GitHub 今日飙升",
+      "value": "+1,527★",
+      "sub": "context-mode"
+    },
+    {
+      "label": "HF 开源榜首",
+      "value": "2,486赞",
+      "sub": "DeepSeek-V4.1-"
     },
     {
       "label": "影坛与上线情报",
-      "value": "26条新讯",
-      "sub": "新片预告/流媒体/制片"
-    },
-    {
-      "label": "奖季与十佳风向",
       "value": "23条新讯",
-      "sub": "影评协会/电影节榜单"
+      "sub": "新片预告/流媒体/制片"
     }
   ],
   "highlights": [
-    "OpenAI推出桌面代理Skydive，支持通过打字或语音指令让模型实时查看并操控用户的Mac电脑。",
-    "苹果正式推送iOS 27.3等多款系统更新，为折叠屏手机iPhone Duo带来面容解锁功能与全新健康应用。",
-    "华纳兄弟发布指环王前传追捕咕噜首支先导预告，由安迪·瑟金斯执导且杰米·多南出演阿拉贡。"
+    "商汤科技发布日日新 SenseNova 6.9 Flash 模型，主打三维空间构建与代码生成视频，官方目标国产芯片承载八成推理。",
+    "vivo 今日发布全新 vivo S70 系列手机，搭载 8,000mAh 超大容量电池，全面聚焦氧气感人像与 4K 闪光 Live 拍摄体验。",
+    "陈可辛执导新片《明天，会更好》定档2027年1月8日，由周迅与王骁主演并聚焦中国式家庭故事。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-morning.m4a",
-  "audio_duration_sec": 366,
-  "audio_size_bytes": 7929927,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-evening.m4a",
+  "audio_duration_sec": 385,
+  "audio_size_bytes": 8261861,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 128
+      "start_sec": 123
     },
     {
       "title": "科技商业",
-      "start_sec": 196
+      "start_sec": 172
     },
     {
       "title": "影视文娱",
-      "start_sec": 258
+      "start_sec": 253
     }
   ]
 }
