@@ -327,4 +327,184 @@ def test_clean_script_normalizes_english_proper_nouns() -> None:
     assert "Next dot JS" in cleaned
 
 
+def _make_sine_mp3(duration_sec: float = 0.6) -> bytes:
+    """Encode a real tiny MP3 clip using ffmpeg for end-to-end Fish Audio decode testing."""
+    wav = _make_sine_wav(duration_sec)
+    proc = subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "wav", "-i", "pipe:0", "-f", "mp3", "pipe:1"],
+        input=wav,
+        capture_output=True,
+        check=True,
+    )
+    return proc.stdout
+
+
+def test_dual_host_prompt_and_env_override(tmp_path: Path, monkeypatch) -> None:
+    from backend.podcast import build_podcast_script_system
+
+    morning_sys = build_podcast_script_system("morning", "Joerica")
+    evening_sys = build_podcast_script_system("evening", "Clara")
+
+    assert "我是 Joerica" in morning_sys
+    assert "每日科技与影视早报" in morning_sys
+    assert "我是 Clara" in evening_sys
+    assert "每日科技与影视晚报" in evening_sys
+
+    monkeypatch.setenv("PODCAST_MORNING_HOST", "Joerica")
+    monkeypatch.setenv("PODCAST_EVENING_HOST", "Elena")
+    monkeypatch.setenv("FISH_AUDIO_API_KEY", "fish-secret-123")
+    monkeypatch.setenv("FISH_AUDIO_MODEL", "s3-pro")
+    monkeypatch.setenv("FISH_AUDIO_VOICE_ID", "custom-voice-id")
+    cfg = Settings.from_env(repo_root=tmp_path)
+    assert cfg.host_name_for_edition("morning") == "Joerica"
+    assert cfg.host_name_for_edition("evening") == "Elena"
+    assert cfg.fish_audio_api_key == "fish-secret-123"
+    assert cfg.fish_audio_model == "s3-pro"
+    assert cfg.fish_audio_voice_id == "custom-voice-id"
+
+
+def test_morning_edition_uses_fish_audio_tts_with_expected_contract(tmp_path: Path) -> None:
+    from backend.config import DEFAULT_FISH_AUDIO_MODEL, DEFAULT_FISH_AUDIO_VOICE_ID
+    from backend.podcast import FISH_AUDIO_TTS_URL, INTERACTIONS_URL, synthesize_tts_wav_with_timings
+
+    cfg = Settings(
+        repo_root=tmp_path,
+        data_dir=tmp_path / "data",
+        public_dir=tmp_path / "public",
+        archive_dir=tmp_path / "public" / "archive",
+        dedup_ledger_path=tmp_path / "data" / "dedup_ledger.json",
+        gemini_api_key="gemini-key",
+        gemini_model="gemini-4-hydrogen",
+        enable_google_search=False,
+        site_base_url="https://example.com/",
+        fish_audio_api_key="fish-test-key",
+    )
+    sample_mp3 = _make_sine_mp3(0.5)
+    seen_requests: list[tuple[str, dict, dict]] = []
+
+    def fake_post(url: str, *, headers: dict, json: dict, timeout: float):  # noqa: A002
+        seen_requests.append((url, headers, json))
+        assert url == FISH_AUDIO_TTS_URL
+        return httpx.Response(200, content=sample_mp3)
+
+    with patch("backend.podcast.httpx.post", side_effect=fake_post):
+        wav_bytes, chunks, durs = synthesize_tts_wav_with_timings(
+            cfg,
+            "早上好，今天是十二月十六日，我是 Joerica，欢迎收听每日科技与影视早报。",
+            edition_key="morning",
+        )
+
+    assert len(seen_requests) == 1
+    req_url, req_headers, req_body = seen_requests[0]
+    assert req_url == FISH_AUDIO_TTS_URL
+    assert req_url != INTERACTIONS_URL
+    assert req_headers["Authorization"] == "Bearer fish-test-key"
+    assert req_headers["Content-Type"] == "application/json"
+    assert req_headers["model"] == DEFAULT_FISH_AUDIO_MODEL
+    assert req_body["reference_id"] == DEFAULT_FISH_AUDIO_VOICE_ID
+    assert req_body["format"] == "mp3"
+    assert req_body["normalize"] is True
+    assert "Joerica" in req_body["text"]
+    assert len(chunks) == 1
+    assert durs[0] >= 0.4
+    with wave.open(io.BytesIO(wav_bytes), "rb") as w:
+        assert w.getframerate() == 24000
+        assert w.getnchannels() == 1
+
+
+def test_morning_edition_falls_back_to_gemini_when_fish_audio_fails_or_missing_key(
+    tmp_path: Path, caplog
+) -> None:
+    from backend.podcast import FISH_AUDIO_TTS_URL, INTERACTIONS_URL
+
+    sample_wav = _make_sine_wav(0.4)
+    sample_b64 = base64.b64encode(sample_wav).decode("ascii")
+
+    # Case 1: Fish Audio returns 429 rate limit -> warning + seamless Gemini fallback
+    cfg_with_key = Settings(
+        repo_root=tmp_path,
+        data_dir=tmp_path / "data",
+        public_dir=tmp_path / "public",
+        archive_dir=tmp_path / "public" / "archive",
+        dedup_ledger_path=tmp_path / "data" / "dedup_ledger.json",
+        gemini_api_key="gemini-key",
+        gemini_model="gemini-4-hydrogen",
+        enable_google_search=False,
+        site_base_url="https://example.com/",
+        fish_audio_api_key="fish-test-key",
+    )
+    called_urls: list[str] = []
+
+    def fake_post_429(url: str, *, headers: dict, json: dict, timeout: float):  # noqa: A002
+        called_urls.append(url)
+        if url == FISH_AUDIO_TTS_URL:
+            return httpx.Response(429, text='{"error":"rate_limit_exceeded"}')
+        return httpx.Response(200, json={"output_audio": {"data": sample_b64}})
+
+    with caplog.at_level("WARNING"), patch("backend.podcast.httpx.post", side_effect=fake_post_429):
+        out_wav = synthesize_tts_wav(cfg_with_key, "早报测试回退。", edition_key="morning")
+
+    assert out_wav == sample_wav
+    assert called_urls == [FISH_AUDIO_TTS_URL, INTERACTIONS_URL]
+    assert "falling back to Gemini TTS" in caplog.text
+
+    # Case 2: FISH_AUDIO_API_KEY missing -> skip Fish Audio, warning + direct Gemini fallback
+    caplog.clear()
+    called_urls.clear()
+    cfg_no_key = Settings(
+        repo_root=tmp_path,
+        data_dir=tmp_path / "data",
+        public_dir=tmp_path / "public",
+        archive_dir=tmp_path / "public" / "archive",
+        dedup_ledger_path=tmp_path / "data" / "dedup_ledger.json",
+        gemini_api_key="gemini-key",
+        gemini_model="gemini-4-hydrogen",
+        enable_google_search=False,
+        site_base_url="https://example.com/",
+        fish_audio_api_key="",
+    )
+
+    with caplog.at_level("WARNING"), patch("backend.podcast.httpx.post", side_effect=fake_post_429):
+        out_wav2 = synthesize_tts_wav(cfg_no_key, "早报无密钥回退测试。", edition_key="morning")
+
+    assert out_wav2 == sample_wav
+    assert called_urls == [INTERACTIONS_URL]
+    assert "FISH_AUDIO_API_KEY not configured" in caplog.text
+
+
+def test_evening_edition_always_uses_gemini_even_when_fish_key_set(tmp_path: Path) -> None:
+    from backend.podcast import INTERACTIONS_URL
+
+    cfg = Settings(
+        repo_root=tmp_path,
+        data_dir=tmp_path / "data",
+        public_dir=tmp_path / "public",
+        archive_dir=tmp_path / "public" / "archive",
+        dedup_ledger_path=tmp_path / "data" / "dedup_ledger.json",
+        gemini_api_key="gemini-key",
+        gemini_model="gemini-4-hydrogen",
+        enable_google_search=False,
+        site_base_url="https://example.com/",
+        fish_audio_api_key="fish-test-key",
+    )
+    sample_wav = _make_sine_wav(0.4)
+    sample_b64 = base64.b64encode(sample_wav).decode("ascii")
+    called_urls: list[str] = []
+
+    def fake_post(url: str, *, headers: dict, json: dict, timeout: float):  # noqa: A002
+        called_urls.append(url)
+        return httpx.Response(200, json={"output_audio": {"data": sample_b64}})
+
+    with patch("backend.podcast.httpx.post", side_effect=fake_post):
+        out_wav = synthesize_tts_wav(
+            cfg,
+            "晚上好，今天是十二月十六日，我是 Clara，欢迎收听每日科技与影视晚报。",
+            edition_key="evening",
+        )
+
+    assert out_wav == sample_wav
+    assert called_urls == [INTERACTIONS_URL]
+
+
+
 

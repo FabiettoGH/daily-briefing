@@ -26,6 +26,10 @@ DEFAULT_PODCAST_THINKING = "HIGH"
 DEFAULT_PODCAST_VOICE = "voice_qhoe5pfdhj6d"
 DEFAULT_PODCAST_TTS_MODEL = "gemini-3.8-flash-tts"
 DEFAULT_PODCAST_TTS_FALLBACK_MODEL = "gemini-3.8-flash-lite-tts"
+DEFAULT_MORNING_HOST = "Joerica"
+DEFAULT_EVENING_HOST = "Clara"
+DEFAULT_FISH_AUDIO_MODEL = "s3-pro-free"
+DEFAULT_FISH_AUDIO_VOICE_ID = "c028181136d145a5b335c3c5c8f6d61f"
 
 _VALID_THINKING_LEVELS = frozenset({"MINIMAL", "LOW", "MEDIUM", "HIGH", "XHIGH"})
 
@@ -115,10 +119,19 @@ class Settings:
     podcast_voice: str = DEFAULT_PODCAST_VOICE
     podcast_tts_model: str = DEFAULT_PODCAST_TTS_MODEL
     podcast_tts_fallback_model: str = DEFAULT_PODCAST_TTS_FALLBACK_MODEL
+    podcast_morning_host: str = DEFAULT_MORNING_HOST
+    podcast_evening_host: str = DEFAULT_EVENING_HOST
+    fish_audio_api_key: str = ""
+    fish_audio_model: str = DEFAULT_FISH_AUDIO_MODEL
+    fish_audio_voice_id: str = DEFAULT_FISH_AUDIO_VOICE_ID
 
     @property
     def audio_dir(self) -> Path:
         return self.public_dir / "audio"
+
+    def host_name_for_edition(self, edition_key: EditionKey) -> str:
+        """Return configured podcast host name for the given edition."""
+        return self.podcast_morning_host if edition_key == "morning" else self.podcast_evening_host
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "Settings":
@@ -157,6 +170,11 @@ class Settings:
                 os.getenv("PODCAST_TTS_FALLBACK_MODEL", "").strip()
                 or DEFAULT_PODCAST_TTS_FALLBACK_MODEL
             ),
+            podcast_morning_host=os.getenv("PODCAST_MORNING_HOST", "").strip() or DEFAULT_MORNING_HOST,
+            podcast_evening_host=os.getenv("PODCAST_EVENING_HOST", "").strip() or DEFAULT_EVENING_HOST,
+            fish_audio_api_key=os.getenv("FISH_AUDIO_API_KEY", "").strip(),
+            fish_audio_model=os.getenv("FISH_AUDIO_MODEL", "").strip() or DEFAULT_FISH_AUDIO_MODEL,
+            fish_audio_voice_id=os.getenv("FISH_AUDIO_VOICE_ID", "").strip() or DEFAULT_FISH_AUDIO_VOICE_ID,
         )
 
 

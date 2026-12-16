@@ -34,6 +34,7 @@ from backend.models import ArchiveIndexPayload, AudioChapter, BriefingContent, L
 logger = logging.getLogger(__name__)
 
 INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+FISH_AUDIO_TTS_URL = "https://api.fish.audio/v1/tts"
 FALLBACK_PREBUILT_VOICE = "zh-cn-techagent-1"
 SAMPLE10_STYLE = (
     "warm, poised urban podcast host, light gentle southern Mandarin inflection, natural mainland phrasing, "
@@ -60,13 +61,26 @@ _KEEP_UPPER_ACRONYMS: frozenset[str] = frozenset(
     }
 )
 
-PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科技与影视电台主播，正在录制本期《每日科技与影视早晚报》的**单人深度精讲版播客**。
+
+def build_podcast_script_system(edition_key: EditionKey, host_name: str) -> str:
+    """Build podcast script system prompt with edition-specific host self-introduction."""
+    clean_host = (host_name or "").strip() or ("Joerica" if edition_key == "morning" else "Clara")
+    if edition_key == "morning":
+        greeting_example = (
+            f"早上好，今天是十二月十六日，我是 {clean_host}，欢迎收听每日科技与影视早报，我们先来看 AI 前沿与开发者生态。"
+        )
+    else:
+        greeting_example = (
+            f"晚上好，今天是十二月十六日，我是 {clean_host}，欢迎收听每日科技与影视晚报，我们先来看 AI 前沿与开发者生态。"
+        )
+
+    return f"""你是一位优雅知性、声线温和清亮的科技与影视电台主播，名字叫 {clean_host}，正在录制本期《每日科技与影视早晚报》的**单人深度精讲版播客**。
 
 请严格遵守以下口播稿写作规范：
 1. 【只讲核查过的真实内容】输入 JSON 是本期已经核查的完整内容。严禁新增任何输入里没有的数字、事件、背景原因或评论。
 2. 【明确剔除 ColorOS 启示】输入里已刻意移除「竞品对标与 OS 规划启示」，你在整段口播里**绝对不要**提及 ColorOS、OPPO 规划启示或内部系统对标建议，智能终端板块只讲新闻事实与产品层面的公开判断。
 3. 【精讲版体量与结构】总字数严格控制在 **1,550～1,950 个中文口语字符**（约 5.5～6.5 分钟口播时长，**严禁超过 2,100 字符**），按以下结构精炼串讲：
-   - **开场（直入正文）**：一句简短自然问候（早安 / 晚上好）+ 报北京日期后**立即直接进入第一板块正文**（例如：「早上好，今天是十二月十四日，欢迎收听每日科技与影视早报，我们先来看 AI 前沿与开发者生态。」），**严禁在开头再花时间做「核心数字看板」「焦点速览」「本期导览」等前情提要**；
+   - **开场（自然报出主播名并直入正文）**：一句简短自然问候（早安 / 早上好 / 晚上好）+ 报北京日期 + **自然报出你的主播名字「我是 {clean_host}」** 后**立即直接进入第一板块正文**（例如：「{greeting_example}」），**严禁在开头再花时间做「核心数字看板」「焦点速览」「本期导览」等前情提要**；
    - **AI 前沿与开发者生态**：逐条精讲头条与其余资讯，每条用 2～3 句话讲清核心事实、量化数据与 `lens_analysis` 产业判断；
    - **智能终端与竞品动态**：精讲终端条目与行业影响；
    - **科技商业与市场行情**：只讲本期实际收录的商业、芯片、监管动向，若本期包含显著股市异动则清晰念出涨跌幅与日期，无股市内容时自然略过切勿硬凑；
@@ -79,10 +93,13 @@ PODCAST_SCRIPT_SYSTEM = """你是一位优雅知性、声线温和清亮的科�
      - 所有英文产品名、品牌名、模型名与片名必须使用**官方标准大小写与词间空格**（例如 `Claude Code`、`OpenAI`、`Anthropic`、`GitHub`、`Hugging Face`、`DeepSeek`、`ChatGPT`、`Apple TV Plus`、`Disney Plus`、`HBO Max`），不要写成全小写或粘连形式（如勿写 `claude code` 或 `huggingface`）；
      - 开源项目名、连字符/下划线或全小写复合词必须拆成自然可拼读的英文词（例如 `hyperframes` 写成 `Hyper Frames`，`claude-code` 写成 `Claude Code`，`WhenToStream` 写成 `流媒体追踪网站 When To Stream`，`Next.js` 写成 `Next dot JS`）；
      - 英文片名或专有名词若原文为全大写字母（如 `CLUB KID`），请改成常规首字母大写（如 `Club Kid`），避免语音合成逐字母误读或杂音幻觉；生僻英文工具可前加简短中文品类词（如 `AI 视频平台 HeyGen`）。
-   - **中英文混排边界必须加空格**：在中文字符与英文字母或数字之间始终保留一个半角空格（如 `A24 旗下`、`Claude Code 工具`、`第 1 条`），切勿粘连（如 `Preview在`）。
+   - **中英文混排边界必须加空格**：在中文字符与英文字母或数字之间始终保留一个半角空格（如 `A24 旗下`、`Claude Code 工具`、`第 1 条`、`我是 {clean_host}`），切勿粘连（如 `Preview在`）。
    - 纯英文单字母缩写可适度间隔（如 `a b c 猜想`），常见英文品牌直接保留官方规范英文原拼。
    - **禁止出现**任何网址链接、Markdown 符号（`*` `#` `>`）、视觉方括号（`【事实速递】`）、斜杠、括号补充注释，以及 `<short pause>`、`[pause]` 等任何语音标签或舞台提示；仅靠**空行分段**与自然标点控制换气节奏。
 5. 【输出格式】直接输出纯口播正文，不要加标题前缀或任何解释文字。"""
+
+
+PODCAST_SCRIPT_SYSTEM = build_podcast_script_system("morning", "Joerica")
 
 
 @dataclass(frozen=True)
@@ -378,10 +395,12 @@ def generate_podcast_script(
     from google import genai
 
     payload = build_script_source_payload(content, edition_key=edition_key, date_str=date_str)
+    host_name = settings.host_name_for_edition(edition_key)
+    system_instruction = build_podcast_script_system(edition_key, host_name)
     greeting_hint = "早上好 / 早安" if edition_key == "morning" else "晚上好"
     prompt = (
-        f"请将以下《每日科技与影视{EDITION_LABELS[edition_key]}》（{date_str}）改写为一期单人深度精讲播客文稿"
-        f"（开场用「{greeting_hint}」并报日期后直接进入 AI 前沿正文，不要加任何开头数字看板、焦点或速览）：\n\n"
+        f"请以主播 {host_name} 的身份，将以下《每日科技与影视{EDITION_LABELS[edition_key]}》（{date_str}）改写为一期单人深度精讲播客文稿"
+        f"（开场用「{greeting_hint}」报日期并自然报出「我是 {host_name}」后直接进入 AI 前沿正文，不要加任何开头数字看板、焦点或速览）：\n\n"
         f"{json.dumps(payload, ensure_ascii=False, indent=2)}"
     )
 
@@ -392,13 +411,13 @@ def generate_podcast_script(
     for model_name in models_to_try:
         draft_cfg = build_generate_config(
             model_name,
-            system_instruction=PODCAST_SCRIPT_SYSTEM,
+            system_instruction=system_instruction,
             thinking_level=settings.gemini_podcast_thinking,
             temperature=0.45,
         )
         trim_cfg = build_generate_config(
             model_name,
-            system_instruction=PODCAST_SCRIPT_SYSTEM,
+            system_instruction=system_instruction,
             thinking_level=settings.gemini_podcast_thinking,
             temperature=0.3,
         )
@@ -425,7 +444,7 @@ def generate_podcast_script(
                     trim_prompt = (
                         f"以下口播稿共 {len(text)} 字符，偏长。请删去次要修饰句、合并冗余过渡，"
                         f"在不丢失核心数据与结论的前提下明显精简至 1,550～{target_hi} 个字符以内，"
-                        "保留四大板块主干，开场报日期后直接进正文不要加开头速览，"
+                        f"保留四大板块主干与开场主播「我是 {host_name}」的问候，开场报日期后直接进正文不要加开头速览，"
                         "严禁出现任何括号或语音标签，严禁提及 ColorOS：\n\n" + text
                     )
                     trim_resp = client.models.generate_content(
@@ -497,14 +516,139 @@ def _is_chunk_duration_outlier(chunk_text: str, duration_sec: float) -> tuple[bo
     return False, expected_sec
 
 
+def _decode_audio_to_wav(audio_bytes: bytes, input_format: str = "mp3") -> bytes:
+    """Decode compressed audio bytes (e.g. Fish Audio MP3) into 24kHz mono PCM16 WAV via ffmpeg."""
+    if not audio_bytes:
+        raise ValueError("Empty audio payload returned by TTS provider")
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg is required to decode Fish Audio MP3 chunks but was not found on PATH.")
+    proc = subprocess.run(
+        [
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", input_format, "-i", "pipe:0",
+            "-ar", "24000", "-ac", "1",
+            "-f", "s16le", "pipe:1",
+        ],
+        input=audio_bytes,
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout:
+        err_msg = (proc.stderr or b"").decode("utf-8", errors="ignore").strip()[:200]
+        raise RuntimeError(f"ffmpeg failed to decode {input_format} audio: {err_msg or proc.returncode}")
+
+    out_buf = io.BytesIO()
+    with wave.open(out_buf, "wb") as out_wav:
+        out_wav.setnchannels(1)
+        out_wav.setsampwidth(2)
+        out_wav.setframerate(24000)
+        out_wav.writeframes(proc.stdout)
+    return out_buf.getvalue()
+
+
+def synthesize_fish_audio_wav_with_timings(
+    settings: Settings,
+    script_text: str,
+) -> tuple[bytes, list[str], list[float]]:
+    """Synthesize spoken script via Fish Audio REST API and return (stitched_wav, chunks, durations)."""
+    if not settings.fish_audio_api_key:
+        raise RuntimeError("FISH_AUDIO_API_KEY is not configured")
+    chunks = split_script_chunks(script_text)
+    if not chunks:
+        raise ValueError("Empty podcast script")
+
+    headers = {
+        "Authorization": f"Bearer {settings.fish_audio_api_key}",
+        "Content-Type": "application/json",
+        "model": settings.fish_audio_model,
+    }
+
+    wav_segments: list[bytes] = []
+    chunk_durations: list[float] = []
+    outlier_retries_used = 0
+
+    for idx, chunk in enumerate(chunks, start=1):
+        logger.info(
+            "Synthesizing Fish Audio TTS chunk %d/%d (%d chars, model=%s, voice=%s)...",
+            idx,
+            len(chunks),
+            len(chunk),
+            settings.fish_audio_model,
+            settings.fish_audio_voice_id,
+        )
+        payload = {
+            "text": chunk,
+            "reference_id": settings.fish_audio_voice_id,
+            "format": "mp3",
+            "normalize": True,
+        }
+        chunk_wav: bytes | None = None
+        chunk_dur = 0.0
+        last_err = ""
+
+        for retry in range(1, 3):
+            try:
+                resp = httpx.post(
+                    FISH_AUDIO_TTS_URL,
+                    headers=headers,
+                    json=payload,
+                    timeout=120.0,
+                )
+            except httpx.HTTPError as exc:
+                last_err = str(exc)
+                logger.warning("Fish Audio network error (try %d): %s", retry, last_err[:180])
+                if retry < 2:
+                    time.sleep(3 * retry)
+                continue
+
+            if resp.status_code == 200 and resp.content:
+                candidate_wav = _decode_audio_to_wav(resp.content, input_format="mp3")
+                dur = _wav_duration_float(candidate_wav)
+                is_outlier, expected_dur = _is_chunk_duration_outlier(chunk, dur)
+                if is_outlier and outlier_retries_used < 1 and retry < 2:
+                    outlier_retries_used += 1
+                    logger.warning(
+                        "Fish Audio chunk %d/%d duration anomaly (%.1fs vs expected ~%.1fs); retrying once.",
+                        idx,
+                        len(chunks),
+                        dur,
+                        expected_dur,
+                    )
+                    time.sleep(2)
+                    continue
+                chunk_wav = candidate_wav
+                chunk_dur = dur
+                break
+
+            last_err = f"HTTP {resp.status_code}: {resp.text[:240]}"
+            if resp.status_code >= 500 and retry < 2:
+                logger.warning("Fish Audio server error (%s); retrying once.", resp.status_code)
+                time.sleep(4 * retry)
+                continue
+            raise RuntimeError(f"Fish Audio TTS failed: {last_err}")
+
+        if chunk_wav is None:
+            raise RuntimeError(f"Fish Audio TTS failed after retries on chunk {idx}: {last_err}")
+        wav_segments.append(chunk_wav)
+        chunk_durations.append(chunk_dur)
+
+    return stitch_wav_segments(wav_segments), chunks, chunk_durations
+
+
 def synthesize_tts_wav(
     settings: Settings,
     script_text: str,
     *,
     style: str = SAMPLE10_STYLE,
+    edition_key: EditionKey | None = None,
 ) -> bytes:
-    """Synthesize spoken script via Gemini 3.8 TTS REST API with automatic Lite & prebuilt-voice fallbacks."""
-    wav_bytes, _, _ = synthesize_tts_wav_with_timings(settings, script_text, style=style)
+    """Synthesize spoken script via Fish Audio (morning, with Gemini fallback) or Gemini 3.8 TTS."""
+    wav_bytes, _, _ = synthesize_tts_wav_with_timings(
+        settings,
+        script_text,
+        style=style,
+        edition_key=edition_key,
+    )
     return wav_bytes
 
 
@@ -513,8 +657,33 @@ def synthesize_tts_wav_with_timings(
     script_text: str,
     *,
     style: str = SAMPLE10_STYLE,
+    edition_key: EditionKey | None = None,
 ) -> tuple[bytes, list[str], list[float]]:
     """Synthesize spoken script and return (stitched_wav, chunks, per_chunk_durations_sec)."""
+    if edition_key == "morning":
+        if settings.fish_audio_api_key:
+            try:
+                return synthesize_fish_audio_wav_with_timings(settings, script_text)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "Fish Audio TTS failed for morning edition (%s); falling back to Gemini TTS.",
+                    str(exc)[:240],
+                )
+        else:
+            logger.warning(
+                "FISH_AUDIO_API_KEY not configured for morning edition; falling back to Gemini TTS."
+            )
+
+    return _synthesize_gemini_tts_wav_with_timings(settings, script_text, style=style)
+
+
+def _synthesize_gemini_tts_wav_with_timings(
+    settings: Settings,
+    script_text: str,
+    *,
+    style: str = SAMPLE10_STYLE,
+) -> tuple[bytes, list[str], list[float]]:
+    """Synthesize spoken script via Gemini 3.8 TTS REST API with automatic Lite & prebuilt-voice fallbacks."""
     chunks = split_script_chunks(script_text)
     if not chunks:
         raise ValueError("Empty podcast script")
@@ -951,7 +1120,11 @@ def produce_podcast_episode(
         edition_key=edition_key,
         date_str=date_str,
     )
-    wav_bytes, chunks, chunk_durations = synthesize_tts_wav_with_timings(settings, script_text)
+    wav_bytes, chunks, chunk_durations = synthesize_tts_wav_with_timings(
+        settings,
+        script_text,
+        edition_key=edition_key,
+    )
     out_m4a = settings.audio_dir / f"{issue_id}.m4a"
     duration_sec, size_bytes = master_wav_to_m4a(wav_bytes, out_m4a)
     chapters = estimate_script_chapters(
