@@ -68,6 +68,18 @@
         "Netflix 发布《Narnia: The Magician’s Nephew》官方预告定档 2027 年 2 月美国院线",
         "索尼推迟 Tom Holland 主演 Fred Astaire 传记片至 2027 年秋开机"
       ]
+    },
+    {
+      "id": "2026-12-16-evening",
+      "date": "2026-12-16",
+      "edition_key": "evening",
+      "topics": [
+        "HeyGen开源AI视频编辑器hyperframes获GitHub单日3193 Star",
+        "小米手机射频团队论文成功入选全球半导体顶会IEDM 2026",
+        "Redmi Note 18系列确认将于下周发布并包含Pro Max版本",
+        "台积电加速得州226亿美元晶圆厂建设并规划2nm制程",
+        "华语电影《欢迎来龙餐馆》入围第99届奥斯卡最佳国际影片15强短名单"
+      ]
     }
   ]
 }

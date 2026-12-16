@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2026-12-16</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-16-evening.html</link>
+      <guid isPermaLink="false">2026-12-16-evening</guid>
+      <pubDate>Wed, 16 Dec 2026 18:15:54 +0800</pubDate>
+      <description>HeyGen开源人工智能视频编辑器hyperframes在GitHub单日新增3193星，支持编写代码直接渲染生成视频。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-evening.m4a" length="7381949" type="audio/mp4" />
+      <itunes:duration>05:33</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2026-12-16</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-16-morning.html</link>
       <guid isPermaLink="false">2026-12-16-morning</guid>

@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16T08:21:30+08:00",
+  "updated_at": "2026-12-16T18:15:54+08:00",
   "items": [
+    {
+      "id": "2026-12-16-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2026-12-16",
+      "updated_at": "2026-12-16T18:15:54+08:00",
+      "title": "每日科技与影视晚报 · 2026-12-16",
+      "lead": "HeyGen开源人工智能视频编辑器hyperframes在GitHub单日新增3193星，支持编写代码直接渲染生成视频。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-16-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-evening.m4a",
+      "audio_duration_sec": 333,
+      "audio_size_bytes": 7381949,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 114
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 176
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 238
+        }
+      ]
+    },
     {
       "id": "2026-12-16-morning",
       "edition": "早报",

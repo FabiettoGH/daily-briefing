@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-16-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-16-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-16",
-  "updated_at": "2026-12-16T08:21:30+08:00",
-  "title": "每日科技与影视早报 · 2026-12-16",
+  "updated_at": "2026-12-16T18:15:54+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-16",
   "kpis": [
     {
+      "label": "GitHub 今日飙升",
+      "value": "+3,193★",
+      "sub": "hyperframes"
+    },
+    {
       "label": "HF 开源榜首",
-      "value": "2,839赞",
+      "value": "3,026赞",
       "sub": "DeepSeek-V4.1-"
     },
     {
-      "label": "英伟达",
-      "value": "-3.56%",
-      "sub": "119.22 · 显著异动"
-    },
-    {
-      "label": "奖季与十佳风向",
-      "value": "18条新讯",
-      "sub": "影评协会/电影节榜单"
+      "label": "影坛与上线情报",
+      "value": "19条新讯",
+      "sub": "新片预告/流媒体/制片"
     }
   ],
   "highlights": [
-    "谷歌免费开放Mac版Gemini桌面操控，称其可在后台窗口处理桌面重复任务。",
-    "英伟达跌3.56%至119.22美元创18个月新低，传已暂停对华出货AI芯片。",
-    "第99届奥斯卡公布12项短名单，国际影片缩至15部，卢旺达与菲律宾首入围。"
+    "HeyGen开源人工智能视频编辑器hyperframes在GitHub单日新增3193星，支持编写代码直接渲染生成视频。",
+    "小米手机射频团队论文入选全球半导体顶会IEDM 2026，在5G-A及6G前瞻技术探索中取得突破。",
+    "亚马逊MGM工作室正式发布浪漫喜剧电影续集《Red, White & Royal Wedding》首张海报，确认定档流媒体平台上线。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-16-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-morning.m4a",
-  "audio_duration_sec": 315,
-  "audio_size_bytes": 6860006,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-16-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-evening.m4a",
+  "audio_duration_sec": 333,
+  "audio_size_bytes": 7381949,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 105
+      "start_sec": 114
     },
     {
       "title": "科技商业",
-      "start_sec": 107
+      "start_sec": 176
     },
     {
       "title": "影视文娱",
-      "start_sec": 201
+      "start_sec": 238
     }
   ]
 }
