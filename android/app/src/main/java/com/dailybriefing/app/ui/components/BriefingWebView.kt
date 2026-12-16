@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
 import java.util.Locale
 import android.webkit.WebResourceRequest
@@ -91,6 +92,8 @@ fun BriefingWebView(
     val currentOnCycleSpeed by rememberUpdatedState(onCycleSpeed)
     val currentOnSeekTo by rememberUpdatedState(onSeekTo)
     val currentOnSkipBy by rememberUpdatedState(onSkipBy)
+    val currentDarkTheme by rememberUpdatedState(darkTheme)
+    val currentNavPillText by rememberUpdatedState(navPillText)
 
     val lastContentKey = remember { arrayOf("") }
     val lastLoadKey = remember { arrayOf("") }
@@ -147,24 +150,66 @@ fun BriefingWebView(
                         val scheme = targetUri.scheme?.lowercase() ?: return false
                         if (scheme == "dailybriefing") {
                             when (targetUri.host?.lowercase()) {
-                                "play-current" -> currentOnPlay()
-                                "toggle-theme" -> currentOnToggleTheme()
-                                "open-archive" -> currentOnOpenArchive()
-                                "refresh" -> currentOnRefresh()
-                                "expand-player" -> currentOnExpandPlayer()
-                                "toggle-play" -> currentOnTogglePlay()
-                                "cycle-speed" -> currentOnCycleSpeed()
-                                "skip-back" -> currentOnSkipBy(-15_000L)
-                                "skip-forward" -> currentOnSkipBy(15_000L)
+                                "haptic-tick" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                }
+                                "play-current" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                                    currentOnPlay()
+                                }
+                                "toggle-theme" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                                    currentOnToggleTheme()
+                                }
+                                "open-archive" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                                    currentOnOpenArchive()
+                                }
+                                "refresh" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                                    currentOnRefresh()
+                                }
+                                "expand-player" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                                    currentOnExpandPlayer()
+                                }
+                                "toggle-play" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                                    currentOnTogglePlay()
+                                }
+                                "cycle-speed" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    currentOnCycleSpeed()
+                                }
+                                "skip-back" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    currentOnSkipBy(-15_000L)
+                                }
+                                "skip-forward" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    currentOnSkipBy(15_000L)
+                                }
                                 "seek" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                     val ms = targetUri.getQueryParameter("ms")?.toLongOrNull()
                                     if (ms != null) currentOnSeekTo(ms)
                                 }
                                 "share" -> {
+                                    view?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
                                     val title = targetUri.getQueryParameter("title").orEmpty()
                                     val text = targetUri.getQueryParameter("text").orEmpty()
                                     val url = targetUri.getQueryParameter("url").orEmpty()
-                                    shareNewsItem(context, title, text, url)
+                                    val sharedPoster = ShareCardGenerator.shareItemAsPoster(
+                                        context = context,
+                                        title = title,
+                                        text = text,
+                                        url = url,
+                                        editionLabel = currentNavPillText,
+                                        darkTheme = currentDarkTheme,
+                                    )
+                                    if (!sharedPoster) {
+                                        shareNewsItem(context, title, text, url)
+                                    }
                                 }
                             }
                             return true
@@ -492,6 +537,7 @@ private fun buildLiquidGlassChromeHtml(
       scrubber.classList.add("is-scrubbing");
       scrubFrac = calcFrac(scrubber, e.touches[0].clientX);
       applyScrubVisual(scrubFrac);
+      location.href = "dailybriefing://haptic-tick";
     }, { passive: false });
 
     scrubber.addEventListener("touchmove", function(e) {

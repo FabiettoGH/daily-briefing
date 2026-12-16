@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_ink_primary">#FFF5F5F7</color>
+    <color name="widget_ink_secondary">#EBF5F5F7</color>
+    <color name="widget_ink_muted">#B8FFFFFF</color>
+    <color name="widget_ink_subtle">#8CFFFFFF</color>
+    <color name="widget_accent_bg">#FFF5F5F7</color>
+    <color name="widget_accent_on">#FF0A0A0C</color>
+</resources>

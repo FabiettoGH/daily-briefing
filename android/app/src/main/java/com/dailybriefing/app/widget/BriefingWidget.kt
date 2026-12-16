@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,6 +21,7 @@ import androidx.glance.appwidget.action.actionStartService
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -82,7 +82,7 @@ class BriefingWidget : GlanceAppWidget() {
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
-                .background(ImageProvider(R.drawable.widget_card_bg))
+                .background(ImageProvider(R.drawable.widget_glass_card_bg))
                 .clickable(actionStartActivity<MainActivity>())
                 .padding(horizontal = 14.dp, vertical = if (isTall) 13.dp else 10.dp),
         ) {
@@ -120,16 +120,17 @@ class BriefingWidget : GlanceAppWidget() {
             "morning" -> "每日早报"
             else -> briefing?.edition ?: "每日简报"
         }
-        val dateText = briefing?.date?.removePrefix("2026-")?.removePrefix("2025-") ?: "等待同步"
+        val dateText = briefing?.date?.removePrefix("2026-")?.removePrefix("2025-") ?: ""
+        val pillText = if (dateText.isNotBlank()) "$editionLabel · $dateText" else editionLabel
 
         val isSameIssue = briefing != null && playingEpisodeId == briefing.id
         val isPlaying = isSameIssue && playStatus == PodcastPlaybackService.WIDGET_STATUS_PLAYING
         val isBuffering = isSameIssue && playStatus == PodcastPlaybackService.WIDGET_STATUS_BUFFERING
         val isActive = isPlaying || isBuffering
 
-        val playBgRes = if (isActive) R.drawable.widget_pause_pill_bg else R.drawable.widget_play_pill_bg
+        val playBgRes = if (isActive) R.drawable.widget_pause_pill_bg else R.drawable.widget_pill_bg
         val playIconRes = if (isPlaying) R.drawable.ic_pause_widget else R.drawable.ic_play_widget
-        val playLabelColor = if (isActive) Color(0xFF1D1D1F) else Color(0xFFF5F5F7)
+        val playLabelColorRes = if (isActive) R.color.widget_accent_on else R.color.widget_ink_primary
         val durSec = briefing?.audioDurationSec
         val idleLabel = if (durSec != null && durSec > 0) {
             "%02d:%02d".format(durSec / 60, durSec % 60)
@@ -162,16 +163,23 @@ class BriefingWidget : GlanceAppWidget() {
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Left floating crystal edition capsule matching in-app top pill
             Row(
                 modifier = GlanceModifier
                     .background(ImageProvider(R.drawable.widget_pill_bg))
-                    .padding(horizontal = 9.dp, vertical = 3.dp),
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Box(
+                    modifier = GlanceModifier
+                        .size(6.dp)
+                        .background(ImageProvider(R.drawable.widget_dot_bg)),
+                ) {}
+                Spacer(modifier = GlanceModifier.width(6.dp))
                 Text(
-                    text = editionLabel,
+                    text = pillText,
                     style = TextStyle(
-                        color = ColorProvider(Color(0xFFF5F5F7)),
+                        color = ColorProvider(R.color.widget_ink_primary),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                     ),
@@ -179,19 +187,9 @@ class BriefingWidget : GlanceAppWidget() {
                 )
             }
 
-            Spacer(modifier = GlanceModifier.width(7.dp))
+            Spacer(modifier = GlanceModifier.defaultWeight())
 
-            Text(
-                text = dateText,
-                style = TextStyle(
-                    color = ColorProvider(Color(0xCCFFFFFF)),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                maxLines = 1,
-                modifier = GlanceModifier.defaultWeight(),
-            )
-
+            // Podcast play/pause crystal capsule
             Row(
                 modifier = GlanceModifier
                     .background(ImageProvider(playBgRes))
@@ -208,7 +206,7 @@ class BriefingWidget : GlanceAppWidget() {
                 Text(
                     text = playLabel,
                     style = TextStyle(
-                        color = ColorProvider(playLabelColor),
+                        color = ColorProvider(playLabelColorRes),
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
                     ),
@@ -218,12 +216,13 @@ class BriefingWidget : GlanceAppWidget() {
 
             Spacer(modifier = GlanceModifier.width(6.dp))
 
-            Row(
+            // Detached circular crystal refresh orb
+            Box(
                 modifier = GlanceModifier
+                    .size(26.dp)
                     .background(ImageProvider(R.drawable.widget_pill_bg))
-                    .clickable(actionRunCallback<RefreshWidgetAction>())
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .clickable(actionRunCallback<RefreshWidgetAction>()),
+                contentAlignment = Alignment.Center,
             ) {
                 Image(
                     provider = ImageProvider(R.drawable.ic_refresh_widget),
@@ -243,12 +242,7 @@ class BriefingWidget : GlanceAppWidget() {
         ) {
             kpis.forEachIndexed { index, kpi ->
                 if (index > 0) {
-                    Spacer(modifier = GlanceModifier.width(7.dp))
-                }
-                val valColor = when {
-                    kpi.value.trim().startsWith("-") -> Color(0xFFFF6961)
-                    kpi.value.trim().startsWith("+") -> Color(0xFF30D158)
-                    else -> Color(0xFFFFFFFF)
+                    Spacer(modifier = GlanceModifier.width(6.dp))
                 }
                 Column(
                     modifier = GlanceModifier
@@ -259,7 +253,7 @@ class BriefingWidget : GlanceAppWidget() {
                     Text(
                         text = kpi.label,
                         style = TextStyle(
-                            color = ColorProvider(Color(0xB8FFFFFF)),
+                            color = ColorProvider(R.color.widget_ink_muted),
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.Medium,
                         ),
@@ -268,8 +262,8 @@ class BriefingWidget : GlanceAppWidget() {
                     Text(
                         text = kpi.value,
                         style = TextStyle(
-                            color = ColorProvider(valColor),
-                            fontSize = if (isTall) 14.sp else 12.5.sp,
+                            color = ColorProvider(R.color.widget_ink_primary),
+                            fontSize = if (isTall) 13.5.sp else 12.5.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         maxLines = 1,
@@ -278,7 +272,7 @@ class BriefingWidget : GlanceAppWidget() {
                         Text(
                             text = kpi.sub,
                             style = TextStyle(
-                                color = ColorProvider(Color(0x99FFFFFF)),
+                                color = ColorProvider(R.color.widget_ink_subtle),
                                 fontSize = 9.sp,
                             ),
                             maxLines = 1,
@@ -294,12 +288,11 @@ class BriefingWidget : GlanceAppWidget() {
         Column(
             modifier = GlanceModifier
                 .fillMaxWidth()
-                .background(ImageProvider(R.drawable.widget_kpi_bg))
-                .padding(horizontal = 10.dp, vertical = if (isTall) 8.dp else 6.dp),
+                .padding(horizontal = 2.dp, vertical = 2.dp),
         ) {
             highlights.forEachIndexed { idx, line ->
                 if (idx > 0) {
-                    Spacer(modifier = GlanceModifier.height(if (isTall) 5.dp else 3.dp))
+                    Spacer(modifier = GlanceModifier.height(if (isTall) 6.dp else 4.dp))
                 }
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
@@ -308,7 +301,7 @@ class BriefingWidget : GlanceAppWidget() {
                     Text(
                         text = "%02d ".format(idx + 1),
                         style = TextStyle(
-                            color = ColorProvider(Color(0x8CFFFFFF)),
+                            color = ColorProvider(R.color.widget_ink_subtle),
                             fontSize = if (isTall) 11.sp else 10.sp,
                             fontWeight = FontWeight.Bold,
                         ),
@@ -317,9 +310,9 @@ class BriefingWidget : GlanceAppWidget() {
                     Text(
                         text = line,
                         style = TextStyle(
-                            color = ColorProvider(Color(0xF2FFFFFF)),
+                            color = ColorProvider(R.color.widget_ink_secondary),
                             fontSize = if (isTall) 11.5.sp else 10.5.sp,
-                            fontWeight = FontWeight.Normal,
+                            fontWeight = FontWeight.Medium,
                         ),
                         maxLines = if (isTall) 2 else 1,
                         modifier = GlanceModifier.defaultWeight(),
@@ -342,7 +335,7 @@ class BriefingWidget : GlanceAppWidget() {
             Text(
                 text = "暂无本地缓存简报",
                 style = TextStyle(
-                    color = ColorProvider(Color(0xFFF5F5F7)),
+                    color = ColorProvider(R.color.widget_ink_primary),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                 ),
@@ -352,7 +345,7 @@ class BriefingWidget : GlanceAppWidget() {
             Text(
                 text = "点击右上角刷新或打开 App 拉取今日早晚报",
                 style = TextStyle(
-                    color = ColorProvider(Color(0xB3FFFFFF)),
+                    color = ColorProvider(R.color.widget_ink_muted),
                     fontSize = 11.sp,
                 ),
                 maxLines = 2,

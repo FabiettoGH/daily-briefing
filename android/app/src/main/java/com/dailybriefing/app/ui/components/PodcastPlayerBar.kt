@@ -40,9 +40,11 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.view.HapticFeedbackConstants
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -303,6 +305,7 @@ fun ExpandedPodcastPlayerSheet(
     onDismiss: () -> Unit,
 ) {
     val p = BriefingTheme.palette
+    val view = LocalView.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var isDragging by remember { mutableStateOf(false) }
@@ -464,6 +467,7 @@ fun ExpandedPodcastPlayerSheet(
                     onValueChangeFinished = {
                         val target = (dragFraction * effectiveDurationMs).toLong()
                         isDragging = false
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         onSeekTo(target)
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -506,7 +510,10 @@ fun ExpandedPodcastPlayerSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
-                    onClick = onCycleSpeed,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onCycleSpeed()
+                    },
                     shape = CircleShape,
                     color = p.surfaceMuted,
                     border = BorderStroke(0.6.dp, p.hairline),
@@ -524,7 +531,10 @@ fun ExpandedPodcastPlayerSheet(
                 }
 
                 IconButton(
-                    onClick = { onSkipBy(-15_000L) },
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onSkipBy(-15_000L)
+                    },
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
@@ -536,7 +546,10 @@ fun ExpandedPodcastPlayerSheet(
                 }
 
                 Surface(
-                    onClick = onTogglePlay,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                        onTogglePlay()
+                    },
                     shape = CircleShape,
                     color = p.accent,
                     shadowElevation = 4.dp,
@@ -565,7 +578,10 @@ fun ExpandedPodcastPlayerSheet(
                 }
 
                 IconButton(
-                    onClick = { onSkipBy(15_000L) },
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onSkipBy(15_000L)
+                    },
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
@@ -617,7 +633,10 @@ fun ExpandedPodcastPlayerSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(if (isActive) p.accentSoft else p.surface)
-                                    .clickable { onSeekTo(chapter.startSec * 1000L) }
+                                    .clickable {
+                                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                        onSeekTo(chapter.startSec * 1000L)
+                                    }
                                     .padding(horizontal = 16.dp, vertical = 13.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
