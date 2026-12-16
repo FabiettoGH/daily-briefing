@@ -49,6 +49,25 @@
         "国内头部大厂传出 2027 年芯片预算转向国产供应商",
         "陈可辛导演电影《明天，会更好》正式定档 2027 年 1 月 8 日"
       ]
+    },
+    {
+      "id": "2026-12-16-morning",
+      "date": "2026-12-16",
+      "edition_key": "morning",
+      "topics": [
+        "谷歌免费开放 macOS 版 Gemini 桌面操控功能",
+        "OpenAI 使用 GPT-6 Cyber 评估 NGINX HTTP/2 漏洞",
+        "Google DeepMind 发布音乐协同生成模型 Lyria 4",
+        "DeepSeek-V4.1-Flash-1214 登顶 Hugging Face 热门榜",
+        "三星 One UI 9.5 曝光人像视频滤镜与 24fps 选项",
+        "苹果 iPhone 20 Pro 传采用钛金属相机凸台与内部陶瓷",
+        "英伟达股价跌 3.56% 创 18 个月新低并传暂停对华 AI 芯片出货",
+        "得州州长称台积电将在美布拉索斯县建 226 亿美元芯片制造基地",
+        "第 99 届奥斯卡公布 12 项短名单且卢旺达与菲律宾首次入围",
+        "《Avengers: Doomsday》首映口碑解禁且外媒评价分化",
+        "Netflix 发布《Narnia: The Magician’s Nephew》官方预告定档 2027 年 2 月美国院线",
+        "索尼推迟 Tom Holland 主演 Fred Astaire 传记片至 2027 年秋开机"
+      ]
     }
   ]
 }

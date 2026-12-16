@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-15-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-15",
-  "updated_at": "2026-12-15T18:50:25+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-15",
+  "id": "2026-12-16-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-16",
+  "updated_at": "2026-12-16T08:21:30+08:00",
+  "title": "每日科技与影视早报 · 2026-12-16",
   "kpis": [
     {
-      "label": "GitHub 今日飙升",
-      "value": "+1,527★",
-      "sub": "context-mode"
-    },
-    {
       "label": "HF 开源榜首",
-      "value": "2,486赞",
+      "value": "2,839赞",
       "sub": "DeepSeek-V4.1-"
     },
     {
-      "label": "影坛与上线情报",
-      "value": "23条新讯",
-      "sub": "新片预告/流媒体/制片"
+      "label": "英伟达",
+      "value": "-3.56%",
+      "sub": "119.22 · 显著异动"
+    },
+    {
+      "label": "奖季与十佳风向",
+      "value": "18条新讯",
+      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "商汤科技发布日日新 SenseNova 6.9 Flash 模型，主打三维空间构建与代码生成视频，官方目标国产芯片承载八成推理。",
-    "vivo 今日发布全新 vivo S70 系列手机，搭载 8,000mAh 超大容量电池，全面聚焦氧气感人像与 4K 闪光 Live 拍摄体验。",
-    "陈可辛执导新片《明天，会更好》定档2027年1月8日，由周迅与王骁主演并聚焦中国式家庭故事。"
+    "谷歌免费开放Mac版Gemini桌面操控，称其可在后台窗口处理桌面重复任务。",
+    "英伟达跌3.56%至119.22美元创18个月新低，传已暂停对华出货AI芯片。",
+    "第99届奥斯卡公布12项短名单，国际影片缩至15部，卢旺达与菲律宾首入围。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-evening.m4a",
-  "audio_duration_sec": 385,
-  "audio_size_bytes": 8261861,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-16-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-morning.m4a",
+  "audio_duration_sec": 315,
+  "audio_size_bytes": 6860006,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 123
+      "start_sec": 105
     },
     {
       "title": "科技商业",
-      "start_sec": 172
+      "start_sec": 107
     },
     {
       "title": "影视文娱",
-      "start_sec": 253
+      "start_sec": 201
     }
   ]
 }
