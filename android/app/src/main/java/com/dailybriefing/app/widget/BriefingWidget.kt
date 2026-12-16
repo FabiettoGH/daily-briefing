@@ -84,7 +84,7 @@ class BriefingWidget : GlanceAppWidget() {
                 .fillMaxSize()
                 .background(ImageProvider(R.drawable.widget_card_bg))
                 .clickable(actionStartActivity<MainActivity>())
-                .padding(horizontal = 12.dp, vertical = if (isTall) 12.dp else 9.dp),
+                .padding(horizontal = 14.dp, vertical = if (isTall) 13.dp else 10.dp),
         ) {
             HeaderRow(
                 appContext = appContext,
@@ -93,15 +93,15 @@ class BriefingWidget : GlanceAppWidget() {
                 playStatus = playStatus,
             )
 
-            Spacer(modifier = GlanceModifier.height(if (isTall) 8.dp else 6.dp))
+            Spacer(modifier = GlanceModifier.height(if (isTall) 10.dp else 7.dp))
 
             if (briefing == null) {
                 EmptyStateContent()
             } else {
                 KpiRow(kpis = briefing.kpis.take(3), isTall = isTall)
-                Spacer(modifier = GlanceModifier.height(if (isTall) 8.dp else 5.dp))
+                Spacer(modifier = GlanceModifier.height(if (isTall) 9.dp else 6.dp))
                 HighlightsList(
-                    highlights = briefing.highlights.take(3),
+                    highlights = briefing.highlights.take(if (isTall) 3 else 2),
                     isTall = isTall,
                 )
             }
@@ -116,11 +116,11 @@ class BriefingWidget : GlanceAppWidget() {
         playStatus: String,
     ) {
         val editionLabel = when (briefing?.editionKey) {
-            "evening" -> "🌆 晚报"
-            "morning" -> "🌅 早报"
-            else -> briefing?.edition ?: "⚡ 每日简报"
+            "evening" -> "每日晚报"
+            "morning" -> "每日早报"
+            else -> briefing?.edition ?: "每日简报"
         }
-        val dateText = briefing?.date ?: "等待同步"
+        val dateText = briefing?.date?.removePrefix("2026-")?.removePrefix("2025-") ?: "等待同步"
 
         val isSameIssue = briefing != null && playingEpisodeId == briefing.id
         val isPlaying = isSameIssue && playStatus == PodcastPlaybackService.WIDGET_STATUS_PLAYING
@@ -129,10 +129,17 @@ class BriefingWidget : GlanceAppWidget() {
 
         val playBgRes = if (isActive) R.drawable.widget_pause_pill_bg else R.drawable.widget_play_pill_bg
         val playIconRes = if (isPlaying) R.drawable.ic_pause_widget else R.drawable.ic_play_widget
+        val playLabelColor = if (isActive) Color(0xFF1D1D1F) else Color(0xFFF5F5F7)
+        val durSec = briefing?.audioDurationSec
+        val idleLabel = if (durSec != null && durSec > 0) {
+            "%02d:%02d".format(durSec / 60, durSec % 60)
+        } else {
+            "播客"
+        }
         val playLabel = when {
             isBuffering -> "缓冲中"
             isPlaying -> "暂停"
-            else -> "播放"
+            else -> idleLabel
         }
 
         val playIntent = Intent(appContext, PodcastPlaybackService::class.java).apply {
@@ -158,13 +165,13 @@ class BriefingWidget : GlanceAppWidget() {
             Row(
                 modifier = GlanceModifier
                     .background(ImageProvider(R.drawable.widget_pill_bg))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                    .padding(horizontal = 9.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = editionLabel,
                     style = TextStyle(
-                        color = ColorProvider(Color(0xFF1D4ED8)),
+                        color = ColorProvider(Color(0xFFF5F5F7)),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                     ),
@@ -172,13 +179,13 @@ class BriefingWidget : GlanceAppWidget() {
                 )
             }
 
-            Spacer(modifier = GlanceModifier.width(6.dp))
+            Spacer(modifier = GlanceModifier.width(7.dp))
 
             Text(
                 text = dateText,
                 style = TextStyle(
-                    color = ColorProvider(Color(0xFF475569)),
-                    fontSize = 10.5.sp,
+                    color = ColorProvider(Color(0xCCFFFFFF)),
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                 ),
                 maxLines = 1,
@@ -189,19 +196,19 @@ class BriefingWidget : GlanceAppWidget() {
                 modifier = GlanceModifier
                     .background(ImageProvider(playBgRes))
                     .clickable(actionStartService(playIntent, isForegroundService = true))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Image(
                     provider = ImageProvider(playIconRes),
                     contentDescription = playLabel,
-                    modifier = GlanceModifier.size(13.dp),
+                    modifier = GlanceModifier.size(12.dp),
                 )
-                Spacer(modifier = GlanceModifier.width(3.dp))
+                Spacer(modifier = GlanceModifier.width(4.dp))
                 Text(
                     text = playLabel,
                     style = TextStyle(
-                        color = ColorProvider(Color.White),
+                        color = ColorProvider(playLabelColor),
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
                     ),
@@ -209,7 +216,7 @@ class BriefingWidget : GlanceAppWidget() {
                 )
             }
 
-            Spacer(modifier = GlanceModifier.width(5.dp))
+            Spacer(modifier = GlanceModifier.width(6.dp))
 
             Row(
                 modifier = GlanceModifier
@@ -236,18 +243,23 @@ class BriefingWidget : GlanceAppWidget() {
         ) {
             kpis.forEachIndexed { index, kpi ->
                 if (index > 0) {
-                    Spacer(modifier = GlanceModifier.width(6.dp))
+                    Spacer(modifier = GlanceModifier.width(7.dp))
+                }
+                val valColor = when {
+                    kpi.value.trim().startsWith("-") -> Color(0xFFFF6961)
+                    kpi.value.trim().startsWith("+") -> Color(0xFF30D158)
+                    else -> Color(0xFFFFFFFF)
                 }
                 Column(
                     modifier = GlanceModifier
                         .defaultWeight()
                         .background(ImageProvider(R.drawable.widget_kpi_bg))
-                        .padding(horizontal = 7.dp, vertical = if (isTall) 6.dp else 4.dp),
+                        .padding(horizontal = 8.dp, vertical = if (isTall) 7.dp else 5.dp),
                 ) {
                     Text(
                         text = kpi.label,
                         style = TextStyle(
-                            color = ColorProvider(Color(0xFF64748B)),
+                            color = ColorProvider(Color(0xB8FFFFFF)),
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.Medium,
                         ),
@@ -256,7 +268,7 @@ class BriefingWidget : GlanceAppWidget() {
                     Text(
                         text = kpi.value,
                         style = TextStyle(
-                            color = ColorProvider(Color(0xFF0F172A)),
+                            color = ColorProvider(valColor),
                             fontSize = if (isTall) 14.sp else 12.5.sp,
                             fontWeight = FontWeight.Bold,
                         ),
@@ -266,7 +278,7 @@ class BriefingWidget : GlanceAppWidget() {
                         Text(
                             text = kpi.sub,
                             style = TextStyle(
-                                color = ColorProvider(Color(0xFF64748B)),
+                                color = ColorProvider(Color(0x99FFFFFF)),
                                 fontSize = 9.sp,
                             ),
                             maxLines = 1,
@@ -279,20 +291,25 @@ class BriefingWidget : GlanceAppWidget() {
 
     @Composable
     private fun HighlightsList(highlights: List<String>, isTall: Boolean) {
-        Column(modifier = GlanceModifier.fillMaxWidth()) {
+        Column(
+            modifier = GlanceModifier
+                .fillMaxWidth()
+                .background(ImageProvider(R.drawable.widget_kpi_bg))
+                .padding(horizontal = 10.dp, vertical = if (isTall) 8.dp else 6.dp),
+        ) {
             highlights.forEachIndexed { idx, line ->
                 if (idx > 0) {
-                    Spacer(modifier = GlanceModifier.height(if (isTall) 5.dp else 2.dp))
+                    Spacer(modifier = GlanceModifier.height(if (isTall) 5.dp else 3.dp))
                 }
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
                 ) {
                     Text(
-                        text = "${idx + 1}. ",
+                        text = "%02d ".format(idx + 1),
                         style = TextStyle(
-                            color = ColorProvider(Color(0xFF2563EB)),
-                            fontSize = if (isTall) 11.5.sp else 10.5.sp,
+                            color = ColorProvider(Color(0x8CFFFFFF)),
+                            fontSize = if (isTall) 11.sp else 10.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         maxLines = 1,
@@ -300,7 +317,7 @@ class BriefingWidget : GlanceAppWidget() {
                     Text(
                         text = line,
                         style = TextStyle(
-                            color = ColorProvider(Color(0xFF334155)),
+                            color = ColorProvider(Color(0xF2FFFFFF)),
                             fontSize = if (isTall) 11.5.sp else 10.5.sp,
                             fontWeight = FontWeight.Normal,
                         ),
@@ -318,14 +335,14 @@ class BriefingWidget : GlanceAppWidget() {
             modifier = GlanceModifier
                 .fillMaxSize()
                 .background(ImageProvider(R.drawable.widget_kpi_bg))
-                .padding(10.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = "暂无本地缓存简报",
                 style = TextStyle(
-                    color = ColorProvider(Color(0xFF0F172A)),
+                    color = ColorProvider(Color(0xFFF5F5F7)),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                 ),
@@ -333,9 +350,9 @@ class BriefingWidget : GlanceAppWidget() {
             )
             Spacer(modifier = GlanceModifier.height(4.dp))
             Text(
-                text = "点击右上角「刷新」或打开 App 拉取今日早晚报",
+                text = "点击右上角刷新或打开 App 拉取今日早晚报",
                 style = TextStyle(
-                    color = ColorProvider(Color(0xFF64748B)),
+                    color = ColorProvider(Color(0xB3FFFFFF)),
                     fontSize = 11.sp,
                 ),
                 maxLines = 2,

@@ -1,33 +1,38 @@
 package com.dailybriefing.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,13 +41,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dailybriefing.app.data.model.ArchiveIndexItem
 import com.dailybriefing.app.data.model.EpisodeProgress
+import com.dailybriefing.app.ui.theme.BriefingTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +63,8 @@ fun ArchiveSheet(
     onPlayAudio: (ArchiveIndexItem) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
+    val p = BriefingTheme.palette
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var searchQuery by remember { mutableStateOf("") }
     var editionFilter by remember { mutableStateOf("all") } // "all" | "morning" | "evening"
 
@@ -74,225 +83,369 @@ fun ArchiveSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color.White,
+        sheetState = sheetState,
+        shape = LiquidSheetShape,
+        containerColor = p.canvas,
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .padding(top = 12.dp, bottom = 6.dp)
+                    .width(38.dp)
+                    .height(4.5.dp)
+                    .clip(CircleShape)
+                    .background(p.inkSubtle.copy(alpha = 0.4f)),
+            )
+        },
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .fillMaxHeight(0.86f)
+                .imePadding(),
         ) {
-            Text(
-                text = "历史归档（共 ${items.size} 期）",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF0F172A),
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-
-            if (items.isNotEmpty()) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text("搜索标题、摘要或日期...", fontSize = 13.sp, color = Color(0xFF94A3B8)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Search,
-                            contentDescription = "搜索",
-                            tint = Color(0xFF64748B),
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Close,
-                                    contentDescription = "清空搜索",
-                                    tint = Color(0xFF64748B),
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF2563EB),
-                        unfocusedBorderColor = Color(0xFFE2E8F0),
-                        focusedContainerColor = Color(0xFFF8FAFC),
-                        unfocusedContainerColor = Color(0xFFF8FAFC),
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+            ) {
+                // Header
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val filters = listOf(
-                        "all" to "全部",
-                        "morning" to "🌅 早报",
-                        "evening" to "🌆 晚报",
-                    )
-                    filters.forEach { (key, label) ->
-                        val active = editionFilter == key
+                    Column {
                         Text(
-                            text = label,
+                            text = "历史归档",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.4).sp,
+                            color = p.inkPrimary,
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "共 ${items.size} 期早晚报 · 支持离线阅读与收听",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (active) Color.White else Color(0xFF475569),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(if (active) Color(0xFF2563EB) else Color(0xFFF1F5F9))
-                                .clickable { editionFilter = key }
-                                .padding(horizontal = 12.dp, vertical = 5.dp),
+                            color = p.inkMuted,
+                        )
+                    }
+                    LiquidGlassContainer(
+                        modifier = Modifier.size(36.dp),
+                        shape = CircleShape,
+                        elevation = 6.dp,
+                        onClick = onDismiss,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = "关闭归档",
+                            tint = p.inkPrimary,
+                            modifier = Modifier.size(17.dp),
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-            }
 
-            if (items.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "暂无归档记录，请下拉或点击右上角刷新",
-                        color = Color(0xFF64748B),
-                        fontSize = 14.sp,
-                    )
-                }
-            } else if (filteredItems.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "没有找到匹配的往期简报",
-                        color = Color(0xFF64748B),
-                        fontSize = 14.sp,
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp),
-                ) {
-                    items(filteredItems, key = { it.id }) { item ->
-                        val isSelected = item.id == selectedIssueId
-                        val isMorning = item.editionKey == "morning"
-                        val pillBg = if (isMorning) Color(0xFFDBEAFE) else Color(0xFFEDE9FE)
-                        val pillFg = if (isMorning) Color(0xFF1D4ED8) else Color(0xFF6D28D9)
-                        val hasAudio = !item.audioUrl.isNullOrBlank()
-                        val isPlayingThis = hasAudio && item.id == activeAudioEpisodeId && isAudioPlaying
-                        val durBadge = formatDurationBadge(item.audioDurationSec)
-                        val progress = progressMap[item.id]
-                        val progressLabel = formatListeningBadge(progress, item.audioDurationSec)
+                Spacer(modifier = Modifier.height(12.dp))
 
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) Color(0xFFF1F5F9) else Color.Transparent)
-                                .clickable { onSelect(item) }
-                                .padding(horizontal = 10.dp, vertical = 12.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                // iOS 27 Segmented Filter Control with Liquid Glass active pill
+                if (items.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(CircleShape)
+                            .background(p.surfaceMuted)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        val filters = listOf(
+                            "all" to "全部",
+                            "morning" to "早报",
+                            "evening" to "晚报",
+                        )
+                        filters.forEach { (key, label) ->
+                            val active = editionFilter == key
+                            if (active) {
+                                LiquidGlassContainer(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(34.dp),
+                                    shape = CircleShape,
+                                    elevation = 4.dp,
+                                    onClick = { editionFilter = key },
                                 ) {
                                     Text(
-                                        text = if (isMorning) "🌅 早报" else "🌆 晚报",
-                                        color = pillFg,
-                                        fontSize = 12.sp,
+                                        text = label,
+                                        fontSize = 12.5.sp,
                                         fontWeight = FontWeight.Bold,
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(999.dp))
-                                            .background(pillBg)
-                                            .padding(horizontal = 8.dp, vertical = 2.dp),
-                                    )
-                                    Text(
-                                        text = item.date,
-                                        color = Color(0xFF0F172A),
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        color = p.inkPrimary,
                                     )
                                 }
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(34.dp)
+                                        .clip(CircleShape)
+                                        .clickable { editionFilter = key },
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    if (progressLabel != null) {
-                                        val isDone = progress?.completed == true
-                                        Text(
-                                            text = progressLabel,
-                                            color = if (isDone) Color(0xFF166534) else Color(0xFF92400E),
-                                            fontSize = 10.5.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(999.dp))
-                                                .background(if (isDone) Color(0xFFDCFCE7) else Color(0xFFFEF3C7))
-                                                .padding(horizontal = 7.dp, vertical = 2.dp),
-                                        )
-                                    }
-                                    if (hasAudio) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(999.dp))
-                                                .background(if (isPlayingThis) Color(0xFF2563EB) else Color(0xFFEFF6FF))
-                                                .clickable { onPlayAudio(item) }
-                                                .padding(horizontal = 8.dp, vertical = 3.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isPlayingThis) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                                                contentDescription = if (isPlayingThis) "暂停播客" else "播放播客",
-                                                tint = if (isPlayingThis) Color.White else Color(0xFF2563EB),
-                                                modifier = Modifier.size(14.dp),
-                                            )
-                                            Text(
-                                                text = durBadge ?: "播客",
-                                                color = if (isPlayingThis) Color.White else Color(0xFF2563EB),
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                            )
-                                        }
-                                    }
-                                    if (isSelected) {
-                                        Text(
-                                            text = "当前阅读",
-                                            color = Color(0xFF2563EB),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                    }
+                                    Text(
+                                        text = label,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = p.inkMuted,
+                                    )
                                 }
-                            }
-                            if (item.lead.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = item.lead,
-                                    color = Color(0xFF475569),
-                                    fontSize = 13.sp,
-                                    lineHeight = 19.sp,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
                             }
                         }
-                        HorizontalDivider(color = Color(0xFFF1F5F9))
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+
+                when {
+                    items.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 48.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "暂无归档记录，请下拉或点击右上角刷新",
+                                color = p.inkMuted,
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+                    filteredItems.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 48.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "没有找到匹配的往期简报",
+                                color = p.inkMuted,
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            contentPadding = PaddingValues(top = 2.dp, bottom = 104.dp),
+                        ) {
+                            items(filteredItems, key = { it.id }) { item ->
+                                val isSelected = item.id == selectedIssueId
+                                val isMorning = item.editionKey == "morning"
+                                val hasAudio = !item.audioUrl.isNullOrBlank()
+                                val isPlayingThis = hasAudio && item.id == activeAudioEpisodeId && isAudioPlaying
+                                val durBadge = formatDurationBadge(item.audioDurationSec)
+                                val progress = progressMap[item.id]
+                                val progressLabel = formatListeningBadge(progress, item.audioDurationSec)
+                                val progressFraction = computeListeningFraction(progress, item.audioDurationSec)
+
+                                Surface(
+                                    onClick = { onSelect(item) },
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = p.surface,
+                                    border = BorderStroke(
+                                        width = if (isSelected) 1.25.dp else 0.75.dp,
+                                        color = if (isSelected) p.inkPrimary else p.hairline,
+                                    ),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Row(
+                                                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(
+                                                    text = if (isMorning) "早报" else "晚报",
+                                                    color = p.inkPrimary,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    modifier = Modifier
+                                                        .clip(CircleShape)
+                                                        .background(p.accentSoft)
+                                                        .padding(horizontal = 8.dp, vertical = 2.5.dp),
+                                                )
+                                                Text(
+                                                    text = item.date,
+                                                    style = TextStyle(
+                                                        color = p.inkPrimary,
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        fontFeatureSettings = "tnum",
+                                                    ),
+                                                )
+                                                if (isSelected) {
+                                                    Text(
+                                                        text = "· 阅读中",
+                                                        color = p.inkPrimary,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                    )
+                                                } else if (progress?.completed == true) {
+                                                    Text(
+                                                        text = "· 已听完",
+                                                        color = p.inkMuted,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = FontWeight.Medium,
+                                                    )
+                                                }
+                                            }
+
+                                            if (hasAudio) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                                    modifier = Modifier
+                                                        .clip(CircleShape)
+                                                        .background(if (isPlayingThis) p.accent else p.accentSoft)
+                                                        .clickable { onPlayAudio(item) }
+                                                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (isPlayingThis) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                                                        contentDescription = if (isPlayingThis) "暂停播客" else "播放播客",
+                                                        tint = if (isPlayingThis) p.accentOn else p.inkPrimary,
+                                                        modifier = Modifier.size(14.dp),
+                                                    )
+                                                    Text(
+                                                        text = durBadge ?: "播客",
+                                                        style = TextStyle(
+                                                            color = if (isPlayingThis) p.accentOn else p.inkPrimary,
+                                                            fontSize = 11.sp,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            fontFeatureSettings = "tnum",
+                                                        ),
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        if (item.lead.isNotBlank()) {
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            Text(
+                                                text = item.lead,
+                                                color = p.inkMuted,
+                                                fontSize = 13.sp,
+                                                lineHeight = 19.sp,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+
+                                        if (progressFraction != null && progressLabel != null && progress?.completed != true) {
+                                            Spacer(modifier = Modifier.height(10.dp))
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(3.dp)
+                                                        .clip(CircleShape)
+                                                        .background(p.hairline),
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth(progressFraction)
+                                                            .height(3.dp)
+                                                            .clip(CircleShape)
+                                                            .background(p.inkPrimary),
+                                                    )
+                                                }
+                                                Text(
+                                                    text = progressLabel,
+                                                    fontSize = 10.5.sp,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = p.inkMuted,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Bottom Floating iOS 27 Liquid Glass Search Capsule (Thumb Zone)
+            if (items.isNotEmpty()) {
+                ScrollEdgeFeather(
+                    top = false,
+                    height = 96.dp,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+                LiquidGlassContainer(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                        .height(50.dp),
+                    shape = CircleShape,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = "搜索",
+                            tint = p.inkMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (searchQuery.isEmpty()) {
+                                Text(
+                                    text = "搜索标题、摘要或日期",
+                                    fontSize = 14.sp,
+                                    color = p.inkSubtle,
+                                )
+                            }
+                            BasicTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                singleLine = true,
+                                textStyle = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = p.inkPrimary,
+                                ),
+                                cursorBrush = SolidColor(p.inkPrimary),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        if (searchQuery.isNotEmpty()) {
+                            Icon(
+                                imageVector = Icons.Outlined.Close,
+                                contentDescription = "清空搜索",
+                                tint = p.inkMuted,
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clickable { searchQuery = "" },
+                            )
+                        }
                     }
                 }
             }
@@ -307,7 +460,14 @@ private fun formatListeningBadge(progress: EpisodeProgress?, expectedDurationSec
     val totalMs = progress.durationMs.takeIf { it > 0L } ?: ((expectedDurationSec ?: 0) * 1000L)
     if (totalMs > progress.positionMs) {
         val remainMin = (((totalMs - progress.positionMs) + 59_999L) / 60_000L).coerceAtLeast(1L)
-        return "剩 ${remainMin} 分"
+        return "剩 $remainMin 分钟"
     }
     return "听到 ${formatTimeMs(progress.positionMs)}"
+}
+
+private fun computeListeningFraction(progress: EpisodeProgress?, expectedDurationSec: Int?): Float? {
+    if (progress == null || progress.completed || progress.positionMs < 3_000L) return null
+    val totalMs = progress.durationMs.takeIf { it > 0L } ?: ((expectedDurationSec ?: 0) * 1000L)
+    if (totalMs <= 0L) return null
+    return (progress.positionMs.toFloat() / totalMs.toFloat()).coerceIn(0.02f, 0.98f)
 }
