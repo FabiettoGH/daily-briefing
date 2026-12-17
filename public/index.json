@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16T18:15:54+08:00",
+  "updated_at": "2026-12-17T08:20:54+08:00",
   "items": [
+    {
+      "id": "2026-12-17-morning",
+      "edition": "早报",
+      "edition_key": "morning",
+      "date": "2026-12-17",
+      "updated_at": "2026-12-17T08:20:54+08:00",
+      "title": "每日科技与影视早报 · 2026-12-17",
+      "lead": "谷歌正式发布升级版音频模型Gemini Live 1及首款全双工模型，距离前代发布仅仅相隔14天。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-17-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-17-morning.m4a",
+      "audio_duration_sec": 368,
+      "audio_size_bytes": 8220549,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 129
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 190
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 252
+        }
+      ]
+    },
     {
       "id": "2026-12-16-evening",
       "edition": "晚报",
