@@ -64,7 +64,7 @@ _KEEP_UPPER_ACRONYMS: frozenset[str] = frozenset(
 
 def build_podcast_script_system(edition_key: EditionKey, host_name: str) -> str:
     """Build podcast script system prompt with edition-specific host self-introduction."""
-    clean_host = (host_name or "").strip() or ("Joerica" if edition_key == "morning" else "Clara")
+    clean_host = (host_name or "").strip() or "Clara"
     if edition_key == "morning":
         greeting_example = (
             f"早上好，今天是十二月十六日，我是 {clean_host}，欢迎收听每日科技与影视早报，我们先来看 AI 前沿与开发者生态。"
@@ -707,7 +707,7 @@ def synthesize_tts_wav(
     style: str = SAMPLE10_STYLE,
     edition_key: EditionKey | None = None,
 ) -> bytes:
-    """Synthesize spoken script via Fish Audio (morning, with Gemini fallback) or Gemini 3.8 TTS."""
+    """Synthesize spoken script via Gemini 3.8 TTS for both morning and evening editions."""
     wav_bytes, _, _ = synthesize_tts_wav_with_timings(
         settings,
         script_text,
@@ -724,21 +724,8 @@ def synthesize_tts_wav_with_timings(
     style: str = SAMPLE10_STYLE,
     edition_key: EditionKey | None = None,
 ) -> tuple[bytes, list[str], list[float]]:
-    """Synthesize spoken script and return (stitched_wav, chunks, per_chunk_durations_sec)."""
-    if edition_key == "morning":
-        if settings.fish_audio_api_key:
-            try:
-                return synthesize_fish_audio_wav_with_timings(settings, script_text)
-            except Exception as exc:  # noqa: BLE001
-                logger.warning(
-                    "Fish Audio TTS failed for morning edition (%s); falling back to Gemini TTS.",
-                    str(exc)[:240],
-                )
-        else:
-            logger.warning(
-                "FISH_AUDIO_API_KEY not configured for morning edition; falling back to Gemini TTS."
-            )
-
+    """Synthesize spoken script via Gemini 3.8 TTS and return (stitched_wav, chunks, per_chunk_durations_sec)."""
+    _ = edition_key
     return _synthesize_gemini_tts_wav_with_timings(settings, script_text, style=style)
 
 
