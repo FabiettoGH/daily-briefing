@@ -516,17 +516,27 @@ def _is_chunk_duration_outlier(chunk_text: str, duration_sec: float) -> tuple[bo
     return False, expected_sec
 
 
-def _decode_audio_to_wav(audio_bytes: bytes, input_format: str = "mp3") -> bytes:
-    """Decode compressed audio bytes (e.g. Fish Audio MP3) into 24kHz mono PCM16 WAV via ffmpeg."""
+FISH_AUDIO_TEMPERATURE = 0.5
+FISH_AUDIO_TOP_P = 0.65
+FISH_AUDIO_SAMPLE_RATE = 44100
+
+
+def _decode_audio_to_wav(
+    audio_bytes: bytes,
+    input_format: str = "wav",
+    *,
+    sample_rate: int = FISH_AUDIO_SAMPLE_RATE,
+) -> bytes:
+    """Decode audio bytes (e.g. Fish Audio streaming WAV/MP3) into exact-header mono PCM16 WAV via ffmpeg."""
     if not audio_bytes:
         raise ValueError("Empty audio payload returned by TTS provider")
     if shutil.which("ffmpeg") is None:
-        raise RuntimeError("ffmpeg is required to decode Fish Audio MP3 chunks but was not found on PATH.")
+        raise RuntimeError("ffmpeg is required to decode Fish Audio audio chunks but was not found on PATH.")
     proc = subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",
             "-f", input_format, "-i", "pipe:0",
-            "-ar", "24000", "-ac", "1",
+            "-ar", str(sample_rate), "-ac", "1",
             "-f", "s16le", "pipe:1",
         ],
         input=audio_bytes,
@@ -541,20 +551,92 @@ def _decode_audio_to_wav(audio_bytes: bytes, input_format: str = "mp3") -> bytes
     with wave.open(out_buf, "wb") as out_wav:
         out_wav.setnchannels(1)
         out_wav.setsampwidth(2)
-        out_wav.setframerate(24000)
+        out_wav.setframerate(sample_rate)
         out_wav.writeframes(proc.stdout)
     return out_buf.getvalue()
+
+
+def _request_fish_audio_segment(
+    *,
+    headers: dict[str, str],
+    voice_id: str,
+    text: str,
+    timeout: float,
+    max_attempts: int = 2,
+) -> tuple[bytes, float]:
+    """Call Fish Audio /v1/tts for a single text unit with broadcast-stability settings."""
+    payload = {
+        "text": text,
+        "reference_id": voice_id,
+        "format": "wav",
+        "sample_rate": FISH_AUDIO_SAMPLE_RATE,
+        "normalize": True,
+        "latency": "normal",
+        "temperature": FISH_AUDIO_TEMPERATURE,
+        "top_p": FISH_AUDIO_TOP_P,
+        "condition_on_previous_chunks": True,
+    }
+    last_err = ""
+    outlier_retries_used = 0
+
+    for retry in range(1, max_attempts + 1):
+        try:
+            resp = httpx.post(
+                FISH_AUDIO_TTS_URL,
+                headers=headers,
+                json=payload,
+                timeout=timeout,
+            )
+        except httpx.HTTPError as exc:
+            last_err = str(exc)
+            logger.warning("Fish Audio network error (try %d/%d): %s", retry, max_attempts, last_err[:180])
+            if retry < max_attempts:
+                time.sleep(3 * retry)
+            continue
+
+        if resp.status_code == 200 and resp.content:
+            candidate_wav = _decode_audio_to_wav(
+                resp.content,
+                input_format="wav",
+                sample_rate=FISH_AUDIO_SAMPLE_RATE,
+            )
+            dur = _wav_duration_float(candidate_wav)
+            is_outlier, expected_dur = _is_chunk_duration_outlier(text, dur)
+            if is_outlier and outlier_retries_used < 1 and retry < max_attempts:
+                outlier_retries_used += 1
+                logger.warning(
+                    "Fish Audio duration anomaly (%.1fs vs expected ~%.1fs); retrying once.",
+                    dur,
+                    expected_dur,
+                )
+                time.sleep(2)
+                continue
+            return candidate_wav, dur
+
+        last_err = f"HTTP {resp.status_code}: {resp.text[:240]}"
+        if resp.status_code >= 500 and retry < max_attempts:
+            logger.warning("Fish Audio server error (%s); retrying once.", resp.status_code)
+            time.sleep(4 * retry)
+            continue
+        raise RuntimeError(f"Fish Audio TTS failed: {last_err}")
+
+    raise RuntimeError(f"Fish Audio TTS failed after retries: {last_err}")
 
 
 def synthesize_fish_audio_wav_with_timings(
     settings: Settings,
     script_text: str,
 ) -> tuple[bytes, list[str], list[float]]:
-    """Synthesize spoken script via Fish Audio REST API and return (stitched_wav, chunks, durations)."""
+    """Synthesize spoken script via Fish Audio REST API.
+
+    Prefers a single full-script request so Fish Audio's internal `condition_on_previous_chunks`
+    preserves seamless acoustic consistency across the entire episode. Falls back to chunked
+    Fish Audio synthesis only on transient/length failures (never on auth/quota 4xx).
+    """
     if not settings.fish_audio_api_key:
         raise RuntimeError("FISH_AUDIO_API_KEY is not configured")
-    chunks = split_script_chunks(script_text)
-    if not chunks:
+    cleaned = script_text.strip()
+    if not cleaned:
         raise ValueError("Empty podcast script")
 
     headers = {
@@ -563,72 +645,55 @@ def synthesize_fish_audio_wav_with_timings(
         "model": settings.fish_audio_model,
     }
 
+    # Primary path: single full-script request to preserve unbroken acoustic context
+    logger.info(
+        "Synthesizing Fish Audio TTS full script (%d chars, model=%s, voice=%s, latency=normal, temp=%.2f)...",
+        len(cleaned),
+        settings.fish_audio_model,
+        settings.fish_audio_voice_id,
+        FISH_AUDIO_TEMPERATURE,
+    )
+    try:
+        full_wav, full_dur = _request_fish_audio_segment(
+            headers=headers,
+            voice_id=settings.fish_audio_voice_id,
+            text=cleaned,
+            timeout=240.0,
+            max_attempts=2,
+        )
+        return full_wav, [cleaned], [full_dur]
+    except Exception as exc:  # noqa: BLE001
+        err_str = str(exc)
+        # Immediately bubble up auth / billing / rate-limit errors to trigger Gemini fallback
+        if any(code in err_str for code in ("HTTP 401", "HTTP 402", "HTTP 403", "HTTP 429")):
+            raise
+        chunks = split_script_chunks(cleaned)
+        if len(chunks) <= 1:
+            raise
+        logger.warning(
+            "Fish Audio full-script synthesis failed (%s); falling back to %d-chunk Fish Audio synthesis.",
+            err_str[:180],
+            len(chunks),
+        )
+
     wav_segments: list[bytes] = []
     chunk_durations: list[float] = []
-    outlier_retries_used = 0
-
     for idx, chunk in enumerate(chunks, start=1):
         logger.info(
-            "Synthesizing Fish Audio TTS chunk %d/%d (%d chars, model=%s, voice=%s)...",
+            "Synthesizing Fish Audio TTS fallback chunk %d/%d (%d chars, model=%s, voice=%s)...",
             idx,
             len(chunks),
             len(chunk),
             settings.fish_audio_model,
             settings.fish_audio_voice_id,
         )
-        payload = {
-            "text": chunk,
-            "reference_id": settings.fish_audio_voice_id,
-            "format": "mp3",
-            "normalize": True,
-        }
-        chunk_wav: bytes | None = None
-        chunk_dur = 0.0
-        last_err = ""
-
-        for retry in range(1, 3):
-            try:
-                resp = httpx.post(
-                    FISH_AUDIO_TTS_URL,
-                    headers=headers,
-                    json=payload,
-                    timeout=120.0,
-                )
-            except httpx.HTTPError as exc:
-                last_err = str(exc)
-                logger.warning("Fish Audio network error (try %d): %s", retry, last_err[:180])
-                if retry < 2:
-                    time.sleep(3 * retry)
-                continue
-
-            if resp.status_code == 200 and resp.content:
-                candidate_wav = _decode_audio_to_wav(resp.content, input_format="mp3")
-                dur = _wav_duration_float(candidate_wav)
-                is_outlier, expected_dur = _is_chunk_duration_outlier(chunk, dur)
-                if is_outlier and outlier_retries_used < 1 and retry < 2:
-                    outlier_retries_used += 1
-                    logger.warning(
-                        "Fish Audio chunk %d/%d duration anomaly (%.1fs vs expected ~%.1fs); retrying once.",
-                        idx,
-                        len(chunks),
-                        dur,
-                        expected_dur,
-                    )
-                    time.sleep(2)
-                    continue
-                chunk_wav = candidate_wav
-                chunk_dur = dur
-                break
-
-            last_err = f"HTTP {resp.status_code}: {resp.text[:240]}"
-            if resp.status_code >= 500 and retry < 2:
-                logger.warning("Fish Audio server error (%s); retrying once.", resp.status_code)
-                time.sleep(4 * retry)
-                continue
-            raise RuntimeError(f"Fish Audio TTS failed: {last_err}")
-
-        if chunk_wav is None:
-            raise RuntimeError(f"Fish Audio TTS failed after retries on chunk {idx}: {last_err}")
+        chunk_wav, chunk_dur = _request_fish_audio_segment(
+            headers=headers,
+            voice_id=settings.fish_audio_voice_id,
+            text=chunk,
+            timeout=120.0,
+            max_attempts=2,
+        )
         wav_segments.append(chunk_wav)
         chunk_durations.append(chunk_dur)
 

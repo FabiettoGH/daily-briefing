@@ -365,7 +365,14 @@ def test_dual_host_prompt_and_env_override(tmp_path: Path, monkeypatch) -> None:
 
 def test_morning_edition_uses_fish_audio_tts_with_expected_contract(tmp_path: Path) -> None:
     from backend.config import DEFAULT_FISH_AUDIO_MODEL, DEFAULT_FISH_AUDIO_VOICE_ID
-    from backend.podcast import FISH_AUDIO_TTS_URL, INTERACTIONS_URL, synthesize_tts_wav_with_timings
+    from backend.podcast import (
+        FISH_AUDIO_SAMPLE_RATE,
+        FISH_AUDIO_TEMPERATURE,
+        FISH_AUDIO_TOP_P,
+        FISH_AUDIO_TTS_URL,
+        INTERACTIONS_URL,
+        synthesize_tts_wav_with_timings,
+    )
 
     cfg = Settings(
         repo_root=tmp_path,
@@ -379,18 +386,25 @@ def test_morning_edition_uses_fish_audio_tts_with_expected_contract(tmp_path: Pa
         site_base_url="https://example.com/",
         fish_audio_api_key="fish-test-key",
     )
-    sample_mp3 = _make_sine_mp3(0.5)
+    # Multi-paragraph script > 780 chars should still be sent in ONE single Fish Audio request
+    long_morning_script = (
+        "早上好，今天是十二月十七日，我是 Joerica，欢迎收听每日科技与影视早报。\n\n"
+        + ("AI 前沿与开发者生态出现重要开源项目更新，工程效率显著提升。" * 18)
+        + "\n\n"
+        + ("影视与文娱板块多部新片发布预告并公布流媒体上线档期。" * 18)
+    )
+    sample_wav = _make_sine_wav(220.0, rate=44100)
     seen_requests: list[tuple[str, dict, dict]] = []
 
     def fake_post(url: str, *, headers: dict, json: dict, timeout: float):  # noqa: A002
         seen_requests.append((url, headers, json))
         assert url == FISH_AUDIO_TTS_URL
-        return httpx.Response(200, content=sample_mp3)
+        return httpx.Response(200, content=sample_wav)
 
     with patch("backend.podcast.httpx.post", side_effect=fake_post):
         wav_bytes, chunks, durs = synthesize_tts_wav_with_timings(
             cfg,
-            "早上好，今天是十二月十六日，我是 Joerica，欢迎收听每日科技与影视早报。",
+            long_morning_script,
             edition_key="morning",
         )
 
@@ -402,13 +416,18 @@ def test_morning_edition_uses_fish_audio_tts_with_expected_contract(tmp_path: Pa
     assert req_headers["Content-Type"] == "application/json"
     assert req_headers["model"] == DEFAULT_FISH_AUDIO_MODEL
     assert req_body["reference_id"] == DEFAULT_FISH_AUDIO_VOICE_ID
-    assert req_body["format"] == "mp3"
+    assert req_body["format"] == "wav"
+    assert req_body["sample_rate"] == FISH_AUDIO_SAMPLE_RATE
     assert req_body["normalize"] is True
+    assert req_body["latency"] == "normal"
+    assert req_body["temperature"] == FISH_AUDIO_TEMPERATURE
+    assert req_body["top_p"] == FISH_AUDIO_TOP_P
+    assert req_body["condition_on_previous_chunks"] is True
     assert "Joerica" in req_body["text"]
     assert len(chunks) == 1
-    assert durs[0] >= 0.4
+    assert durs[0] >= 210.0
     with wave.open(io.BytesIO(wav_bytes), "rb") as w:
-        assert w.getframerate() == 24000
+        assert w.getframerate() == FISH_AUDIO_SAMPLE_RATE
         assert w.getnchannels() == 1
 
 
