@@ -99,6 +99,19 @@
         "第 42 届美国选角协会 CSA Artios 奖公布 2026 年度提名",
         "吉尔莫·德尔·托罗《FRANKENSTEIN: THE REBORN CUT》定档 1 月上线 Netflix"
       ]
+    },
+    {
+      "id": "2026-12-17-evening",
+      "date": "2026-12-17",
+      "edition_key": "evening",
+      "topics": [
+        "Pluralis 跨 7 国公网部署 1.6 万亿参数 DeepSeek V4 Pro",
+        "Hugging Face 论文揭示多轮交互注意力失准机制",
+        "小米推送澎湃 OS 4.0.100.1 Beta 测试版支持录屏上岛",
+        "高盛预计 2027 年三星 HBM 存储芯片均价上涨 163%",
+        "快手涉幽灵外卖未尽审查职责被罚没 4.17 亿元",
+        "新海诚动画新作《窗》定档 2027 年日本公映"
+      ]
     }
   ]
 }

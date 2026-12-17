@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2026-12-17</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-17-evening.html</link>
+      <guid isPermaLink="false">2026-12-17-evening</guid>
+      <pubDate>Thu, 17 Dec 2026 18:16:19 +0800</pubDate>
+      <description>研究团队Pluralis成功跨欧洲7国公网部署万亿参数大模型，中位速度达每秒17.8个Token。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-17-evening.m4a" length="7408275" type="audio/mp4" />
+      <itunes:duration>05:42</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2026-12-17</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-17-morning.html</link>
       <guid isPermaLink="false">2026-12-17-morning</guid>

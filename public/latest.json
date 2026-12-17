@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-17-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-17-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-17",
-  "updated_at": "2026-12-17T08:20:54+08:00",
-  "title": "每日科技与影视早报 · 2026-12-17",
+  "updated_at": "2026-12-17T18:16:19+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-17",
   "kpis": [
     {
-      "label": "GitHub 今日飙升",
-      "value": "+2,614★",
-      "sub": "Decepticon"
+      "label": "豆瓣热映最高分",
+      "value": "8.6分",
+      "sub": "奥德赛"
     },
     {
-      "label": "英伟达",
-      "value": "+3.41%",
-      "sub": "123.28 · 显著异动"
+      "label": "影坛与上线情报",
+      "value": "19条新讯",
+      "sub": "新片预告/流媒体/制片"
     },
     {
       "label": "奖季与十佳风向",
-      "value": "23条新讯",
+      "value": "14条新讯",
       "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "谷歌正式发布升级版音频模型Gemini Live 1及首款全双工模型，距离前代发布仅仅相隔14天。",
-    "谷歌就校园强制人工智能搜索与联邦贸易委员会达成10亿美元和解，允许学校关闭该功能。",
-    "漫威超级英雄电影《Avengers: Doomsday》公映前夕烂番茄新鲜度跌至45%，创漫威电影宇宙历史新低纪录。"
+    "研究团队Pluralis成功跨欧洲7国公网部署万亿参数大模型，中位速度达每秒17.8个Token。",
+    "市场监管总局依法对快手幽灵外卖案作出行政处罚，平台因未履审查义务被罚没4.17亿元。",
+    "新海诚导演时隔5年公开动画电影新作《窗》，官方宣布定档2027年并在日本等全球公映。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-17-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-17-morning.m4a",
-  "audio_duration_sec": 368,
-  "audio_size_bytes": 8220549,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-17-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-17-evening.m4a",
+  "audio_duration_sec": 342,
+  "audio_size_bytes": 7408275,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 129
+      "start_sec": 113
     },
     {
       "title": "科技商业",
-      "start_sec": 190
+      "start_sec": 146
     },
     {
       "title": "影视文娱",
-      "start_sec": 252
+      "start_sec": 217
     }
   ]
 }

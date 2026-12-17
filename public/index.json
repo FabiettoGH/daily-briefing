@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-17T08:20:54+08:00",
+  "updated_at": "2026-12-17T18:16:19+08:00",
   "items": [
+    {
+      "id": "2026-12-17-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2026-12-17",
+      "updated_at": "2026-12-17T18:16:19+08:00",
+      "title": "每日科技与影视晚报 · 2026-12-17",
+      "lead": "研究团队Pluralis成功跨欧洲7国公网部署万亿参数大模型，中位速度达每秒17.8个Token。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-17-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-17-evening.m4a",
+      "audio_duration_sec": 342,
+      "audio_size_bytes": 7408275,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 113
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 146
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 217
+        }
+      ]
+    },
     {
       "id": "2026-12-17-morning",
       "edition": "早报",
