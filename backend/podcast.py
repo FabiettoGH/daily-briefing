@@ -408,7 +408,7 @@ def generate_podcast_script(
 
     client = genai.Client(
         api_key=settings.gemini_api_key,
-        http_options=types.HttpOptions(timeout=180_000),
+        http_options=types.HttpOptions(timeout=300_000),
     )
     models_to_try = text_model_fallback_chain(settings.gemini_model)
 

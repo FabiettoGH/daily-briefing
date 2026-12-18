@@ -101,7 +101,7 @@ def generate_briefing(
 
     client = genai.Client(
         api_key=settings.gemini_api_key,
-        http_options=types.HttpOptions(timeout=180_000),
+        http_options=types.HttpOptions(timeout=300_000),
     )
     base_prompt = build_user_prompt(
         edition_key=edition_key,
