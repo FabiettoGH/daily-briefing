@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-17T18:16:19+08:00",
+  "updated_at": "2026-12-18T09:33:22+08:00",
   "items": [
+    {
+      "id": "2026-12-18-morning",
+      "edition": "早报",
+      "edition_key": "morning",
+      "date": "2026-12-18",
+      "updated_at": "2026-12-18T09:33:22+08:00",
+      "title": "每日科技与影视早报 · 2026-12-18",
+      "lead": "OpenAI发布2026年全球选举后报告，全面回顾协助选民获取可靠信息及遏制技术滥用举措。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-18-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-18-morning.m4a",
+      "audio_duration_sec": 354,
+      "audio_size_bytes": 7646017,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 97
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 179
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 235
+        }
+      ]
+    },
     {
       "id": "2026-12-17-evening",
       "edition": "晚报",

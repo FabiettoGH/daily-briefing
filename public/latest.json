@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-17-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-17",
-  "updated_at": "2026-12-17T18:16:19+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-17",
+  "id": "2026-12-18-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-18",
+  "updated_at": "2026-12-18T09:33:22+08:00",
+  "title": "每日科技与影视早报 · 2026-12-18",
   "kpis": [
     {
-      "label": "豆瓣热映最高分",
-      "value": "8.6分",
-      "sub": "奥德赛"
+      "label": "纳斯达克综合指数",
+      "value": "+4.14%",
+      "sub": "24,420.18 · 显著异动"
     },
     {
-      "label": "影坛与上线情报",
-      "value": "19条新讯",
-      "sub": "新片预告/流媒体/制片"
+      "label": "GitHub 今日飙升",
+      "value": "+1,347★",
+      "sub": "skills"
     },
     {
-      "label": "奖季与十佳风向",
-      "value": "14条新讯",
-      "sub": "影评协会/电影节榜单"
+      "label": "HF 开源榜首",
+      "value": "3,605赞",
+      "sub": "DeepSeek-V4.1-"
     }
   ],
   "highlights": [
-    "研究团队Pluralis成功跨欧洲7国公网部署万亿参数大模型，中位速度达每秒17.8个Token。",
-    "市场监管总局依法对快手幽灵外卖案作出行政处罚，平台因未履审查义务被罚没4.17亿元。",
-    "新海诚导演时隔5年公开动画电影新作《窗》，官方宣布定档2027年并在日本等全球公映。"
+    "OpenAI发布2026年全球选举后报告，全面回顾协助选民获取可靠信息及遏制技术滥用举措。",
+    "三星Galaxy S27系列全部4款机型正式通过印尼TKDN认证，该系列此前已在12月初成功通过FCC认证。",
+    "曾在戛纳电影节举行全球首映的科幻史诗电影《HOPE》确认，将于2027年1月22日上线Hulu平台。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-17-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-17-evening.m4a",
-  "audio_duration_sec": 342,
-  "audio_size_bytes": 7408275,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-18-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-18-morning.m4a",
+  "audio_duration_sec": 354,
+  "audio_size_bytes": 7646017,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 113
+      "start_sec": 97
     },
     {
       "title": "科技商业",
-      "start_sec": 146
+      "start_sec": 179
     },
     {
       "title": "影视文娱",
-      "start_sec": 217
+      "start_sec": 235
     }
   ]
 }
