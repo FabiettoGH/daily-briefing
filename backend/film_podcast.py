@@ -30,9 +30,9 @@ logger = logging.getLogger("backend.film_podcast")
 DEFAULT_FILM_MODEL = "deepseek/deepseek-v4.1-flash-1214"
 DEFAULT_FILM_VOICE_ID = "b4bdf5dc66004241a21ff2df165bf442"  # Fish Audio 影视解说 (conversational critic)
 DEFAULT_FILM_REASONING_EFFORT = "xhigh"  # Maps to DeepSeek max reasoning on OpenRouter
-DEFAULT_ACT_TARGET_CHARS = 1900
-DEFAULT_ACT_MIN_CHARS = 1550
-DEFAULT_ACT_MAX_CHARS = 2300
+DEFAULT_ACT_TARGET_CHARS = 2150
+DEFAULT_ACT_MIN_CHARS = 1750
+DEFAULT_ACT_MAX_CHARS = 2550
 
 _ALLOWED_FISH_CUES: frozenset[str] = frozenset({"pause", "sighing", "chuckling"})
 
@@ -248,6 +248,18 @@ def fetch_film_dossier(title: str, en_title: str = "", director: str = "") -> st
     return "\n\n".join(parts)
 
 
+def _looks_truncated(text: str, finish_reason: str | None, *, require_terminal_punct: bool = True) -> bool:
+    """Detect length-truncated or mid-sentence cut LLM outputs."""
+    if (finish_reason or "").lower() == "length":
+        return True
+    stripped = (text or "").rstrip()
+    if not stripped:
+        return True
+    if not require_terminal_punct:
+        return False
+    return stripped[-1] not in {"。", "！", "？", "…", "”", "」", ".", "!", "?"}
+
+
 def call_openrouter_film_llm(
     settings: Settings,
     *,
@@ -255,9 +267,10 @@ def call_openrouter_film_llm(
     system_instruction: str,
     user_prompt: str,
     temperature: float = 0.6,
-    max_tokens: int = 24576,
+    max_tokens: int = 32768,
     reasoning_effort: str | None = DEFAULT_FILM_REASONING_EFFORT,
     timeout_seconds: float = 360.0,
+    require_terminal_punct: bool = True,
 ) -> str:
     """Call OpenRouter chat completions with DeepSeek reasoning effort (`xhigh` -> DeepSeek max)."""
     api_key = (settings.openrouter_api_key or "").strip()
@@ -299,10 +312,24 @@ def call_openrouter_film_llm(
                 resp = httpx.post(OPENROUTER_CHAT_URL, headers=headers, json=payload, timeout=timeout_seconds)
                 if resp.status_code == 200:
                     data = resp.json()
-                    text = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-                    if text:
+                    choice = (data.get("choices") or [{}])[0]
+                    finish_reason = choice.get("finish_reason")
+                    text = ((choice.get("message") or {}).get("content") or "").strip()
+                    truncated = _looks_truncated(
+                        text,
+                        finish_reason,
+                        require_terminal_punct=require_terminal_punct,
+                    )
+                    if text and not truncated:
                         return text
-                    last_err = "Empty response content"
+                    if text and truncated:
+                        last_err = f"Truncated output (finish_reason={finish_reason}, tail={text[-24:]!r})"
+                        if attempt == 3 and effort == "xhigh":
+                            logger.warning("Output truncated at xhigh reasoning; stepping down effort.")
+                            fallback_effort = True
+                            break
+                    else:
+                        last_err = "Empty response content"
                 else:
                     last_err = f"HTTP {resp.status_code}: {resp.text[:240]}"
                     if resp.status_code in (401, 403):
@@ -354,8 +381,9 @@ def generate_film_outline(
         system_instruction="你是顶尖独立电影播客主编，厌恶百科汇报腔，专攻观点锋利、细节扎实、敢于批评经典的拉片长评大纲策划。",
         user_prompt=prompt,
         temperature=0.45,
-        max_tokens=24576,
+        max_tokens=32768,
         reasoning_effort=reasoning_effort,
+        require_terminal_punct=False,
     )
 
 
@@ -373,14 +401,14 @@ def generate_film_act(
     reasoning_effort: str = DEFAULT_FILM_REASONING_EFFORT,
     target_chars: int = DEFAULT_ACT_TARGET_CHARS,
 ) -> str:
-    """Generate a single conversational critic act (~1,600–2,200 chars) and polish out broadcast clichés."""
+    """Generate a single conversational critic act (~1,800–2,500 chars) and polish out broadcast clichés."""
     continuity_note = (
         f"上一幕最后几句是这样收的，请顺着这股聊天语气无缝接下去（不要重复总结，不要问候）：\n「{previous_closing_excerpt}」\n\n"
         if previous_closing_excerpt
         else "这是全期播客的第 1 幕开头：直接切入片名、你的十分制评分与观影反差，**禁止说「大家好，我是…」或「欢迎收听」**。\n\n"
     )
     closing_note = (
-        "本幕结尾用一句有余味、呼应电影核心隐喻的思考自然落幕，严禁出现「节目到这里就结束了」「我们下一期再见」。"
+        "本幕结尾必须用一句完整且有余味、呼应电影核心隐喻的思考自然落幕（标点完整封口，严禁半句截断，严禁出现「节目到这里就结束了」「我们下一期再见」）。"
         if act.index == len(ACT_SPECS)
         else "本幕结尾保留意犹未尽的聊天停顿或引出下一个更深的问题，不要做总结，留给下一幕继续拆。"
     )
@@ -389,8 +417,8 @@ def generate_film_act(
         f"你正在录制《{title}》（{en_title or title}，导演：{director or '未知'}）深度影评长播客的 **第 {act.index}/4 幕：《{act.chapter_title}》**。\n\n"
         f"{act.focus_prompt}\n\n"
         f"{continuity_note}"
-        f"字数要求：严格控制在 **{DEFAULT_ACT_MIN_CHARS}～{DEFAULT_ACT_MAX_CHARS} 个中文口语字符**（目标约 **{target_chars} 字**，约 6～7 分钟口播），"
-        "多用具体镜头细节、台词反刍与态度鲜明的判断，少说空泛大词。直接输出纯口播正文（不要加「第X幕」小标题）。\n"
+        f"字数要求：请写足 **{DEFAULT_ACT_MIN_CHARS}～{DEFAULT_ACT_MAX_CHARS} 个中文口语字符**（目标约 **{target_chars} 字**，确保单幕能讲够 5～6 分钟），"
+        "多用具体镜头细节、台词反刍与态度鲜明的判断，少说空泛大词，不要逐字重复自己刚用过的金句原话。直接输出纯口播正文（不要加「第X幕」小标题）。\n"
         f"{closing_note}\n\n"
         f"### 全片四幕大纲（严格分工，不要跨幕重复前面或后面的论点）\n{outline}\n\n"
         f"### 核查参考资料包\n{dossier[:24000]}"
@@ -402,7 +430,7 @@ def generate_film_act(
         system_instruction=FILM_SYSTEM_INSTRUCTION,
         user_prompt=prompt,
         temperature=0.65,
-        max_tokens=24576,
+        max_tokens=32768,
         reasoning_effort=reasoning_effort,
     )
     cleaned = clean_film_script_for_tts(raw_act)
@@ -414,7 +442,7 @@ def generate_film_act(
             f"下面这段第 {act.index} 幕草稿里出现了明显的新闻播报腔或八股词汇（{', '.join(cliches)}）。\n"
             "请你在保留全部硬核电影事实、镜头拉片与批判观点的前提下，把所有播报腔、百科汇报转场（如「资料显示」「值得一提的是」「XX层面」「大家好」「下期再见」）"
             "全部改写成真正像《银河影评》那样自然、锐利、有第一人称思考呼吸感的长播客口语，字数保持在 "
-            f"**{DEFAULT_ACT_MIN_CHARS}～{DEFAULT_ACT_MAX_CHARS} 字** 之间：\n\n{cleaned}"
+            f"**{DEFAULT_ACT_MIN_CHARS}～{DEFAULT_ACT_MAX_CHARS} 字** 之间，英文人名片名保持标准英文拼写，结尾必须完整收口：\n\n{cleaned}"
         )
         rewritten = clean_film_script_for_tts(
             call_openrouter_film_llm(
@@ -423,7 +451,7 @@ def generate_film_act(
                 system_instruction=FILM_SYSTEM_INSTRUCTION,
                 user_prompt=rewrite_prompt,
                 temperature=0.65,
-                max_tokens=24576,
+                max_tokens=32768,
                 reasoning_effort="high",
             )
         )
@@ -434,8 +462,10 @@ def generate_film_act(
         logger.info("Act %d (%d chars) below %d; deepening close reading once...", act.index, len(cleaned), DEFAULT_ACT_MIN_CHARS)
         expand_prompt = (
             f"以下第 {act.index} 幕口播稿共 {len(cleaned)} 字符，偏短。"
-            f"请在不偏离本幕主题《{act.chapter_title}》、不编造事实、不加任何新闻播报套话的前提下，"
-            f"补充更细致的镜头调度、表演细节或导演作品对照，扩写充实到 **{target_chars}～{DEFAULT_ACT_MAX_CHARS} 个中文口语字符**：\n\n{cleaned}"
+            f"请在不偏离本幕主题《{act.chapter_title}》、不编造事实、不加任何新闻播报套话、**不复制重复原稿已写过的整句话**的前提下，"
+            f"补充更细致的镜头调度、表演细节或导演作品对照，扩写充实到 **{target_chars}～{DEFAULT_ACT_MAX_CHARS} 个中文口语字符**，"
+            "所有英文人名和片名继续保持官方英文拼写，并确保结尾句完整落幕：\n\n"
+            f"{cleaned}"
         )
         expanded = clean_film_script_for_tts(
             call_openrouter_film_llm(
@@ -444,7 +474,7 @@ def generate_film_act(
                 system_instruction=FILM_SYSTEM_INSTRUCTION,
                 user_prompt=expand_prompt,
                 temperature=0.6,
-                max_tokens=24576,
+                max_tokens=32768,
                 reasoning_effort="high",
             )
         )
