@@ -76,6 +76,8 @@ jobs:
       - name: Run briefing generator
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           PODCAST_MORNING_HOST: ${{ vars.PODCAST_MORNING_HOST }}
           PODCAST_EVENING_HOST: ${{ vars.PODCAST_EVENING_HOST }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}

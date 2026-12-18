@@ -124,6 +124,10 @@ class Settings:
     fish_audio_api_key: str = ""
     fish_audio_model: str = DEFAULT_FISH_AUDIO_MODEL
     fish_audio_voice_id: str = DEFAULT_FISH_AUDIO_VOICE_ID
+    openrouter_api_key: str = ""
+    openrouter_fallback_model: str = "deepseek/deepseek-chat"
+    deepseek_api_key: str = ""
+    deepseek_fallback_model: str = "deepseek-chat"
 
     @property
     def audio_dir(self) -> Path:
@@ -175,6 +179,14 @@ class Settings:
             fish_audio_api_key=os.getenv("FISH_AUDIO_API_KEY", "").strip(),
             fish_audio_model=os.getenv("FISH_AUDIO_MODEL", "").strip() or DEFAULT_FISH_AUDIO_MODEL,
             fish_audio_voice_id=os.getenv("FISH_AUDIO_VOICE_ID", "").strip() or DEFAULT_FISH_AUDIO_VOICE_ID,
+            openrouter_api_key=os.getenv("OPENROUTER_API_KEY", "").strip(),
+            openrouter_fallback_model=(
+                os.getenv("OPENROUTER_FALLBACK_MODEL", "").strip() or "deepseek/deepseek-chat"
+            ),
+            deepseek_api_key=os.getenv("DEEPSEEK_API_KEY", "").strip(),
+            deepseek_fallback_model=(
+                os.getenv("DEEPSEEK_FALLBACK_MODEL", "").strip() or "deepseek-chat"
+            ),
         )
 
 

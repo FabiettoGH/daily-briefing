@@ -170,6 +170,8 @@ def generate_briefing(
                     logger.warning("Transient Gemini error (%s); retrying in %ds.", err_msg[:200], wait)
                     time.sleep(wait)
                 continue
+            if attempt >= total_attempts:
+                break
             raise
 
         raw_text = getattr(response, "text", None) or ""
@@ -191,6 +193,40 @@ def generate_briefing(
                 "2. kpis 严格 3 项，highlights 严格 3 条；\n"
                 "3. ai_section.items 为 2–3 条，terminal_section.items 为 1–2 条，business_section.items 为 2 条；\n"
                 "4. film_section.items 为 2–4 条，comparison_rows 为 0 条或 3–5 条。"
+            )
+
+    from backend.fallback_llm import call_fallback_text
+
+    fallback_prompt = (
+        f"{prompt_to_send}\n\n"
+        "请严格按照以下 JSON Schema 输出纯 JSON 对象（不要输出 Markdown 代码块或任何解释）：\n"
+        f"{json.dumps(BriefingContent.model_json_schema(), ensure_ascii=False)}"
+    )
+    for fb_attempt in range(1, 3):
+        fb_res = call_fallback_text(
+            settings,
+            system_instruction=BRIEFING_SYSTEM_INSTRUCTION,
+            user_prompt=fallback_prompt,
+            temperature=0.2,
+            json_mode=True,
+        )
+        if fb_res is None:
+            break
+        fb_raw, fb_label = fb_res
+        try:
+            json_str = extract_json_object(fb_raw)
+            parsed_dict = json.loads(json_str)
+            validated = BriefingContent.model_validate(parsed_dict)
+            logger.info("Generated briefing JSON via 4th-tier fallback (%s).", fb_label)
+            return validated
+        except (ValueError, json.JSONDecodeError, ValidationError) as exc:
+            last_error = exc
+            logger.warning("Fallback JSON validation failed (%s #%d): %s", fb_label, fb_attempt, exc)
+            fallback_prompt = (
+                f"{base_prompt}\n\n"
+                f"上一次 JSON 校验失败：{exc}\n"
+                "请严格按以下 Schema 修复后仅输出纯 JSON 对象：\n"
+                f"{json.dumps(BriefingContent.model_json_schema(), ensure_ascii=False)}"
             )
 
     raise RuntimeError(

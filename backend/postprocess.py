@@ -158,6 +158,28 @@ def verify_briefing(settings: Settings, content: BriefingContent, context: str) 
                         time.sleep(3)
                         break
                     time.sleep(8 * attempt)
+
+        from backend.fallback_llm import call_fallback_text
+
+        fb_res = call_fallback_text(
+            settings,
+            system_instruction=VERIFY_SYSTEM,
+            user_prompt=prompt,
+            temperature=0.1,
+            json_mode=True,
+        )
+        if fb_res is not None:
+            fb_raw, fb_label = fb_res
+            try:
+                payload = _extract_json(fb_raw)
+                corrections = payload.get("corrections") or []
+                revised_raw = payload.get("content", payload)
+                revised = BriefingContent.model_validate(revised_raw)
+                logger.info("Fact-check applied %d correction(s) using %s.", len(corrections), fb_label)
+                return revised
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Fallback fact-check output invalid (%s): %s", fb_label, str(exc)[:200])
+
         logger.warning("Fact-check skipped after fallbacks: %s", last_exc)
     except Exception as exc:  # noqa: BLE001
         logger.warning("Fact-check unavailable: %s", exc)

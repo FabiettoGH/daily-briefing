@@ -478,6 +478,40 @@ def generate_podcast_script(
                     break
                 time.sleep(5 * attempt)
 
+    from backend.fallback_llm import call_fallback_text
+
+    fb_res = call_fallback_text(
+        settings,
+        system_instruction=system_instruction,
+        user_prompt=prompt,
+        temperature=0.45,
+        json_mode=False,
+    )
+    if fb_res is not None:
+        fb_raw, fb_label = fb_res
+        text = clean_script_for_tts(fb_raw)
+        if len(text) >= 200:
+            if len(text) > MAX_SCRIPT_CHARS:
+                trim_prompt = (
+                    f"以下口播稿共 {len(text)} 字符，偏长。请删去次要修饰句、合并冗余过渡，"
+                    f"在不丢失核心数据与结论的前提下明显精简至 1,550～1,900 个字符以内，"
+                    f"保留四大板块主干与开场主播「我是 {host_name}」的问候，开场报日期后直接进正文不要加开头速览，"
+                    "严禁出现任何括号或语音标签，严禁提及 ColorOS：\n\n" + text
+                )
+                trim_res = call_fallback_text(
+                    settings,
+                    system_instruction=system_instruction,
+                    user_prompt=trim_prompt,
+                    temperature=0.3,
+                    json_mode=False,
+                )
+                if trim_res is not None:
+                    trimmed = clean_script_for_tts(trim_res[0])
+                    if 900 <= len(trimmed) < len(text):
+                        text = trimmed
+            logger.info("Generated podcast script (%d chars) via 4th-tier fallback (%s).", len(text), fb_label)
+            return text
+
     raise RuntimeError(f"Failed to generate podcast script: {last_exc}")
 
 
