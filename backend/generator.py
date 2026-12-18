@@ -99,7 +99,10 @@ def generate_briefing(
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=settings.gemini_api_key)
+    client = genai.Client(
+        api_key=settings.gemini_api_key,
+        http_options=types.HttpOptions(timeout=180_000),
+    )
     base_prompt = build_user_prompt(
         edition_key=edition_key,
         date_str=date_str,

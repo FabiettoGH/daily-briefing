@@ -112,8 +112,12 @@ def verify_briefing(settings: Settings, content: BriefingContent, context: str) 
 
     try:
         from google import genai
+        from google.genai import types
 
-        client = genai.Client(api_key=settings.gemini_api_key)
+        client = genai.Client(
+            api_key=settings.gemini_api_key,
+            http_options=types.HttpOptions(timeout=180_000),
+        )
         prompt = _build_verify_prompt(content, context, flagged)
         models_to_try = text_model_fallback_chain(settings.gemini_model)
         last_exc: Exception | None = None

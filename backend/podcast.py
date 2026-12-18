@@ -404,7 +404,12 @@ def generate_podcast_script(
         f"{json.dumps(payload, ensure_ascii=False, indent=2)}"
     )
 
-    client = genai.Client(api_key=settings.gemini_api_key)
+    from google.genai import types
+
+    client = genai.Client(
+        api_key=settings.gemini_api_key,
+        http_options=types.HttpOptions(timeout=180_000),
+    )
     models_to_try = text_model_fallback_chain(settings.gemini_model)
 
     last_exc: Exception | None = None
