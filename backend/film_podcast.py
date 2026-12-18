@@ -175,8 +175,8 @@ def call_openrouter_film_llm(
     system_instruction: str,
     user_prompt: str,
     temperature: float = 0.5,
-    max_tokens: int = 4096,
-    timeout_seconds: float = 180.0,
+    max_tokens: int = 16384,
+    timeout_seconds: float = 240.0,
 ) -> str:
     """Call OpenRouter chat completions with the specified DeepSeek model."""
     api_key = (settings.openrouter_api_key or "").strip()
@@ -251,7 +251,7 @@ def generate_film_outline(
         system_instruction="你是资深电影播客主编，擅长把影史资料与视听理论整理成结构严谨、信息密度极高的分幕提纲。",
         user_prompt=prompt,
         temperature=0.35,
-        max_tokens=2500,
+        max_tokens=16384,
     )
 
 
@@ -297,7 +297,7 @@ def generate_film_act(
         system_instruction=FILM_SYSTEM_INSTRUCTION,
         user_prompt=prompt,
         temperature=0.55,
-        max_tokens=4096,
+        max_tokens=16384,
     )
     cleaned = clean_script_for_tts(raw_act)
 
@@ -315,7 +315,7 @@ def generate_film_act(
                 system_instruction=FILM_SYSTEM_INSTRUCTION,
                 user_prompt=expand_prompt,
                 temperature=0.5,
-                max_tokens=4096,
+                max_tokens=16384,
             )
         )
         if len(expanded) > len(cleaned):
