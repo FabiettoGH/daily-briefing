@@ -1,0 +1,77 @@
+name: Film Podcast Pilot (Standalone)
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "电影中文名（如：蝙蝠侠：黑暗骑士）"
+        required: true
+        default: "蝙蝠侠：黑暗骑士"
+        type: string
+      en_title:
+        description: "电影英文名（如：The Dark Knight）"
+        required: false
+        default: "The Dark Knight"
+        type: string
+      director:
+        description: "导演（如：Christopher Nolan）"
+        required: false
+        default: "Christopher Nolan"
+        type: string
+      slug:
+        description: "输出文件标识（如：the-dark-knight）"
+        required: false
+        default: "the-dark-knight"
+        type: string
+      model:
+        description: "OpenRouter 模型 ID"
+        required: false
+        default: "deepseek/deepseek-v4.1-flash-1214"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate-film-podcast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "backend/requirements.txt"
+
+      - name: Install backend dependencies and ffmpeg
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+
+      - name: Run standalone film deep-dive podcast generator
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
+        run: |
+          python -m backend.film_podcast \
+            --title "${{ inputs.title }}" \
+            --en-title "${{ inputs.en_title }}" \
+            --director "${{ inputs.director }}" \
+            --slug "${{ inputs.slug }}" \
+            --model "${{ inputs.model }}"
+
+      - name: Upload pilot audio and script artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-podcast-${{ inputs.slug }}
+          path: data/film_pilots/
+          retention-days: 14
