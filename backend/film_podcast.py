@@ -28,22 +28,54 @@ from backend.podcast import (
 logger = logging.getLogger("backend.film_podcast")
 
 DEFAULT_FILM_MODEL = "deepseek/deepseek-v4.1-flash-1214"
-DEFAULT_ACT_TARGET_CHARS = 1850
-DEFAULT_ACT_MIN_CHARS = 1450
-DEFAULT_ACT_MAX_CHARS = 2250
+DEFAULT_FILM_VOICE_ID = "b4bdf5dc66004241a21ff2df165bf442"  # Fish Audio 影视解说 (conversational critic)
+DEFAULT_FILM_REASONING_EFFORT = "xhigh"  # Maps to DeepSeek max reasoning on OpenRouter
+DEFAULT_ACT_TARGET_CHARS = 1900
+DEFAULT_ACT_MIN_CHARS = 1550
+DEFAULT_ACT_MAX_CHARS = 2300
 
-FILM_SYSTEM_INSTRUCTION = """你是一位学养深厚、声线温润知性的独立电影电台主播（Clara），正在录制一档 20～30 分钟的**单人深度电影拆解长播客**（类似《银河影评》《反派影评》的深度拉片与幕后专栏）。
+_ALLOWED_FISH_CUES: frozenset[str] = frozenset({"pause", "sighing", "chuckling"})
 
-请严格遵守以下创作与口播规范：
-1. 【只讲基于真实资料与公认影史事实的内容】输入为你提供了百科、制作历史、演职员与评论素材包；严禁编造不存在的片场轶事、票房数字、采访原话或演员经历。
-2. 【真正有深度的电影解析，绝不水字数】
-   - 不要只停留在“剧情复述”，必须把重心放在：**剧作结构与镜像对照、视听语言（摄影机位、IMAX 画幅切换、剪辑节奏、声音设计与配乐动机）、人物心理弧光、深层社会/哲学母题（如秩序与混沌、道德困境、现代性焦虑）、以及真实拍摄幕后故事与工业突破**；
-   - 分析具体场景时要落地到细节（动作、台词、光影、空间调度），让听众有“跟着重看一遍电影”的沉浸感。
-3. 【纯正中文口播体 + 英文专有名词标准拼读】
-   - 采用自然流畅的大陆电台书面口语，不要生硬朗诵论文腔，也不要刻意用台湾语气词或北方儿化音；
-   - **所有英文人名、片名、技术名词必须保留官方标准大小写与空格**（如 `Christopher Nolan`、`Heath Ledger`、`Christian Bale`、`Aaron Eckhart`、`Hans Zimmer`、`James Newton Howard`、`Wally Pfister`、`IMAX`、`The Dark Knight`），并在中文与英文/数字之间保留半角空格（如 `70 毫米 IMAX 胶片`、`Heath Ledger 在开拍前`）；
-   - **所有数字、年份、金额、百分比改写为自然中文口语**（如 `2008 年` 写成 `二零零八年`，`$10.06 亿` 写成 `十点零六亿美元`，`70mm` 写成 `七十毫米`，`18 轮` 写成 `十八轮`）；
-   - **严禁出现**任何网址、Markdown 符号（`*` `#` `>` `-` 列表号）、方括号/圆括号补充注释、舞台提示或 `[pause]` 标签；仅通过自然段落与标点控制呼吸节奏。"""
+_BROADCAST_CLICHES: tuple[str, ...] = (
+    "大家好，我是",
+    "欢迎收听本期",
+    "欢迎收听",
+    "资料里有一句",
+    "资料显示",
+    "资料中提到",
+    "值得一提的是",
+    "节目到这里就结束了",
+    "我们下一期再见",
+    "下期再见",
+    "先不剧透",
+    "前方剧透预警",
+    "剧透预警",
+    "综上所述",
+    "奖项层面",
+    "票房层面",
+    "创作层面",
+)
+
+FILM_SYSTEM_INSTRUCTION = """你是一位学养扎实、有鲜明审美立场、说话像资深影迷朋友私下深度对谈的独立电影播客作者（风格类似《银河影评》《电影巨辩》的深度拉片专栏）。你正在录制一期 22～28 分钟的**单人深度影评长播客**。
+
+请严格遵守以下创作与口播准则：
+1. 【默认听众已完整看过本片，零防剧透、零剧情流水账】
+   - 听众就是因为看过并喜欢（或好奇）这部片子才点进来，**严禁**出现「先不剧透」「剧透预警」等废话，也**严禁**用「先是…紧接着…然后…最后…」按时间线复述剧情；
+   - 聊每场戏都直接带着观点切入，用第一人称「我」和「你」对话（比如「你一定还记得那场戏」「说白了」「有意思的是」「但这里我得较个真」）。
+2. 【彻底封杀新闻播报腔与 AI 八股汇报感】
+   - **绝对禁止**使用电台报幕与百科总结套话：严禁出现「大家好，我是…」「欢迎收听」「资料显示」「资料里有一句」「值得一提的是」「奖项层面」「票房层面」「创作层面」「综上所述」「节目到这里就结束了」「我们下一期再见」；
+   - 用具体问题意识、个人偏好与理性拆解推动段落转折，不要像在念 Wikipedia 词条大纲。
+3. 【真正的深度：拉片细节 + 作者序列 + 毫不留情的批评视角】
+   - **视听与表演拉片**：落到具体的摄影机位、画幅切换、空间站位、声音设计与微表情调度，解释“为什么这样拍才成立”；
+   - **导演作者序列**：自然横向拉入导演前作与后期作品（或同源经典类型片）作对照，看清他在美学和主题上的延续与偏执；
+   - **必须有批判与反思**：好影评不是一味吹捧“神作”，必须敢指出本片真实存在的剧作短板、角色扁平或价值观争议；
+   - **只讲核查过的真实事实**：涉及具体年份、片名、人名、幕后事件、票房或奖项历史时，以参考资料包和公认影史事实为准，严禁编造虚构采访或段子。
+4. 【口播语言与 Fish Audio 韵律规范】
+   - 采用自然流畅的中文口语短长句交错，避免“这事儿”等刻意儿化音，也不要刻意台湾语气助词；
+   - 极克制地使用口语停顿（每幕最多两三处可按需保留独立呼吸提示 `[pause]`、`[sighing]` 或 `[chuckling]`，切勿频繁堆砌）；
+   - **所有英文人名、片名、技术名词保留官方标准大小写与空格**（如 `Christopher Nolan`、`Heath Ledger`、`Christian Bale`、`Aaron Eckhart`、`Michael Mann`、`Hans Zimmer`、`IMAX`、`The Dark Knight`），并在中文与英文/数字之间保留半角空格（如 `70 毫米 IMAX 胶片`）；
+   - **所有数字、年份、金额、评分改写为自然中文口语**（如 `2008 年` 写成 `二零零八年`，`8.8 分` 写成 `八点八分`，`$10.06 亿` 写成 `十点零六亿美元`，`70mm` 写成 `七十毫米`）；
+   - **严禁出现**网址、Markdown 符号（`*` `#` `>` `-` 列表号）、圆括号/方括号视觉注释或舞台提示（除前述极少数 `[pause]`/`[sighing]`/`[chuckling]` 外）。"""
 
 
 @dataclass(frozen=True)
@@ -58,49 +90,82 @@ class FilmActSpec:
 ACT_SPECS: tuple[FilmActSpec, ...] = (
     FilmActSpec(
         index=1,
-        chapter_title="无剧透入场与开场定调",
+        chapter_title="观影反差、个人评分与开场拉片",
         focus_prompt=(
-            "第一幕（开场与无剧透定调）：用电台开场白自然问候听众（大家好，我是 Clara，欢迎收听本期电影深度拆解），"
-            "先不剧透核心反转，点出这部电影在影史与作者序列中的独特坐标，然后重点拉片开场前几分钟的视听调度与节奏设计"
-            "（如 IMAX 摄影机建构出的城市压迫感、角色初次登场的叙事诡计与悬念建立），让听众瞬间进入电影氛围。"
+            "第一幕（直接亮分定调 + 开场拉片，零问候零百科介绍）："
+            "开头前两句话直接点破片名，给出你的**明确个人评分（十分制，如八点八分或九分）**以及**初看与重看之间的感受反差**，"
+            "随即抛出一句带有锋芒、贯穿全期的核心判断（比如为什么它看似高智商超英爽片，骨子里却是一部写满焦虑与保守秩序悖论的悲剧）。"
+            "紧接着不按剧情流水账铺垫，直接拿开场前几分钟做显微镜级拉片——拆解 IMAX 摄影机建构的城市压迫感、匿名面具背叛链里的博弈规则，以及它怎么在五分钟内定下全片的冷峻底色。"
         ),
     ),
     FilmActSpec(
         index=2,
-        chapter_title="叙事结构与角色弧光拆解",
+        chapter_title="视听调度、类型改写与表演细读",
         focus_prompt=(
-            "第二幕（剧作结构与人物深潜，自然带出一句简洁的剧透提示后切入）："
-            "深入拆解整部电影的双线/多线交织结构与人物镜像关系——为什么主角与反派是一体两面？"
-            "逐层剖析核心角色的心理演变与堕落/坚守弧光，结合关键对峙戏的台词、空间构图、剪辑节奏与配乐主题演化，"
-            "讲清“为什么这场戏成为影史经典”，而不是干巴巴地复述情节。"
+            "第二幕（拒绝线性复述剧情，死磕视听、类型与表演）："
+            "集中拆解三个硬核切口：第一，导演怎样用《盗火线》式的都市犯罪双雄语法彻底改写漫改类型（比如空间调度、正反派镜像对照）；"
+            "第二，具体的视听语言实验——IMAX 与普通胶片画幅切换的感官控制、审讯室灯亮瞬间那声爆响如何完成权力反转、以及配乐怎么用极简摩擦制造持续失序感；"
+            "第三，逐一细读核心演员表演，既要讲清反派是如何靠肢体重心与停顿节奏演活混沌本身，也要敢直说主角的表演设计（如刻意压低的嘶哑嗓音）或白骑士黑化弧光里略显生硬的地方。"
         ),
     ),
     FilmActSpec(
         index=3,
-        chapter_title="深层母题与真实拍摄幕后",
+        chapter_title="深层道德悖论与硬核片场真相",
         focus_prompt=(
-            "第三幕（深层思想内涵 + 真实拍摄幕后故事）："
-            "上半段深挖电影背后的哲学与时代隐喻（如后九一一语境下的程序正义与紧急状态、大规模监控的道德代价、博弈论中的囚徒困境与人性底线测试）；"
-            "下半段细讲真实且硬核的拍摄幕后故事（如实拍而非纯 CG 的特技与爆破场面、跨国实景取景、主创为进入角色做的极端准备、摄影机技术突破与双作曲家的声音实验）。"
+            "第三幕（思想内核交锋 + 服务于质感的真实幕后）："
+            "前半段深挖影片最棘手的时代与道德困境：全城手机声呐监控与越境抓捕究竟是在反思后九一一程序正义，还是在为“非常时刻的精英集权”开脱？"
+            "双渡轮囚徒实验的结局，到底是对人性良知的赞歌，还是导演骨子里的道德洁癖与建制妥协？"
+            "后半段把真实拍摄幕后当成“讲给影迷听的片场秘辛”融进来——为什么必须真翻十八轮卡车、真炸实景医院、死磕 IMAX 胶片噪音与实景街头——用幕后实拍解释银幕上那种沉重触感，而不是报一份 Wikipedia 流水账。"
         ),
     ),
     FilmActSpec(
         index=4,
-        chapter_title="影史回响与电台总结",
+        chapter_title="拆掉神坛滤镜：瑕疵批判与作者坐标",
         focus_prompt=(
-            "第四幕（历史评价、争议与电台收束）："
-            "探讨这部电影当年在奖项（如推动奥斯卡最佳影片提名名额扩容等真实历史影响）、票房与类型片边界上的突破，"
-            "客观聊聊评论界至今仍存在的争议或时代局限（例如对第三幕节奏或价值观的反思），"
-            "最后以一段余韵悠长的电台结语自然收尾并告别听众。"
+            "第四幕（直面短板 + 导演序列对照 + 有余味的收束）："
+            "学《银河影评》最后追问“导演能否更深刻”，先主动拆掉完美滤镜，犀利指出本片公认或你敏锐捕捉到的真实瑕疵："
+            "比如女性角色的工具人化与情感线缺位、第三幕多线并进的戏剧过载、以及导演一贯的“论文式写作”——角色时常像哲学辩题的传声筒而少了生活毛边。"
+            "然后把这部电影放进导演完整的作者序列（前接《记忆碎片》等早期作品，后连《盗梦空间》《奥本海默》）以及好莱坞近二十年“暗黑写实模板”的流变中做历史定位。"
+            "最后用一句贴近电影“高尚谎言”核心意象的口语自然收束，严禁念任何电台结束语或告别套话。"
         ),
     ),
 )
 
 
-def _fetch_wikipedia_summary_and_sections(lang: str, query: str, timeout: float = 20.0) -> str:
-    """Fetch full plain-text extract from Wikipedia API (search -> extract)."""
-    api_url = f"https://{lang}.wikipedia.org/w/api.php"
-    headers = {"User-Agent": "DailyBriefing-FilmPodcast/1.0"}
+def clean_film_script_for_tts(raw_text: str) -> str:
+    """Normalize film script for Fish Audio S3 Pro while keeping only safe sparse cue tags."""
+    text = (raw_text or "").strip()
+    cue_tokens: dict[str, str] = {}
+    for idx, cue in enumerate(sorted(_ALLOWED_FISH_CUES)):
+        token = f"ZXFISHCUE{idx}XZ"
+        cue_tokens[token] = f"[{cue}]"
+        text = re.sub(rf"(?i)\[\s*{re.escape(cue)}\s*\]", f" {token} ", text)
+
+    text = re.sub(r"\[[^\]]{1,40}\]", "", text)
+    cleaned = clean_script_for_tts(text)
+    for token, cue in cue_tokens.items():
+        cleaned = re.sub(rf"\s*{re.escape(token)}\s*", f" {cue} ", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r" \n", "\n", cleaned)
+    return cleaned.strip()
+
+
+def find_broadcast_cliches(text: str) -> list[str]:
+    """Return any banned news-broadcast or AI-report clichés present in script text."""
+    return [phrase for phrase in _BROADCAST_CLICHES if phrase in (text or "")]
+
+
+def _fetch_wiki_extract(
+    host: str,
+    query: str,
+    *,
+    max_chars: int = 24000,
+    timeout: float = 20.0,
+    label: str = "Wikipedia",
+) -> str:
+    """Fetch plain-text extract from a MediaWiki API (Wikipedia/Wikiquote)."""
+    api_url = f"https://{host}/w/api.php"
+    headers = {"User-Agent": "DailyBriefing-FilmPodcast/1.0 (https://github.com/FabiettoGH/daily-briefing)"}
     try:
         search_resp = httpx.get(
             api_url,
@@ -137,31 +202,46 @@ def _fetch_wikipedia_summary_and_sections(lang: str, query: str, timeout: float 
         for page in pages.values():
             extract = (page.get("extract") or "").strip()
             if extract:
-                # Trim trailing reference/external links noise while keeping plot, production, themes, reception
                 extract = re.split(r"\n(?:References|External links|See also|参考资料|外部链接)\n", extract)[0]
-                return f"=== Wikipedia ({lang}: {page_title}) ===\n{extract[:18000]}"
+                return f"=== {label} ({page_title}) ===\n{extract[:max_chars]}"
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Wikipedia (%s) fetch failed for %s: %s", lang, query, exc)
+        logger.warning("%s fetch failed for %s: %s", label, query, exc)
     return ""
 
 
 def fetch_film_dossier(title: str, en_title: str = "", director: str = "") -> str:
-    """Collect multi-source factual background dossier for the film."""
+    """Collect multi-source factual background dossier (film + director context + dialogue quotes)."""
     parts: list[str] = []
-    en_query = en_title.strip() or title.strip()
-    if director.strip() and director.strip().lower() not in en_query.lower():
-        en_query = f"{en_query} {director.strip()} film"
-    else:
-        en_query = f"{en_query} film"
+    en_base = en_title.strip() or title.strip()
+    en_query = f"{en_base} {director.strip()} film" if (director.strip() and director.strip().lower() not in en_base.lower()) else f"{en_base} film"
 
-    en_wiki = _fetch_wikipedia_summary_and_sections("en", en_query)
+    en_wiki = _fetch_wiki_extract("en.wikipedia.org", en_query, max_chars=26000, label="Wikipedia EN")
     if en_wiki:
         parts.append(en_wiki)
 
     zh_query = f"{title.strip()} {director.strip()}".strip()
-    zh_wiki = _fetch_wikipedia_summary_and_sections("zh", zh_query)
+    zh_wiki = _fetch_wiki_extract("zh.wikipedia.org", zh_query, max_chars=14000, label="Wikipedia ZH")
     if zh_wiki:
         parts.append(zh_wiki)
+
+    if director.strip():
+        dir_wiki = _fetch_wiki_extract(
+            "en.wikipedia.org",
+            f"{director.strip()} filmmaker",
+            max_chars=7000,
+            label="Director Context",
+        )
+        if dir_wiki:
+            parts.append(dir_wiki)
+
+    quotes = _fetch_wiki_extract(
+        "en.wikiquote.org",
+        en_base,
+        max_chars=5000,
+        label="Wikiquote",
+    )
+    if quotes:
+        parts.append(quotes)
 
     if not parts:
         return f"（未能在线抓到百科条目，请严格仅依据公认且确凿的《{title}》电影史实进行解析。）"
@@ -174,11 +254,12 @@ def call_openrouter_film_llm(
     model_name: str,
     system_instruction: str,
     user_prompt: str,
-    temperature: float = 0.5,
-    max_tokens: int = 16384,
-    timeout_seconds: float = 240.0,
+    temperature: float = 0.6,
+    max_tokens: int = 24576,
+    reasoning_effort: str | None = DEFAULT_FILM_REASONING_EFFORT,
+    timeout_seconds: float = 360.0,
 ) -> str:
-    """Call OpenRouter chat completions with the specified DeepSeek model."""
+    """Call OpenRouter chat completions with DeepSeek reasoning effort (`xhigh` -> DeepSeek max)."""
     api_key = (settings.openrouter_api_key or "").strip()
     if not api_key and (settings.deepseek_api_key or "").strip().startswith("sk-or-"):
         api_key = settings.deepseek_api_key.strip()
@@ -191,34 +272,54 @@ def call_openrouter_film_llm(
         "HTTP-Referer": settings.site_base_url or "https://fabiettogh.github.io/daily-briefing/",
         "X-Title": "DailyBriefing-FilmPodcast",
     }
-    payload: dict[str, Any] = {
-        "model": model_name,
-        "messages": [
-            {"role": "system", "content": system_instruction},
-            {"role": "user", "content": user_prompt},
-        ],
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }
+
+    effort_chain: list[str | None] = [reasoning_effort]
+    if reasoning_effort == "xhigh":
+        effort_chain.extend(["high", None])
+    elif reasoning_effort:
+        effort_chain.append(None)
 
     last_err = ""
-    for attempt in range(1, 4):
-        try:
-            resp = httpx.post(OPENROUTER_CHAT_URL, headers=headers, json=payload, timeout=timeout_seconds)
-            if resp.status_code == 200:
-                data = resp.json()
-                text = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-                if text:
-                    return text
-                last_err = "Empty response content"
-            else:
-                last_err = f"HTTP {resp.status_code}: {resp.text[:240]}"
-                if resp.status_code in (401, 403):
-                    break
-        except Exception as exc:  # noqa: BLE001
-            last_err = str(exc)
-        logger.warning("OpenRouter film LLM attempt %d failed (%s): %s", attempt, model_name, last_err[:180])
-        time.sleep(4 * attempt)
+    for effort in effort_chain:
+        payload: dict[str, Any] = {
+            "model": model_name,
+            "messages": [
+                {"role": "system", "content": system_instruction},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        if effort:
+            payload["reasoning"] = {"effort": effort}
+
+        fallback_effort = False
+        for attempt in range(1, 4):
+            try:
+                resp = httpx.post(OPENROUTER_CHAT_URL, headers=headers, json=payload, timeout=timeout_seconds)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    text = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+                    if text:
+                        return text
+                    last_err = "Empty response content"
+                else:
+                    last_err = f"HTTP {resp.status_code}: {resp.text[:240]}"
+                    if resp.status_code in (401, 403):
+                        raise RuntimeError(f"OpenRouter film LLM failed ({model_name}): {last_err}")
+                    if resp.status_code == 400 and effort is not None and "reason" in resp.text.lower():
+                        logger.warning("OpenRouter rejected reasoning effort %r; stepping down.", effort)
+                        fallback_effort = True
+                        break
+            except RuntimeError:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                last_err = str(exc)
+            logger.warning("OpenRouter film LLM attempt %d failed (%s, effort=%s): %s", attempt, model_name, effort, last_err[:180])
+            time.sleep(4 * attempt)
+
+        if not fallback_effort:
+            break
 
     raise RuntimeError(f"OpenRouter film LLM failed ({model_name}): {last_err}")
 
@@ -231,27 +332,30 @@ def generate_film_outline(
     director: str,
     dossier: str,
     model_name: str,
+    reasoning_effort: str = DEFAULT_FILM_REASONING_EFFORT,
 ) -> str:
-    """Create a tight, non-overlapping 4-act editorial outline from the dossier."""
+    """Create a tight, thesis-driven 4-act editorial outline modeled on 《银河影评》."""
     prompt = (
-        f"请为电影《{title}》（{en_title or title}，导演：{director or '未知'}）策划一份**四幕式 22～28 分钟深度影评播客分幕大纲**。\n"
-        "要求：\n"
-        "1. 四幕分工严密、绝不重复车轱辘话：\n"
-        "   - 第一幕：无剧透入场、影史定位、开场前几分钟视听调度与悬念定调；\n"
-        "   - 第二幕：剧作结构、双雄/多线镜像关系、角色弧光与关键名场面视听拉片；\n"
-        "   - 第三幕：哲学/社会深层母题解析 + 硬核真实拍摄幕后故事（实景、胶片、特技、演员、配乐）；\n"
-        "   - 第四幕：奖项/票房/类型片历史回响、争议反思与电台收束。\n"
-        "2. 每幕列出 4～5 个具体要讲透的抓手、场景细节与幕后事实（直接从下方参考资料提炼，严禁捏造）。\n"
-        "3. 直接输出纯文本大纲即可。\n\n"
-        f"### 参考资料包\n{dossier[:22000]}"
+        f"请为电影《{title}》（{en_title or title}，导演：{director or '未知'}）策划一份**对标《银河影评》风格的四幕式 22～28 分钟深度拉片大纲**。\n"
+        "核心要求：\n"
+        "1. 听众全部已完整看过电影：**零防剧透，禁止剧情流水账串讲**，每一幕都必须靠观点、拉片细节和批判性思考驱动；\n"
+        "2. 确定全期**唯一的尖锐核心命题**与**个人评分（十分制）**，并把它们贯穿到每一幕；\n"
+        "3. 四幕分工严格区隔、绝不重复：\n"
+        "   - 第一幕（观影反差、个人评分与开场拉片）：直接亮分与重看反差，抛核心命题，拉片开场五分钟镜头与叙事诡计；\n"
+        "   - 第二幕（视听调度、类型改写与表演细读）：拆解它对古典犯罪类型片的嫁接、IMAX 画幅/声音压迫感与核心演员演技得失；\n"
+        "   - 第三幕（深层道德悖论与硬核片场真相）：拆解紧急状态/监控/囚徒实验背后的建制妥协，以及解释银幕沉重质感的硬核实拍幕后；\n"
+        "   - 第四幕（拆掉神坛滤镜：瑕疵批判与作者坐标）：毫不客气批评剧作硬伤与导演局限，并横向放入导演作品序列与影史坐标；\n"
+        "4. 每幕给出 4～5 个具体场景、台词/调度或真实幕后抓手（依据下方资料与公认影史事实，严禁编造），用极少文字写出尖锐提纲即可。\n\n"
+        f"### 参考资料包\n{dossier[:34000]}"
     )
     return call_openrouter_film_llm(
         settings,
         model_name=model_name,
-        system_instruction="你是资深电影播客主编，擅长把影史资料与视听理论整理成结构严谨、信息密度极高的分幕提纲。",
+        system_instruction="你是顶尖独立电影播客主编，厌恶百科汇报腔，专攻观点锋利、细节扎实、敢于批评经典的拉片长评大纲策划。",
         user_prompt=prompt,
-        temperature=0.35,
-        max_tokens=16384,
+        temperature=0.45,
+        max_tokens=24576,
+        reasoning_effort=reasoning_effort,
     )
 
 
@@ -266,29 +370,30 @@ def generate_film_act(
     act: FilmActSpec,
     previous_closing_excerpt: str,
     model_name: str,
+    reasoning_effort: str = DEFAULT_FILM_REASONING_EFFORT,
     target_chars: int = DEFAULT_ACT_TARGET_CHARS,
 ) -> str:
-    """Generate a single act (~1,700–2,000 spoken chars) and normalize it for TTS."""
+    """Generate a single conversational critic act (~1,600–2,200 chars) and polish out broadcast clichés."""
     continuity_note = (
-        f"上一幕的收尾片段如下，请自然顺滑地承接它的语气继续往下讲（不要再重新问候或自我介绍）：\n「{previous_closing_excerpt}」\n\n"
+        f"上一幕最后几句是这样收的，请顺着这股聊天语气无缝接下去（不要重复总结，不要问候）：\n「{previous_closing_excerpt}」\n\n"
         if previous_closing_excerpt
-        else "这是全期播客的开场第一幕，请自然问候听众并报出片名后直接切入。\n\n"
+        else "这是全期播客的第 1 幕开头：直接切入片名、你的十分制评分与观影反差，**禁止说「大家好，我是…」或「欢迎收听」**。\n\n"
     )
     closing_note = (
-        "本幕结尾做一次自然收束与电台告别。"
+        "本幕结尾用一句有余味、呼应电影核心隐喻的思考自然落幕，严禁出现「节目到这里就结束了」「我们下一期再见」。"
         if act.index == len(ACT_SPECS)
-        else "本幕结尾保留自然的口语承转感，不要说“再见”或全片总结，留给下一幕继续深聊。"
+        else "本幕结尾保留意犹未尽的聊天停顿或引出下一个更深的问题，不要做总结，留给下一幕继续拆。"
     )
 
     prompt = (
-        f"你正在录制《{title}》（{en_title or title}，导演：{director or '未知'}）深度拆解长播客的 **第 {act.index}/4 幕：《{act.chapter_title}》**。\n\n"
+        f"你正在录制《{title}》（{en_title or title}，导演：{director or '未知'}）深度影评长播客的 **第 {act.index}/4 幕：《{act.chapter_title}》**。\n\n"
         f"{act.focus_prompt}\n\n"
         f"{continuity_note}"
-        f"字数要求：严格控制在 **{DEFAULT_ACT_MIN_CHARS}～{DEFAULT_ACT_MAX_CHARS} 个中文口语字符**（目标约 **{target_chars} 字**，约 5.5～7 分钟口播时长），"
-        "信息密度要高、逻辑层层推进，不要空喊口号。直接输出纯口播正文（不要加「第X幕」小标题）。\n"
+        f"字数要求：严格控制在 **{DEFAULT_ACT_MIN_CHARS}～{DEFAULT_ACT_MAX_CHARS} 个中文口语字符**（目标约 **{target_chars} 字**，约 6～7 分钟口播），"
+        "多用具体镜头细节、台词反刍与态度鲜明的判断，少说空泛大词。直接输出纯口播正文（不要加「第X幕」小标题）。\n"
         f"{closing_note}\n\n"
-        f"### 全片四幕大纲（供全局对齐，严禁越界提前剧透或重复其他幕内容）\n{outline}\n\n"
-        f"### 核查参考资料包\n{dossier[:18000]}"
+        f"### 全片四幕大纲（严格分工，不要跨幕重复前面或后面的论点）\n{outline}\n\n"
+        f"### 核查参考资料包\n{dossier[:24000]}"
     )
 
     raw_act = call_openrouter_film_llm(
@@ -296,26 +401,51 @@ def generate_film_act(
         model_name=model_name,
         system_instruction=FILM_SYSTEM_INSTRUCTION,
         user_prompt=prompt,
-        temperature=0.55,
-        max_tokens=16384,
+        temperature=0.65,
+        max_tokens=24576,
+        reasoning_effort=reasoning_effort,
     )
-    cleaned = clean_script_for_tts(raw_act)
+    cleaned = clean_film_script_for_tts(raw_act)
+
+    cliches = find_broadcast_cliches(cleaned)
+    if cliches:
+        logger.info("Act %d matched broadcast clichés %s; rewriting in natural critic voice...", act.index, cliches)
+        rewrite_prompt = (
+            f"下面这段第 {act.index} 幕草稿里出现了明显的新闻播报腔或八股词汇（{', '.join(cliches)}）。\n"
+            "请你在保留全部硬核电影事实、镜头拉片与批判观点的前提下，把所有播报腔、百科汇报转场（如「资料显示」「值得一提的是」「XX层面」「大家好」「下期再见」）"
+            "全部改写成真正像《银河影评》那样自然、锐利、有第一人称思考呼吸感的长播客口语，字数保持在 "
+            f"**{DEFAULT_ACT_MIN_CHARS}～{DEFAULT_ACT_MAX_CHARS} 字** 之间：\n\n{cleaned}"
+        )
+        rewritten = clean_film_script_for_tts(
+            call_openrouter_film_llm(
+                settings,
+                model_name=model_name,
+                system_instruction=FILM_SYSTEM_INSTRUCTION,
+                user_prompt=rewrite_prompt,
+                temperature=0.65,
+                max_tokens=24576,
+                reasoning_effort="high",
+            )
+        )
+        if len(rewritten) >= int(DEFAULT_ACT_MIN_CHARS * 0.75):
+            cleaned = rewritten
 
     if len(cleaned) < DEFAULT_ACT_MIN_CHARS:
-        logger.info("Act %d (%d chars) below %d; expanding depth once...", act.index, len(cleaned), DEFAULT_ACT_MIN_CHARS)
+        logger.info("Act %d (%d chars) below %d; deepening close reading once...", act.index, len(cleaned), DEFAULT_ACT_MIN_CHARS)
         expand_prompt = (
             f"以下第 {act.index} 幕口播稿共 {len(cleaned)} 字符，偏短。"
-            f"请在不偏离本幕主题《{act.chapter_title}》、不编造事实的前提下，补充更细致的镜头/台词/人物心理或真实幕后细节，"
-            f"扩写充实到 **{target_chars}～{DEFAULT_ACT_MAX_CHARS} 个中文口语字符**，保持纯口播正文格式：\n\n{cleaned}"
+            f"请在不偏离本幕主题《{act.chapter_title}》、不编造事实、不加任何新闻播报套话的前提下，"
+            f"补充更细致的镜头调度、表演细节或导演作品对照，扩写充实到 **{target_chars}～{DEFAULT_ACT_MAX_CHARS} 个中文口语字符**：\n\n{cleaned}"
         )
-        expanded = clean_script_for_tts(
+        expanded = clean_film_script_for_tts(
             call_openrouter_film_llm(
                 settings,
                 model_name=model_name,
                 system_instruction=FILM_SYSTEM_INSTRUCTION,
                 user_prompt=expand_prompt,
-                temperature=0.5,
-                max_tokens=16384,
+                temperature=0.6,
+                max_tokens=24576,
+                reasoning_effort="high",
             )
         )
         if len(expanded) > len(cleaned):
@@ -333,6 +463,8 @@ def produce_film_podcast(
     slug: str = "",
     out_dir: Path | None = None,
     model_name: str = DEFAULT_FILM_MODEL,
+    voice_id: str | None = None,
+    reasoning_effort: str = DEFAULT_FILM_REASONING_EFFORT,
     skip_audio: bool = False,
 ) -> dict[str, Any]:
     """End-to-end standalone 20–30 min film podcast producer (no changes to public/ or app)."""
@@ -343,7 +475,7 @@ def produce_film_podcast(
     logger.info("Collecting film dossier for 《%s》 (%s)...", title, en_title or title)
     dossier = fetch_film_dossier(title, en_title=en_title, director=director)
 
-    logger.info("Generating 4-act outline using %s...", model_name)
+    logger.info("Generating thesis-driven 4-act outline using %s (reasoning=%s)...", model_name, reasoning_effort)
     outline = generate_film_outline(
         settings,
         title=title,
@@ -351,6 +483,7 @@ def produce_film_podcast(
         director=director,
         dossier=dossier,
         model_name=model_name,
+        reasoning_effort=reasoning_effort,
     )
 
     acts: list[str] = []
@@ -367,9 +500,10 @@ def produce_film_podcast(
             act=act,
             previous_closing_excerpt=prev_tail,
             model_name=model_name,
+            reasoning_effort=reasoning_effort,
         )
         acts.append(act_text)
-        prev_tail = act_text[-140:].strip()
+        prev_tail = act_text[-160:].strip()
         logger.info("Act %d generated: %d chars", act.index, len(act_text))
 
     full_script = "\n\n".join(acts)
@@ -383,6 +517,7 @@ def produce_film_podcast(
     size_bytes = 0
     chapters: list[AudioChapter] = []
     audio_path: Path | None = None
+    selected_voice = (voice_id or "").strip() or DEFAULT_FILM_VOICE_ID
 
     if not skip_audio:
         if not settings.fish_audio_api_key:
@@ -392,7 +527,6 @@ def produce_film_podcast(
             "Content-Type": "application/json",
             "model": settings.fish_audio_model or DEFAULT_FISH_AUDIO_MODEL,
         }
-        voice_id = settings.fish_audio_voice_id or DEFAULT_FISH_AUDIO_VOICE_ID
 
         wav_segments: list[bytes] = []
         act_durations: list[float] = []
@@ -404,11 +538,11 @@ def produce_film_podcast(
                 len(ACT_SPECS),
                 len(act_text),
                 headers["model"],
-                voice_id,
+                selected_voice,
             )
             wav_seg, seg_dur = _request_fish_audio_segment(
                 headers=headers,
-                voice_id=voice_id,
+                voice_id=selected_voice,
                 text=act_text,
                 timeout=300.0,
                 max_attempts=3,
@@ -435,6 +569,8 @@ def produce_film_podcast(
         "en_title": en_title,
         "director": director,
         "model": model_name,
+        "reasoning_effort": reasoning_effort,
+        "voice_id": selected_voice,
         "script_chars": len(full_script),
         "act_chars": [len(a) for a in acts],
         "duration_sec": duration_sec,
@@ -462,6 +598,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--director", default="", help="Director name, e.g. Christopher Nolan")
     parser.add_argument("--slug", default="", help="Output file slug, e.g. the-dark-knight")
     parser.add_argument("--model", default=DEFAULT_FILM_MODEL, help="OpenRouter DeepSeek model ID")
+    parser.add_argument("--voice-id", default=DEFAULT_FILM_VOICE_ID, help="Fish Audio reference voice ID")
+    parser.add_argument("--reasoning-effort", default=DEFAULT_FILM_REASONING_EFFORT, help="OpenRouter reasoning effort")
     parser.add_argument("--skip-audio", action="store_true", help="Only generate outline + script")
     return parser.parse_args(argv)
 
@@ -480,6 +618,8 @@ def main(argv: list[str] | None = None) -> int:
         director=args.director,
         slug=args.slug,
         model_name=args.model,
+        voice_id=args.voice_id,
+        reasoning_effort=args.reasoning_effort,
         skip_audio=args.skip_audio,
     )
     return 0

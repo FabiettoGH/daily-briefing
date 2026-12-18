@@ -28,6 +28,16 @@ on:
         required: false
         default: "deepseek/deepseek-v4.1-flash-1214"
         type: string
+      voice_id:
+        description: "Fish Audio 音色 ID（默认 影视解说 口语评论声线）"
+        required: false
+        default: "b4bdf5dc66004241a21ff2df165bf442"
+        type: string
+      reasoning_effort:
+        description: "OpenRouter 深度思考等级（xhigh 对应 DeepSeek max）"
+        required: false
+        default: "xhigh"
+        type: string
 
 permissions:
   contents: read
@@ -35,7 +45,7 @@ permissions:
 jobs:
   generate-film-podcast:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -67,7 +77,9 @@ jobs:
             --en-title "${{ inputs.en_title }}" \
             --director "${{ inputs.director }}" \
             --slug "${{ inputs.slug }}" \
-            --model "${{ inputs.model }}"
+            --model "${{ inputs.model }}" \
+            --voice-id "${{ inputs.voice_id }}" \
+            --reasoning-effort "${{ inputs.reasoning_effort }}"
 
       - name: Upload pilot audio and script artifacts
         uses: actions/upload-artifact@v4
