@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2026-12-19</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-19-evening.html</link>
+      <guid isPermaLink="false">2026-12-19-evening</guid>
+      <pubDate>Sat, 19 Dec 2026 18:16:18 +0800</pubDate>
+      <description>谷歌发布轻量模型Gemini Helium，替代前代方案以低延迟主攻高频任务。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-19-evening.m4a" length="8650856" type="audio/mp4" />
+      <itunes:duration>06:38</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2026-12-19</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-19-morning.html</link>
       <guid isPermaLink="false">2026-12-19-morning</guid>
