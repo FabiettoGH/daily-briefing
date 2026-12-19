@@ -142,6 +142,18 @@
         "罗伯特·帕丁森联手马特·里夫斯重拍科幻惊悚片 The Hidden",
         "Gower Street 预测 2027 年全球票房 349 亿美元"
       ]
+    },
+    {
+      "id": "2026-12-19-morning",
+      "date": "2026-12-19",
+      "edition_key": "morning",
+      "topics": [
+        "OpenAI 发布全双工音视频模型 GPT-Live-1.2 并上线 API",
+        "OpenAI 披露 ChatGPT 智能 UI 编译器与原生渲染架构",
+        "苹果 iPhone Air 2 及 18 系列机模曝光外观设计改动",
+        "美 FTC 与司法部将 AI 反向人才收购纳入反垄断审查",
+        "2026 佛罗里达与都柏林影评人协会奖公布年度获奖名单"
+      ]
     }
   ]
 }

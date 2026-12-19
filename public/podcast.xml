@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2026-12-19</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-19-morning.html</link>
+      <guid isPermaLink="false">2026-12-19-morning</guid>
+      <pubDate>Sat, 19 Dec 2026 08:20:55 +0800</pubDate>
+      <description>OpenAI发布GPT-Live-1.2，支持音视频实时全双工交互。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-19-morning.m4a" length="8141825" type="audio/mp4" />
+      <itunes:duration>06:13</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-18</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-18-evening.html</link>
       <guid isPermaLink="false">2026-12-18-evening</guid>
