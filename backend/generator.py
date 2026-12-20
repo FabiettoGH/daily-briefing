@@ -205,7 +205,7 @@ def generate_briefing(
     for fb_attempt in range(1, 3):
         fb_res = call_fallback_text(
             settings,
-            system_instruction=BRIEFING_SYSTEM_INSTRUCTION,
+            system_instruction=SYSTEM_INSTRUCTION,
             user_prompt=fallback_prompt,
             temperature=0.2,
             json_mode=True,

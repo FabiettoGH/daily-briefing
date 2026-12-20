@@ -55,3 +55,47 @@ def test_call_fallback_text_returns_content_on_200(tmp_path: Path) -> None:
 
     assert res == ('{"ok": true}', "openrouter:deepseek/deepseek-chat")
     assert post_mock.call_count == 1
+
+
+def test_generate_briefing_uses_system_instruction_on_fallback(tmp_path: Path) -> None:
+    from unittest.mock import MagicMock
+
+    from backend.generator import SYSTEM_INSTRUCTION, build_mock_briefing, generate_briefing
+    from backend.models import BriefingContent
+
+    cfg = Settings.from_env(repo_root=tmp_path)
+    cfg_fb = Settings(
+        **{
+            **cfg.__dict__,
+            "gemini_api_key": "fake-gemini",
+            "openrouter_api_key": "sk-or-v1-test",
+        }
+    )
+
+    sample_json = build_mock_briefing("morning", "2026-12-20").model_dump_json()
+
+    fake_resp = MagicMock()
+    fake_resp.text = "not json"
+    fake_resp.candidates = []
+
+    fake_client = MagicMock()
+    fake_client.models.generate_content.return_value = fake_resp
+
+    with (
+        patch("google.genai.Client", return_value=fake_client),
+        patch(
+            "backend.fallback_llm.call_fallback_text",
+            return_value=(sample_json, "openrouter:deepseek/deepseek-chat"),
+        ) as fb_mock,
+    ):
+        result = generate_briefing(
+            cfg_fb,
+            edition_key="morning",
+            date_str="2026-12-20",
+            scraped_context="context",
+            dedup_block="",
+        )
+
+    assert isinstance(result, BriefingContent)
+    assert fb_mock.call_count == 1
+    assert fb_mock.call_args.kwargs["system_instruction"] == SYSTEM_INSTRUCTION
