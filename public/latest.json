@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-19-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-19",
-  "updated_at": "2026-12-19T18:16:18+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-19",
+  "id": "2026-12-20-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-20",
+  "updated_at": "2026-12-20T13:30:54+08:00",
+  "title": "每日科技与影视早报 · 2026-12-20",
   "kpis": [
     {
-      "label": "纳斯达克综合指数(上",
+      "label": "纳斯达克综合指数",
       "value": "+1.92%",
       "sub": "24,888.18 · 显著异动"
     },
     {
-      "label": "影坛与上线情报",
-      "value": "23条新讯",
-      "sub": "新片预告/流媒体/制片"
+      "label": "特斯拉",
+      "value": "+4.60%",
+      "sub": "393.33 · 显著异动"
     },
     {
-      "label": "豆瓣热映最高分",
-      "value": "8.6分",
-      "sub": "奥德赛"
+      "label": "特别票房异动",
+      "value": "$180.00M",
+      "sub": "累计$180.00M"
     }
   ],
   "highlights": [
-    "谷歌发布轻量模型Gemini Helium，替代前代方案以低延迟主攻高频任务。",
-    "阿斯麦新一代高数值孔径EUV光刻机获台积电与三星承诺，锁定先进制程扩产。",
-    "科幻史诗巨制《沙丘3》北京首映礼突遭取消，内地提前点映与宣传推广全面叫停。"
+    "OpenAI推出搭载全双工视频与实时屏幕共享功能的GPT-Live-1.2模型，并正式接入ChatGPT Voice与API。",
+    "三星Galaxy S26 Ultra在海外电商平台出现价格回落，组件成本上涨推升售价后再次跌破1000美元大关。",
+    "克里斯托弗·Nolan正式揭晓其执导的全新史诗大片《The Odyssey》首支官方预告片，引发业界高度关注。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-19-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-19-evening.m4a",
-  "audio_duration_sec": 398,
-  "audio_size_bytes": 8650856,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-20-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-20-morning.m4a",
+  "audio_duration_sec": 390,
+  "audio_size_bytes": 8459209,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 129
+      "start_sec": 133
     },
     {
       "title": "科技商业",
-      "start_sec": 199
+      "start_sec": 177
     },
     {
       "title": "影视文娱",
-      "start_sec": 271
+      "start_sec": 258
     }
   ]
 }

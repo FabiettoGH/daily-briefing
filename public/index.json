@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T18:16:18+08:00",
+  "updated_at": "2026-12-20T13:30:54+08:00",
   "items": [
+    {
+      "id": "2026-12-20-morning",
+      "edition": "早报",
+      "edition_key": "morning",
+      "date": "2026-12-20",
+      "updated_at": "2026-12-20T13:30:54+08:00",
+      "title": "每日科技与影视早报 · 2026-12-20",
+      "lead": "OpenAI推出搭载全双工视频与实时屏幕共享功能的GPT-Live-1.2模型，并正式接入ChatGPT Voice与API。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-20-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-20-morning.m4a",
+      "audio_duration_sec": 390,
+      "audio_size_bytes": 8459209,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 133
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 177
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 258
+        }
+      ]
+    },
     {
       "id": "2026-12-19-evening",
       "edition": "晚报",
