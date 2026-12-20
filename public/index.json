@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T13:30:54+08:00",
+  "updated_at": "2026-12-20T18:16:08+08:00",
   "items": [
+    {
+      "id": "2026-12-20-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2026-12-20",
+      "updated_at": "2026-12-20T18:16:08+08:00",
+      "title": "每日科技与影视晚报 · 2026-12-20",
+      "lead": "代码驱动视频工具cinetic登顶GitHub趋势，单日新增1319星。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-20-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-20-evening.m4a",
+      "audio_duration_sec": 406,
+      "audio_size_bytes": 8829213,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 141
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 207
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 270
+        }
+      ]
+    },
     {
       "id": "2026-12-20-morning",
       "edition": "早报",

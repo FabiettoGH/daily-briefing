@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>每日科技与影视晚报 · 2026-12-20</title>
+  <style>
+    /* 2.2 现代移动端全宽精排版：无最外层硬边框，板块与卡片统一 14px 内边距，纯浅色高对比 */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: #F8FAFC;
+      color: #334155;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      word-break: break-word;
+    }
+    .page-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: none;
+    }
+    .masthead {
+      background: #FFFFFF;
+      padding: 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .edition-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #EDE9FE;
+      color: #6D28D9;
+    }
+    .issue-date {
+      font-size: 12px;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .masthead-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+    }
+    .section {
+      padding: 14px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    /* 1. 首屏 3 列横向数字看板 table */
+    .kpi-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px 12px -8px;
+      width: calc(100% + 16px);
+    }
+    .kpi-cell {
+      width: 33.33%;
+      vertical-align: top;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #64748B;
+    }
+    .hl-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .hl-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .hl-item:first-child { padding-top: 0; }
+    .hl-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .hl-num {
+      flex: 0 0 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .hl-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #0F172A;
+      font-weight: 500;
+    }
+    /* 通用资讯卡片 */
+    .card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .card:last-child { margin-bottom: 0; }
+    .headline-card {
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 55%);
+      border-left: 4px solid #2563EB;
+    }
+    .headline-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2563EB;
+      margin-bottom: 6px;
+    }
+    .item-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .metric-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .fact-p {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .fact-label {
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .lens-box {
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .lens-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: baseline;
+    }
+    .lens-text {
+      color: #334155;
+    }
+    .src-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .src-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563EB;
+      text-decoration: none;
+      background: #EFF6FF;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .share-link {
+      display: inline-block;
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      background: #F1F5F9;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    /* 3. ColorOS 竞品对标与 OS 规划启示 */
+    .insight-card {
+      background: #F0FDF4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      border-left: 4px solid #16A34A;
+    }
+    .insight-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #14532D;
+      margin-bottom: 10px;
+    }
+    .insight-row {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .insight-row:last-child { margin-bottom: 0; }
+    .insight-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .tag-action { background: #DBEAFE; color: #1E40AF; }
+    .tag-pain { background: #FEE2E2; color: #991B1B; }
+    .tag-reuse { background: #DCFCE7; color: #166534; }
+    /* 5. 影视徽章与进度条对比表 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .film-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar-card {
+      margin-top: 10px;
+    }
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .bar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .bar-source {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .bar-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .bar-table td {
+      padding: 7px 0;
+      border-top: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+    .bar-table tr:first-child td { border-top: none; }
+    .bar-name-col {
+      width: 38%;
+      padding-right: 8px !important;
+    }
+    .bar-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .bar-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .bar-track-col {
+      width: 39%;
+      padding-right: 8px !important;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);
+      border-radius: 999px;
+    }
+    .bar-val-col {
+      width: 23%;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .footer {
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body data-issue-id="2026-12-20-evening" data-layout-version="2.2">
+  <div class="page-wrap">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="edition-pill">🌆 晚报</span>
+        <span class="issue-date">2026-12-20 · 更新 18:16 BJT</span>
+      </div>
+      <h1 class="masthead-title">每日科技与影视晚报</h1>
+    </header>
+
+    <section class="section" id="sec-dashboard">
+      <h2 class="section-head">⚡ 首屏数字看板 &amp; 核心速读</h2>
+      
+    <table class="kpi-table" role="presentation" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="kpi-cell">
+          <div class="kpi-label">纳斯达克综合指数(上</div>
+          <div class="kpi-value">+1.92%</div>
+          <div class="kpi-sub">24,888.18 · 显著异动</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">GitHub 今日飙升</div>
+          <div class="kpi-value">+1,319★</div>
+          <div class="kpi-sub">cinetic</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">影坛与上线情报</div>
+          <div class="kpi-value">14条新讯</div>
+          <div class="kpi-sub">新片预告/流媒体/制片</div>
+        </td></tr>
+    </table>
+      <div class="hl-card">
+        <ol class="hl-list">
+        <li class="hl-item">
+          <span class="hl-num">1</span>
+          <span class="hl-text">代码驱动视频工具cinetic登顶GitHub趋势，单日新增1319星。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">2</span>
+          <span class="hl-text">任天堂公布神经网络无损压缩专利，拟为数据块训练小模型降低成本。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">3</span>
+          <span class="hl-text">五月天5525大电影定档12月31日上映，全面进军年末跨年档期。</span>
+        </li></ol>
+      </div>
+    </section>
+
+    <section class="section" id="sec-ai">
+      <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
+      
+    <article class="card headline-card">
+      <div class="headline-kicker">🌟 AI 头条主卡</div>
+      <h3 class="item-title">代码驱动动效工具 cinetic 登顶 GitHub 飙升榜</h3>
+      <div class="metric-pill">📊 GitHub Trending · +1,319★</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>开发者开源的 cinetic 项目今日在 GitHub 飙升榜位列前列，日增 1,319 Stars，累计 Star 达 5,866。该项目基于 TypeScript 开发，支持智能体直接通过代码生成宣发短片与动态视觉设计。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">视效制作门槛正被编程智能体打破，前端代码直接沉淀为影视资产将大幅压缩营销物料产出周期。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://github.com/Leonxlnx/cinetic" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="share-link" href="dailybriefing://share?title=%E4%BB%A3%E7%A0%81%E9%A9%B1%E5%8A%A8%E5%8A%A8%E6%95%88%E5%B7%A5%E5%85%B7%20cinetic%20%E7%99%BB%E9%A1%B6%20GitHub%20%E9%A3%99%E5%8D%87%E6%A6%9C&amp;text=%E5%BC%80%E5%8F%91%E8%80%85%E5%BC%80%E6%BA%90%E7%9A%84%20cinetic%20%E9%A1%B9%E7%9B%AE%E4%BB%8A%E6%97%A5%E5%9C%A8%20GitHub%20%E9%A3%99%E5%8D%87%E6%A6%9C%E4%BD%8D%E5%88%97%E5%89%8D%E5%88%97%EF%BC%8C%E6%97%A5%E5%A2%9E%201%2C319%20Stars%EF%BC%8C%E7%B4%AF%E8%AE%A1%20Star%20%E8%BE%BE%205%2C866%E3%80%82%E8%AF%A5%E9%A1%B9%E7%9B%AE%E5%9F%BA%E4%BA%8E%20TypeScript%20%E5%BC%80%E5%8F%91%EF%BC%8C%E6%94%AF%E6%8C%81%E6%99%BA%E8%83%BD%E4%BD%93%E7%9B%B4%E6%8E%A5%E9%80%9A%E8%BF%87%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%AE%A3%E5%8F%91%E7%9F%AD%E7%89%87%E4%B8%8E%E5%8A%A8%E6%80%81%E8%A7%86%E8%A7%89%E8%AE%BE%E8%AE%A1%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E8%A7%86%E6%95%88%E5%88%B6%E4%BD%9C%E9%97%A8%E6%A7%9B%E6%AD%A3%E8%A2%AB%E7%BC%96%E7%A8%8B%E6%99%BA%E8%83%BD%E4%BD%93%E6%89%93%E7%A0%B4%EF%BC%8C%E5%89%8D%E7%AB%AF%E4%BB%A3%E7%A0%81%E7%9B%B4%E6%8E%A5%E6%B2%89%E6%B7%80%E4%B8%BA%E5%BD%B1%E8%A7%86%E8%B5%84%E4%BA%A7%E5%B0%86%E5%A4%A7%E5%B9%85%E5%8E%8B%E7%BC%A9%E8%90%A5%E9%94%80%E7%89%A9%E6%96%99%E4%BA%A7%E5%87%BA%E5%91%A8%E6%9C%9F%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fgithub.com%2FLeonxlnx%2Fcinetic">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">HF 论文榜首 ARC-AGI-3D 探索三维环境抽象推理</h3>
+      <div class="metric-pill">📊 HF Papers #1 · 83 Upvotes</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Hugging Face 今日论文榜首论文《ARC-AGI-3D》斩获 83 Upvotes。该研究针对前沿模型在具身空间中的抽象目标规划建立基准，评估智能体在模拟 3D 环境中从抽象指令到长程任务执行的泛化表现。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">评测基准从二维网格跃迁至空间交互，具身智能长程规划能力或将迎来更严苛的现实泛化检验。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/papers/2612.28817" target="_blank" rel="noopener noreferrer">Hugging Face Papers ↗</a><a class="share-link" href="dailybriefing://share?title=HF%20%E8%AE%BA%E6%96%87%E6%A6%9C%E9%A6%96%20ARC-AGI-3D%20%E6%8E%A2%E7%B4%A2%E4%B8%89%E7%BB%B4%E7%8E%AF%E5%A2%83%E6%8A%BD%E8%B1%A1%E6%8E%A8%E7%90%86&amp;text=Hugging%20Face%20%E4%BB%8A%E6%97%A5%E8%AE%BA%E6%96%87%E6%A6%9C%E9%A6%96%E8%AE%BA%E6%96%87%E3%80%8AARC-AGI-3D%E3%80%8B%E6%96%A9%E8%8E%B7%2083%20Upvotes%E3%80%82%E8%AF%A5%E7%A0%94%E7%A9%B6%E9%92%88%E5%AF%B9%E5%89%8D%E6%B2%BF%E6%A8%A1%E5%9E%8B%E5%9C%A8%E5%85%B7%E8%BA%AB%E7%A9%BA%E9%97%B4%E4%B8%AD%E7%9A%84%E6%8A%BD%E8%B1%A1%E7%9B%AE%E6%A0%87%E8%A7%84%E5%88%92%E5%BB%BA%E7%AB%8B%E5%9F%BA%E5%87%86%EF%BC%8C%E8%AF%84%E4%BC%B0%E6%99%BA%E8%83%BD%E4%BD%93%E5%9C%A8%E6%A8%A1%E6%8B%9F%203D%20%E7%8E%AF%E5%A2%83%E4%B8%AD%E4%BB%8E%E6%8A%BD%E8%B1%A1%E6%8C%87%E4%BB%A4%E5%88%B0%E9%95%BF%E7%A8%8B%E4%BB%BB%E5%8A%A1%E6%89%A7%E8%A1%8C%E7%9A%84%E6%B3%9B%E5%8C%96%E8%A1%A8%E7%8E%B0%E3%80%82%EF%BC%88%5B%E4%BA%A4%E4%BA%92%E8%8C%83%E5%BC%8F%5D%20%E8%AF%84%E6%B5%8B%E5%9F%BA%E5%87%86%E4%BB%8E%E4%BA%8C%E7%BB%B4%E7%BD%91%E6%A0%BC%E8%B7%83%E8%BF%81%E8%87%B3%E7%A9%BA%E9%97%B4%E4%BA%A4%E4%BA%92%EF%BC%8C%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD%E9%95%BF%E7%A8%8B%E8%A7%84%E5%88%92%E8%83%BD%E5%8A%9B%E6%88%96%E5%B0%86%E8%BF%8E%E6%9D%A5%E6%9B%B4%E4%B8%A5%E8%8B%9B%E7%9A%84%E7%8E%B0%E5%AE%9E%E6%B3%9B%E5%8C%96%E6%A3%80%E9%AA%8C%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fhuggingface.co%2Fpapers%2F2612.28817">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">优必选推 Thinker-RSI 人形机器人自进化框架</h3>
+      <div class="metric-pill">📊 成功率 6% → 44%</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>优必选今日推出 Thinker-RSI 框架，将递归自我改进引入人形机器人全身控制。机器人行动前预测环境变化并在执行中纠错，智能体 Astra 调取多模态记忆指导动作，抓放成功率从 6% 提升至 44%。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">自纠错机制与端侧记忆闭环结合，大幅缓解了实体硬件在复杂物理接触任务中的泛化瓶颈。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.ithome.com/1/044/790.htm" target="_blank" rel="noopener noreferrer">IT之家 ↗</a><a class="share-link" href="dailybriefing://share?title=%E4%BC%98%E5%BF%85%E9%80%89%E6%8E%A8%20Thinker-RSI%20%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%87%AA%E8%BF%9B%E5%8C%96%E6%A1%86%E6%9E%B6&amp;text=%E4%BC%98%E5%BF%85%E9%80%89%E4%BB%8A%E6%97%A5%E6%8E%A8%E5%87%BA%20Thinker-RSI%20%E6%A1%86%E6%9E%B6%EF%BC%8C%E5%B0%86%E9%80%92%E5%BD%92%E8%87%AA%E6%88%91%E6%94%B9%E8%BF%9B%E5%BC%95%E5%85%A5%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%85%A8%E8%BA%AB%E6%8E%A7%E5%88%B6%E3%80%82%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%A1%8C%E5%8A%A8%E5%89%8D%E9%A2%84%E6%B5%8B%E7%8E%AF%E5%A2%83%E5%8F%98%E5%8C%96%E5%B9%B6%E5%9C%A8%E6%89%A7%E8%A1%8C%E4%B8%AD%E7%BA%A0%E9%94%99%EF%BC%8C%E6%99%BA%E8%83%BD%E4%BD%93%20Astra%20%E8%B0%83%E5%8F%96%E5%A4%9A%E6%A8%A1%E6%80%81%E8%AE%B0%E5%BF%86%E6%8C%87%E5%AF%BC%E5%8A%A8%E4%BD%9C%EF%BC%8C%E6%8A%93%E6%94%BE%E6%88%90%E5%8A%9F%E7%8E%87%E4%BB%8E%206%25%20%E6%8F%90%E5%8D%87%E8%87%B3%2044%25%E3%80%82%EF%BC%88%5B%E4%BA%A4%E4%BA%92%E8%8C%83%E5%BC%8F%5D%20%E8%87%AA%E7%BA%A0%E9%94%99%E6%9C%BA%E5%88%B6%E4%B8%8E%E7%AB%AF%E4%BE%A7%E8%AE%B0%E5%BF%86%E9%97%AD%E7%8E%AF%E7%BB%93%E5%90%88%EF%BC%8C%E5%A4%A7%E5%B9%85%E7%BC%93%E8%A7%A3%E4%BA%86%E5%AE%9E%E4%BD%93%E7%A1%AC%E4%BB%B6%E5%9C%A8%E5%A4%8D%E6%9D%82%E7%89%A9%E7%90%86%E6%8E%A5%E8%A7%A6%E4%BB%BB%E5%8A%A1%E4%B8%AD%E7%9A%84%E6%B3%9B%E5%8C%96%E7%93%B6%E9%A2%88%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.ithome.com%2F1%2F044%2F790.htm">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">端侧万亿参数个人助理架构 ESPA 论文引热议</h3>
+      <div class="metric-pill">📊 HF Papers #3 · 67 Upvotes</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Hugging Face 今日论文榜第三位《ESPA》获 67 Upvotes。该研究提出一种高效安全的个人助理方案，探索在消费级终端设备上借助万亿参数大模型驱动本地任务，平衡敏感隐私数据保护与复杂推理吞吐性能。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">端云协同向本地大参数渗透演进，个人隐私隔离要求或倒逼终端芯片加速优化大模型异构算力配比。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/papers/2612.29160" target="_blank" rel="noopener noreferrer">Hugging Face Papers ↗</a><a class="share-link" href="dailybriefing://share?title=%E7%AB%AF%E4%BE%A7%E4%B8%87%E4%BA%BF%E5%8F%82%E6%95%B0%E4%B8%AA%E4%BA%BA%E5%8A%A9%E7%90%86%E6%9E%B6%E6%9E%84%20ESPA%20%E8%AE%BA%E6%96%87%E5%BC%95%E7%83%AD%E8%AE%AE&amp;text=Hugging%20Face%20%E4%BB%8A%E6%97%A5%E8%AE%BA%E6%96%87%E6%A6%9C%E7%AC%AC%E4%B8%89%E4%BD%8D%E3%80%8AESPA%E3%80%8B%E8%8E%B7%2067%20Upvotes%E3%80%82%E8%AF%A5%E7%A0%94%E7%A9%B6%E6%8F%90%E5%87%BA%E4%B8%80%E7%A7%8D%E9%AB%98%E6%95%88%E5%AE%89%E5%85%A8%E7%9A%84%E4%B8%AA%E4%BA%BA%E5%8A%A9%E7%90%86%E6%96%B9%E6%A1%88%EF%BC%8C%E6%8E%A2%E7%B4%A2%E5%9C%A8%E6%B6%88%E8%B4%B9%E7%BA%A7%E7%BB%88%E7%AB%AF%E8%AE%BE%E5%A4%87%E4%B8%8A%E5%80%9F%E5%8A%A9%E4%B8%87%E4%BA%BF%E5%8F%82%E6%95%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%A9%B1%E5%8A%A8%E6%9C%AC%E5%9C%B0%E4%BB%BB%E5%8A%A1%EF%BC%8C%E5%B9%B3%E8%A1%A1%E6%95%8F%E6%84%9F%E9%9A%90%E7%A7%81%E6%95%B0%E6%8D%AE%E4%BF%9D%E6%8A%A4%E4%B8%8E%E5%A4%8D%E6%9D%82%E6%8E%A8%E7%90%86%E5%90%9E%E5%90%90%E6%80%A7%E8%83%BD%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E7%AB%AF%E4%BA%91%E5%8D%8F%E5%90%8C%E5%90%91%E6%9C%AC%E5%9C%B0%E5%A4%A7%E5%8F%82%E6%95%B0%E6%B8%97%E9%80%8F%E6%BC%94%E8%BF%9B%EF%BC%8C%E4%B8%AA%E4%BA%BA%E9%9A%90%E7%A7%81%E9%9A%94%E7%A6%BB%E8%A6%81%E6%B1%82%E6%88%96%E5%80%92%E9%80%BC%E7%BB%88%E7%AB%AF%E8%8A%AF%E7%89%87%E5%8A%A0%E9%80%9F%E4%BC%98%E5%8C%96%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BC%82%E6%9E%84%E7%AE%97%E5%8A%9B%E9%85%8D%E6%AF%94%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fhuggingface.co%2Fpapers%2F2612.29160">分享</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-terminal">
+      <h2 class="section-head">📱 智能终端与竞品情报</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">任天堂新专利曝光：神经网络无损压缩技术应对卡带成本</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>美国专利商标局近日公布任天堂专利申请。该技术为游戏中的每个文件或数据块单独训练小型专用神经网络，逐个预测未来字节并记录偏差，解码器仅需根据已储存权重即可高保真重建数据，有望大幅缓解卡带物理成本压力。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">专用轻量权重替代通用算法压缩资产，为有限 ROM 介质承载高画质内容提供了全新工程解法。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.ithome.com/1/044/781.htm" target="_blank" rel="noopener noreferrer">IT之家 ↗</a><a class="share-link" href="dailybriefing://share?title=%E4%BB%BB%E5%A4%A9%E5%A0%82%E6%96%B0%E4%B8%93%E5%88%A9%E6%9B%9D%E5%85%89%EF%BC%9A%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E6%97%A0%E6%8D%9F%E5%8E%8B%E7%BC%A9%E6%8A%80%E6%9C%AF%E5%BA%94%E5%AF%B9%E5%8D%A1%E5%B8%A6%E6%88%90%E6%9C%AC&amp;text=%E7%BE%8E%E5%9B%BD%E4%B8%93%E5%88%A9%E5%95%86%E6%A0%87%E5%B1%80%E8%BF%91%E6%97%A5%E5%85%AC%E5%B8%83%E4%BB%BB%E5%A4%A9%E5%A0%82%E4%B8%93%E5%88%A9%E7%94%B3%E8%AF%B7%E3%80%82%E8%AF%A5%E6%8A%80%E6%9C%AF%E4%B8%BA%E6%B8%B8%E6%88%8F%E4%B8%AD%E7%9A%84%E6%AF%8F%E4%B8%AA%E6%96%87%E4%BB%B6%E6%88%96%E6%95%B0%E6%8D%AE%E5%9D%97%E5%8D%95%E7%8B%AC%E8%AE%AD%E7%BB%83%E5%B0%8F%E5%9E%8B%E4%B8%93%E7%94%A8%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%8C%E9%80%90%E4%B8%AA%E9%A2%84%E6%B5%8B%E6%9C%AA%E6%9D%A5%E5%AD%97%E8%8A%82%E5%B9%B6%E8%AE%B0%E5%BD%95%E5%81%8F%E5%B7%AE%EF%BC%8C%E8%A7%A3%E7%A0%81%E5%99%A8%E4%BB%85%E9%9C%80%E6%A0%B9%E6%8D%AE%E5%B7%B2%E5%82%A8%E5%AD%98%E6%9D%83%E9%87%8D%E5%8D%B3%E5%8F%AF%E9%AB%98%E4%BF%9D%E7%9C%9F%E9%87%8D%E5%BB%BA%E6%95%B0%E6%8D%AE%EF%BC%8C%E6%9C%89%E6%9C%9B%E5%A4%A7%E5%B9%85%E7%BC%93%E8%A7%A3%E5%8D%A1%E5%B8%A6%E7%89%A9%E7%90%86%E6%88%90%E6%9C%AC%E5%8E%8B%E5%8A%9B%E3%80%82%EF%BC%88%5B%E7%BB%88%E7%AB%AF%E5%8D%A1%E4%BD%8D%5D%20%E4%B8%93%E7%94%A8%E8%BD%BB%E9%87%8F%E6%9D%83%E9%87%8D%E6%9B%BF%E4%BB%A3%E9%80%9A%E7%94%A8%E7%AE%97%E6%B3%95%E5%8E%8B%E7%BC%A9%E8%B5%84%E4%BA%A7%EF%BC%8C%E4%B8%BA%E6%9C%89%E9%99%90%20ROM%20%E4%BB%8B%E8%B4%A8%E6%89%BF%E8%BD%BD%E9%AB%98%E7%94%BB%E8%B4%A8%E5%86%85%E5%AE%B9%E6%8F%90%E4%BE%9B%E4%BA%86%E5%85%A8%E6%96%B0%E5%B7%A5%E7%A8%8B%E8%A7%A3%E6%B3%95%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.ithome.com%2F1%2F044%2F781.htm">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">Omdia 预测 2027 年 7 英寸以上机型出货增长 37%</h3>
+      <div class="metric-pill">📊 出货量 2610 万部 · +37%</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>调研机构 Omdia 发布最新报告预测，2027 年 7 英寸及以上智能手机（多数为折叠屏）全球出货量预计增长 37%，达 2610 万部；该细分品类均价约 2,000 美元（约合 13,427 元人民币），市场总规模约 523 亿美元。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">高客单价大折叠成为存量红利区，高端硬件对多任务系统级交互的重构要求正迅速拉高。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.ithome.com/1/044/785.htm" target="_blank" rel="noopener noreferrer">IT之家 ↗</a><a class="share-link" href="dailybriefing://share?title=Omdia%20%E9%A2%84%E6%B5%8B%202027%20%E5%B9%B4%207%20%E8%8B%B1%E5%AF%B8%E4%BB%A5%E4%B8%8A%E6%9C%BA%E5%9E%8B%E5%87%BA%E8%B4%A7%E5%A2%9E%E9%95%BF%2037%25&amp;text=%E8%B0%83%E7%A0%94%E6%9C%BA%E6%9E%84%20Omdia%20%E5%8F%91%E5%B8%83%E6%9C%80%E6%96%B0%E6%8A%A5%E5%91%8A%E9%A2%84%E6%B5%8B%EF%BC%8C2027%20%E5%B9%B4%207%20%E8%8B%B1%E5%AF%B8%E5%8F%8A%E4%BB%A5%E4%B8%8A%E6%99%BA%E8%83%BD%E6%89%8B%E6%9C%BA%EF%BC%88%E5%A4%9A%E6%95%B0%E4%B8%BA%E6%8A%98%E5%8F%A0%E5%B1%8F%EF%BC%89%E5%85%A8%E7%90%83%E5%87%BA%E8%B4%A7%E9%87%8F%E9%A2%84%E8%AE%A1%E5%A2%9E%E9%95%BF%2037%25%EF%BC%8C%E8%BE%BE%202610%20%E4%B8%87%E9%83%A8%EF%BC%9B%E8%AF%A5%E7%BB%86%E5%88%86%E5%93%81%E7%B1%BB%E5%9D%87%E4%BB%B7%E7%BA%A6%202%2C000%20%E7%BE%8E%E5%85%83%EF%BC%88%E7%BA%A6%E5%90%88%2013%2C427%20%E5%85%83%E4%BA%BA%E6%B0%91%E5%B8%81%EF%BC%89%EF%BC%8C%E5%B8%82%E5%9C%BA%E6%80%BB%E8%A7%84%E6%A8%A1%E7%BA%A6%20523%20%E4%BA%BF%E7%BE%8E%E5%85%83%E3%80%82%EF%BC%88%5B%E7%BB%88%E7%AB%AF%E5%8D%A1%E4%BD%8D%5D%20%E9%AB%98%E5%AE%A2%E5%8D%95%E4%BB%B7%E5%A4%A7%E6%8A%98%E5%8F%A0%E6%88%90%E4%B8%BA%E5%AD%98%E9%87%8F%E7%BA%A2%E5%88%A9%E5%8C%BA%EF%BC%8C%E9%AB%98%E7%AB%AF%E7%A1%AC%E4%BB%B6%E5%AF%B9%E5%A4%9A%E4%BB%BB%E5%8A%A1%E7%B3%BB%E7%BB%9F%E7%BA%A7%E4%BA%A4%E4%BA%92%E7%9A%84%E9%87%8D%E6%9E%84%E8%A6%81%E6%B1%82%E6%AD%A3%E8%BF%85%E9%80%9F%E6%8B%89%E9%AB%98%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.ithome.com%2F1%2F044%2F785.htm">分享</a></div>
+    </article>
+      
+    <div class="insight-card">
+      <div class="insight-title">📱 竞品对标与 OS 规划启示</div>
+      <div class="insight-row">
+        <span class="insight-tag tag-action">竞品动作</span>
+        <span class="insight-body">竞品与硬件厂商正加速探索轻量专用神经网络在本地介质无损解压的应用，抢占大屏多任务生态。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-pain">海外痛点</span>
+        <span class="insight-body">海外超大屏设备面临高昂卡带与闪存物料溢价，且缺乏跨尺寸高能效自适应渲染的系统层底层支持。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-reuse">ColorOS 可复用</span>
+        <span class="insight-body">建议预研基于端侧小模型的本地存储冷热流式解压管线，针对大折叠优化高吞吐视效资源加载。</span>
+      </div>
+    </div>
+    </section>
+
+    <section class="section" id="sec-business">
+      <h2 class="section-head">🌐 科技商业与跨国合规</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">纳斯达克指数涨 1.92% 触发显著异动</h3>
+      <div class="metric-pill">📊 +1.92% · 24,888.18</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>行情数据显示，纳斯达克综合指数上一交易日收盘报 24,888.18 点，日内上涨 468.00 点，涨幅达 +1.92%，触发指数 ≥±1.5% 的显著异动阈值，带动海外科技与芯片供应链板块出现情绪共振。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">科技成长板块估值短暂反弹，但半导体估值分化仍将制约跨国硬件供应链的资本开支决策。</span>
+      </div>
+      <div class="src-row"><a class="share-link" href="dailybriefing://share?title=%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B%E6%8C%87%E6%95%B0%E6%B6%A8%201.92%25%20%E8%A7%A6%E5%8F%91%E6%98%BE%E8%91%97%E5%BC%82%E5%8A%A8&amp;text=%E8%A1%8C%E6%83%85%E6%95%B0%E6%8D%AE%E6%98%BE%E7%A4%BA%EF%BC%8C%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B%E7%BB%BC%E5%90%88%E6%8C%87%E6%95%B0%E4%B8%8A%E4%B8%80%E4%BA%A4%E6%98%93%E6%97%A5%E6%94%B6%E7%9B%98%E6%8A%A5%2024%2C888.18%20%E7%82%B9%EF%BC%8C%E6%97%A5%E5%86%85%E4%B8%8A%E6%B6%A8%20468.00%20%E7%82%B9%EF%BC%8C%E6%B6%A8%E5%B9%85%E8%BE%BE%20%2B1.92%25%EF%BC%8C%E8%A7%A6%E5%8F%91%E6%8C%87%E6%95%B0%20%E2%89%A5%C2%B11.5%25%20%E7%9A%84%E6%98%BE%E8%91%97%E5%BC%82%E5%8A%A8%E9%98%88%E5%80%BC%EF%BC%8C%E5%B8%A6%E5%8A%A8%E6%B5%B7%E5%A4%96%E7%A7%91%E6%8A%80%E4%B8%8E%E8%8A%AF%E7%89%87%E4%BE%9B%E5%BA%94%E9%93%BE%E6%9D%BF%E5%9D%97%E5%87%BA%E7%8E%B0%E6%83%85%E7%BB%AA%E5%85%B1%E6%8C%AF%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E7%A7%91%E6%8A%80%E6%88%90%E9%95%BF%E6%9D%BF%E5%9D%97%E4%BC%B0%E5%80%BC%E7%9F%AD%E6%9A%82%E5%8F%8D%E5%BC%B9%EF%BC%8C%E4%BD%86%E5%8D%8A%E5%AF%BC%E4%BD%93%E4%BC%B0%E5%80%BC%E5%88%86%E5%8C%96%E4%BB%8D%E5%B0%86%E5%88%B6%E7%BA%A6%E8%B7%A8%E5%9B%BD%E7%A1%AC%E4%BB%B6%E4%BE%9B%E5%BA%94%E9%93%BE%E7%9A%84%E8%B5%84%E6%9C%AC%E5%BC%80%E6%94%AF%E5%86%B3%E7%AD%96%E3%80%82%EF%BC%89">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">微软宣布关键服务混合密码迁移提前至 2027 年底</h3>
+      <div class="metric-pill">📊 迁移期限提前至 2027</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>微软官方安全博客宣布，将面向全球的关键产品与服务迁移至混合密码体系的目标节点从 2029 年提前至 2027 年底。该体系将经典算法与后量子密码（PQC）并用，旨在应对 AI 加速的密码破译分析风险。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">安全攻防窗口期被 AI 加速倒逼收紧，全球云服务基础设施进入抵御抗量子破译的前置改造期。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.ithome.com/1/044/787.htm" target="_blank" rel="noopener noreferrer">IT之家 ↗</a><a class="share-link" href="dailybriefing://share?title=%E5%BE%AE%E8%BD%AF%E5%AE%A3%E5%B8%83%E5%85%B3%E9%94%AE%E6%9C%8D%E5%8A%A1%E6%B7%B7%E5%90%88%E5%AF%86%E7%A0%81%E8%BF%81%E7%A7%BB%E6%8F%90%E5%89%8D%E8%87%B3%202027%20%E5%B9%B4%E5%BA%95&amp;text=%E5%BE%AE%E8%BD%AF%E5%AE%98%E6%96%B9%E5%AE%89%E5%85%A8%E5%8D%9A%E5%AE%A2%E5%AE%A3%E5%B8%83%EF%BC%8C%E5%B0%86%E9%9D%A2%E5%90%91%E5%85%A8%E7%90%83%E7%9A%84%E5%85%B3%E9%94%AE%E4%BA%A7%E5%93%81%E4%B8%8E%E6%9C%8D%E5%8A%A1%E8%BF%81%E7%A7%BB%E8%87%B3%E6%B7%B7%E5%90%88%E5%AF%86%E7%A0%81%E4%BD%93%E7%B3%BB%E7%9A%84%E7%9B%AE%E6%A0%87%E8%8A%82%E7%82%B9%E4%BB%8E%202029%20%E5%B9%B4%E6%8F%90%E5%89%8D%E8%87%B3%202027%20%E5%B9%B4%E5%BA%95%E3%80%82%E8%AF%A5%E4%BD%93%E7%B3%BB%E5%B0%86%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95%E4%B8%8E%E5%90%8E%E9%87%8F%E5%AD%90%E5%AF%86%E7%A0%81%EF%BC%88PQC%EF%BC%89%E5%B9%B6%E7%94%A8%EF%BC%8C%E6%97%A8%E5%9C%A8%E5%BA%94%E5%AF%B9%20AI%20%E5%8A%A0%E9%80%9F%E7%9A%84%E5%AF%86%E7%A0%81%E7%A0%B4%E8%AF%91%E5%88%86%E6%9E%90%E9%A3%8E%E9%99%A9%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E5%AE%89%E5%85%A8%E6%94%BB%E9%98%B2%E7%AA%97%E5%8F%A3%E6%9C%9F%E8%A2%AB%20AI%20%E5%8A%A0%E9%80%9F%E5%80%92%E9%80%BC%E6%94%B6%E7%B4%A7%EF%BC%8C%E5%85%A8%E7%90%83%E4%BA%91%E6%9C%8D%E5%8A%A1%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD%E8%BF%9B%E5%85%A5%E6%8A%B5%E5%BE%A1%E6%8A%97%E9%87%8F%E5%AD%90%E7%A0%B4%E8%AF%91%E7%9A%84%E5%89%8D%E7%BD%AE%E6%94%B9%E9%80%A0%E6%9C%9F%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.ithome.com%2F1%2F044%2F787.htm">分享</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-film">
+      <h2 class="section-head">🎬 影视与文娱工业全景</h2>
+      <div class="badge-row"><span class="film-badge" style="background:#DBEAFE;color:#1E40AF;">新片定档</span><span class="film-badge" style="background:#DCFCE7;color:#166534;">流媒体上线</span><span class="film-badge" style="background:#FEF3C7;color:#92400E;">影展颁奖</span></div>
+      
+    <article class="card">
+      
+      <h3 class="item-title">五月天巡演大电影《5525》定档 12 月 31 日</h3>
+      <div class="metric-pill">📊 定档 12月31日</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>电影《五月天5525大电影》今日正式宣布定档 2026 年 12 月 31 日公映，进军年末跨年档。影片依托乐队 25 周年巡演核心现场，主打视听重现与跨年仪式感。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">粉丝向演唱会电影锁定跨年社交情绪，高排片效率有望在元旦假期前夕迅速回收宣发成本。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://t.cj.sina.cn/articles/view/5625128192/m14f48a50003301kptp?oid=kc6%E3%80%9066.cyou%E3%80%91.hcmx&amp;vt=4&amp;from=ent" target="_blank" rel="noopener noreferrer">手机新浪网 ↗</a><a class="share-link" href="dailybriefing://share?title=%E4%BA%94%E6%9C%88%E5%A4%A9%E5%B7%A1%E6%BC%94%E5%A4%A7%E7%94%B5%E5%BD%B1%E3%80%8A5525%E3%80%8B%E5%AE%9A%E6%A1%A3%2012%20%E6%9C%88%2031%20%E6%97%A5&amp;text=%E7%94%B5%E5%BD%B1%E3%80%8A%E4%BA%94%E6%9C%88%E5%A4%A95525%E5%A4%A7%E7%94%B5%E5%BD%B1%E3%80%8B%E4%BB%8A%E6%97%A5%E6%AD%A3%E5%BC%8F%E5%AE%A3%E5%B8%83%E5%AE%9A%E6%A1%A3%202026%20%E5%B9%B4%2012%20%E6%9C%88%2031%20%E6%97%A5%E5%85%AC%E6%98%A0%EF%BC%8C%E8%BF%9B%E5%86%9B%E5%B9%B4%E6%9C%AB%E8%B7%A8%E5%B9%B4%E6%A1%A3%E3%80%82%E5%BD%B1%E7%89%87%E4%BE%9D%E6%89%98%E4%B9%90%E9%98%9F%2025%20%E5%91%A8%E5%B9%B4%E5%B7%A1%E6%BC%94%E6%A0%B8%E5%BF%83%E7%8E%B0%E5%9C%BA%EF%BC%8C%E4%B8%BB%E6%89%93%E8%A7%86%E5%90%AC%E9%87%8D%E7%8E%B0%E4%B8%8E%E8%B7%A8%E5%B9%B4%E4%BB%AA%E5%BC%8F%E6%84%9F%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E7%B2%89%E4%B8%9D%E5%90%91%E6%BC%94%E5%94%B1%E4%BC%9A%E7%94%B5%E5%BD%B1%E9%94%81%E5%AE%9A%E8%B7%A8%E5%B9%B4%E7%A4%BE%E4%BA%A4%E6%83%85%E7%BB%AA%EF%BC%8C%E9%AB%98%E6%8E%92%E7%89%87%E6%95%88%E7%8E%87%E6%9C%89%E6%9C%9B%E5%9C%A8%E5%85%83%E6%97%A6%E5%81%87%E6%9C%9F%E5%89%8D%E5%A4%95%E8%BF%85%E9%80%9F%E5%9B%9E%E6%94%B6%E5%AE%A3%E5%8F%91%E6%88%90%E6%9C%AC%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Ft.cj.sina.cn%2Farticles%2Fview%2F5625128192%2Fm14f48a50003301kptp%3Foid%3Dkc6%25E3%2580%259066.cyou%25E3%2580%2591.hcmx%26vt%3D4%26from%3Dent">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">公路喜剧《像风一样自由》定档 12 月 23 日腾讯视频</h3>
+      <div class="metric-pill">📊 12月23日 腾讯视频上线</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>由范逸臣、屈菁菁主演的公路喜剧电影《像风一样自由》宣布定档 12 月 23 日在腾讯视频及极光 TV 全网首播上线。影片讲述女主在婚礼前夕奔赴云南，从翁丁古寨到梅里雪山展开乌龙喜剧旅程。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">院线转网播缩短了轻量类型片的资金周转，结合地方风貌文旅的轻松叙事更易撬动移动端流量。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.sina.cn/news/detail/5377777987225192.html" target="_blank" rel="noopener noreferrer">手机新浪网 ↗</a><a class="share-link" href="dailybriefing://share?title=%E5%85%AC%E8%B7%AF%E5%96%9C%E5%89%A7%E3%80%8A%E5%83%8F%E9%A3%8E%E4%B8%80%E6%A0%B7%E8%87%AA%E7%94%B1%E3%80%8B%E5%AE%9A%E6%A1%A3%2012%20%E6%9C%88%2023%20%E6%97%A5%E8%85%BE%E8%AE%AF%E8%A7%86%E9%A2%91&amp;text=%E7%94%B1%E8%8C%83%E9%80%B8%E8%87%A3%E3%80%81%E5%B1%88%E8%8F%81%E8%8F%81%E4%B8%BB%E6%BC%94%E7%9A%84%E5%85%AC%E8%B7%AF%E5%96%9C%E5%89%A7%E7%94%B5%E5%BD%B1%E3%80%8A%E5%83%8F%E9%A3%8E%E4%B8%80%E6%A0%B7%E8%87%AA%E7%94%B1%E3%80%8B%E5%AE%A3%E5%B8%83%E5%AE%9A%E6%A1%A3%2012%20%E6%9C%88%2023%20%E6%97%A5%E5%9C%A8%E8%85%BE%E8%AE%AF%E8%A7%86%E9%A2%91%E5%8F%8A%E6%9E%81%E5%85%89%20TV%20%E5%85%A8%E7%BD%91%E9%A6%96%E6%92%AD%E4%B8%8A%E7%BA%BF%E3%80%82%E5%BD%B1%E7%89%87%E8%AE%B2%E8%BF%B0%E5%A5%B3%E4%B8%BB%E5%9C%A8%E5%A9%9A%E7%A4%BC%E5%89%8D%E5%A4%95%E5%A5%94%E8%B5%B4%E4%BA%91%E5%8D%97%EF%BC%8C%E4%BB%8E%E7%BF%81%E4%B8%81%E5%8F%A4%E5%AF%A8%E5%88%B0%E6%A2%85%E9%87%8C%E9%9B%AA%E5%B1%B1%E5%B1%95%E5%BC%80%E4%B9%8C%E9%BE%99%E5%96%9C%E5%89%A7%E6%97%85%E7%A8%8B%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E9%99%A2%E7%BA%BF%E8%BD%AC%E7%BD%91%E6%92%AD%E7%BC%A9%E7%9F%AD%E4%BA%86%E8%BD%BB%E9%87%8F%E7%B1%BB%E5%9E%8B%E7%89%87%E7%9A%84%E8%B5%84%E9%87%91%E5%91%A8%E8%BD%AC%EF%BC%8C%E7%BB%93%E5%90%88%E5%9C%B0%E6%96%B9%E9%A3%8E%E8%B2%8C%E6%96%87%E6%97%85%E7%9A%84%E8%BD%BB%E6%9D%BE%E5%8F%99%E4%BA%8B%E6%9B%B4%E6%98%93%E6%92%AC%E5%8A%A8%E7%A7%BB%E5%8A%A8%E7%AB%AF%E6%B5%81%E9%87%8F%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.sina.cn%2Fnews%2Fdetail%2F5377777987225192.html">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">丹尼斯·维伦纽瓦表示《沙丘3》全片未使用生成式 AI</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>导演丹尼斯·维伦纽瓦在接受《洛杉矶时报》采访时明确表示，其正在推进的科幻大片《沙丘3》（Dune: Part Three）全片没有使用 AI 技术。同时他补充称，只要 AI 是人类创意的延伸，自己并不会评判其他使用该技术的导演。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">头部作者级导演仍坚持传统实拍与手工视效边界，在工业化高渗透下维持了严苛的电影美学信条。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-1236980286/" target="_blank" rel="noopener noreferrer">Variety ↗</a><a class="share-link" href="dailybriefing://share?title=%E4%B8%B9%E5%B0%BC%E6%96%AF%C2%B7%E7%BB%B4%E4%BC%A6%E7%BA%BD%E7%93%A6%E8%A1%A8%E7%A4%BA%E3%80%8A%E6%B2%99%E4%B8%983%E3%80%8B%E5%85%A8%E7%89%87%E6%9C%AA%E4%BD%BF%E7%94%A8%E7%94%9F%E6%88%90%E5%BC%8F%20AI&amp;text=%E5%AF%BC%E6%BC%94%E4%B8%B9%E5%B0%BC%E6%96%AF%C2%B7%E7%BB%B4%E4%BC%A6%E7%BA%BD%E7%93%A6%E5%9C%A8%E6%8E%A5%E5%8F%97%E3%80%8A%E6%B4%9B%E6%9D%89%E7%9F%B6%E6%97%B6%E6%8A%A5%E3%80%8B%E9%87%87%E8%AE%BF%E6%97%B6%E6%98%8E%E7%A1%AE%E8%A1%A8%E7%A4%BA%EF%BC%8C%E5%85%B6%E6%AD%A3%E5%9C%A8%E6%8E%A8%E8%BF%9B%E7%9A%84%E7%A7%91%E5%B9%BB%E5%A4%A7%E7%89%87%E3%80%8A%E6%B2%99%E4%B8%983%E3%80%8B%EF%BC%88Dune%3A%20Part%20Three%EF%BC%89%E5%85%A8%E7%89%87%E6%B2%A1%E6%9C%89%E4%BD%BF%E7%94%A8%20AI%20%E6%8A%80%E6%9C%AF%E3%80%82%E5%90%8C%E6%97%B6%E4%BB%96%E8%A1%A5%E5%85%85%E7%A7%B0%EF%BC%8C%E5%8F%AA%E8%A6%81%20AI%20%E6%98%AF%E4%BA%BA%E7%B1%BB%E5%88%9B%E6%84%8F%E7%9A%84%E5%BB%B6%E4%BC%B8%EF%BC%8C%E8%87%AA%E5%B7%B1%E5%B9%B6%E4%B8%8D%E4%BC%9A%E8%AF%84%E5%88%A4%E5%85%B6%E4%BB%96%E4%BD%BF%E7%94%A8%E8%AF%A5%E6%8A%80%E6%9C%AF%E7%9A%84%E5%AF%BC%E6%BC%94%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E5%A4%B4%E9%83%A8%E4%BD%9C%E8%80%85%E7%BA%A7%E5%AF%BC%E6%BC%94%E4%BB%8D%E5%9D%9A%E6%8C%81%E4%BC%A0%E7%BB%9F%E5%AE%9E%E6%8B%8D%E4%B8%8E%E6%89%8B%E5%B7%A5%E8%A7%86%E6%95%88%E8%BE%B9%E7%95%8C%EF%BC%8C%E5%9C%A8%E5%B7%A5%E4%B8%9A%E5%8C%96%E9%AB%98%E6%B8%97%E9%80%8F%E4%B8%8B%E7%BB%B4%E6%8C%81%E4%BA%86%E4%B8%A5%E8%8B%9B%E7%9A%84%E7%94%B5%E5%BD%B1%E7%BE%8E%E5%AD%A6%E4%BF%A1%E6%9D%A1%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fvariety.com%2F2026%2Ffilm%2Fnews%2Fdenis-villeneuve-dune-3-uses-no-ai-1236980286%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">2026 费城影评人协会奖揭晓</h3>
+      <div class="metric-pill">📊 PFCC 最佳影片</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>费城影评人协会（PFCC）今日公布 2026 年度评奖结果。《YOU CAN SEE EVERYTHING》斩获年度最佳影片大奖，为 2026–2027 年北美颁奖季影评人风向标再添关键赛果。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF9C3;color:#A16207;">[颁奖影展]</span>
+        <span class="lens-text">区域影评人协会偏好独立作者气质作品，风向积累或为小体量独立电影冲刺学院提名创造声量。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://nextbestpicture.com/the-2026-philadelphia-film-critics-circle-pfcc-winners/" target="_blank" rel="noopener noreferrer">Next Best Picture ↗</a><a class="share-link" href="dailybriefing://share?title=2026%20%E8%B4%B9%E5%9F%8E%E5%BD%B1%E8%AF%84%E4%BA%BA%E5%8D%8F%E4%BC%9A%E5%A5%96%E6%8F%AD%E6%99%93&amp;text=%E8%B4%B9%E5%9F%8E%E5%BD%B1%E8%AF%84%E4%BA%BA%E5%8D%8F%E4%BC%9A%EF%BC%88PFCC%EF%BC%89%E4%BB%8A%E6%97%A5%E5%85%AC%E5%B8%83%202026%20%E5%B9%B4%E5%BA%A6%E8%AF%84%E5%A5%96%E7%BB%93%E6%9E%9C%E3%80%82%E3%80%8AYOU%20CAN%20SEE%20EVERYTHING%E3%80%8B%E6%96%A9%E8%8E%B7%E5%B9%B4%E5%BA%A6%E6%9C%80%E4%BD%B3%E5%BD%B1%E7%89%87%E5%A4%A7%E5%A5%96%EF%BC%8C%E4%B8%BA%202026%E2%80%932027%20%E5%B9%B4%E5%8C%97%E7%BE%8E%E9%A2%81%E5%A5%96%E5%AD%A3%E5%BD%B1%E8%AF%84%E4%BA%BA%E9%A3%8E%E5%90%91%E6%A0%87%E5%86%8D%E6%B7%BB%E5%85%B3%E9%94%AE%E8%B5%9B%E6%9E%9C%E3%80%82%EF%BC%88%5B%E9%A2%81%E5%A5%96%E5%BD%B1%E5%B1%95%5D%20%E5%8C%BA%E5%9F%9F%E5%BD%B1%E8%AF%84%E4%BA%BA%E5%8D%8F%E4%BC%9A%E5%81%8F%E5%A5%BD%E7%8B%AC%E7%AB%8B%E4%BD%9C%E8%80%85%E6%B0%94%E8%B4%A8%E4%BD%9C%E5%93%81%EF%BC%8C%E9%A3%8E%E5%90%91%E7%A7%AF%E7%B4%AF%E6%88%96%E4%B8%BA%E5%B0%8F%E4%BD%93%E9%87%8F%E7%8B%AC%E7%AB%8B%E7%94%B5%E5%BD%B1%E5%86%B2%E5%88%BA%E5%AD%A6%E9%99%A2%E6%8F%90%E5%90%8D%E5%88%9B%E9%80%A0%E5%A3%B0%E9%87%8F%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fnextbestpicture.com%2Fthe-2026-philadelphia-film-critics-circle-pfcc-winners%2F">分享</a></div>
+    </article>
+      
+    <div class="card bar-card">
+      <div class="bar-header">
+        <span class="bar-title">豆瓣热映口碑 Top5</span>
+        <span class="bar-source">豆瓣正在热映 · 按评价人数</span>
+      </div>
+      <table class="bar-table" cellspacing="0" cellpadding="0">
+        <tbody>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">奥德赛</div>
+            <div class="bar-sub">618,410 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:86%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">8.6分</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">痴迷</div>
+            <div class="bar-sub">319,630 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:76%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">7.6分</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">生化危机：爆发夜</div>
+            <div class="bar-sub">277,230 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:73%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">7.3分</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">复仇者联盟5</div>
+            <div class="bar-sub">169,626 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:58%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">5.8分</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">泥面人</div>
+            <div class="bar-sub">120,870 人评价</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:75%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">7.5分</td>
+        </tr></tbody>
+      </table>
+    </div>
+    </section>
+
+    <footer class="footer">
+      期号 2026-12-20-evening · 2.2 移动端精排 · 多源实抓（24 个信源） 实抓 131 条
+    </footer>
+  </div>
+</body>
+</html>

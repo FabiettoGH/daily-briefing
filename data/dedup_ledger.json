@@ -180,6 +180,18 @@
         "克里斯托弗·诺兰执导全新电影《The Odyssey》首支预告片发布",
         "漫威新片《Avengers: Doomsday》北美首日开画斩获 1.8 亿美元票房"
       ]
+    },
+    {
+      "id": "2026-12-20-evening",
+      "date": "2026-12-20",
+      "edition_key": "evening",
+      "topics": [
+        "Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜",
+        "HF 论文 ARC-AGI-3D 提出空间抽象目标基准与 ESPA 端侧助理架构",
+        "优必选发布 Thinker-RSI 人形机器人全身控制自进化框架",
+        "任天堂公布神经网络无损压缩专利以降低存储介质成本",
+        "Omdia 预测 2027 年 7 英寸以上机型出货增长 37%"
+      ]
     }
   ]
 }
