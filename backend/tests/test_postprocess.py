@@ -1,4 +1,4 @@
-from backend.feeds import build_box_office_comparison, build_douban_comparison, _money
+from backend.feeds import build_box_office_comparison, _money
 from backend.generator import build_mock_briefing
 from backend.market import parse_quotes
 from backend.postprocess import apply_postprocess, context_urls, find_unsupported_numbers
@@ -31,20 +31,38 @@ def test_box_office_comparison_is_deterministic():
     assert _money(1_430_000) == "$1.43M"
 
 
-def test_douban_comparison_scales_scores():
-    rows = [{"title": f"片{i}", "score": 8.0 + i / 10, "votes": 1000 * i} for i in range(1, 5)]
-    comp = build_douban_comparison(rows)
-    assert comp["rows"][0]["percent"] == 81 and comp["rows"][0]["metric_text"] == "8.1分"
+def test_postprocess_replaces_tables_and_drops_unlisted_sources():
+    from backend.renderer import render_briefing_html
 
-
-def test_postprocess_replaces_table_and_drops_unlisted_sources():
     content = build_mock_briefing("morning", "2026-12-14")
     context = "- 示例 <https://www.anthropic.com/news>\n"
     comp = build_box_office_comparison("Daily Domestic Box Office Sunday, December 13, 2026", _rows())
-    out = apply_postprocess(content, context, {"comparison": comp})
+    ai_comp = {
+        "title": "每周 AI 开源飙升榜 Top3",
+        "source": "GitHub Trending · 周日汇总",
+        "rows": [
+            {"name": "claude-code", "metric_text": "+1,200★", "percent": 100, "sub_note": "总 25,000★"},
+            {"name": "agent-kit", "metric_text": "+600★", "percent": 50, "sub_note": "总 4,500★"},
+            {"name": "tiny-rag", "metric_text": "+300★", "percent": 25, "sub_note": "总 1,100★"},
+        ],
+    }
+    out = apply_postprocess(content, context, {"comparison": comp, "ai_comparison": ai_comp})
     assert out.film_section.comparison_rows[0].name == "Film A"
+    assert out.ai_section.comparison_title == "每周 AI 开源飙升榜 Top3"
+    assert out.ai_section.comparison_rows[0].name == "claude-code"
     urls = {s.url for it in [out.ai_section.headline] for s in it.sources}
     assert urls == {"https://www.anthropic.com/news"}  # artificialanalysis.ai was not in context
+
+    html = render_briefing_html(
+        out,
+        issue_id="2026-12-20-evening",
+        edition_key="evening",
+        date_str="2026-12-20",
+        updated_at="2026-12-20T18:30:00+08:00",
+    )
+    ai_chunk = html.split('id="sec-ai"', 1)[1].split('id="sec-terminal"', 1)[0]
+    assert "每周 AI 开源飙升榜 Top3" in ai_chunk
+    assert "claude-code" in ai_chunk
 
 
 def test_unsupported_numbers_flagged():
@@ -104,16 +122,23 @@ def test_weekend_comparison_and_optional_empty_table():
     assert 'class="card bar-card"' not in html
 
 
-def test_hydrogen_thinking_config_and_three_tier_fallback(tmp_path) -> None:
+def test_helium_thinking_config_and_four_tier_fallback(tmp_path) -> None:
     from types import SimpleNamespace
     from unittest.mock import patch
 
     from google.genai import types
 
-    from backend.config import Settings, build_generate_config, text_model_fallback_chain
+    from backend.config import DEFAULT_GEMINI_MODEL, Settings, build_generate_config, text_model_fallback_chain
     from backend.generator import generate_briefing
     from backend.postprocess import verify_briefing
 
+    assert DEFAULT_GEMINI_MODEL == "gemini-helium"
+    assert text_model_fallback_chain("gemini-helium") == [
+        "gemini-helium",
+        "gemini-4-hydrogen",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+    ]
     assert text_model_fallback_chain("gemini-4-hydrogen") == [
         "gemini-4-hydrogen",
         "gemini-3.8-flash",
@@ -124,15 +149,33 @@ def test_hydrogen_thinking_config_and_three_tier_fallback(tmp_path) -> None:
         "gemini-3.5-flash-lite",
     ]
 
-    h_cfg = build_generate_config(
-        "gemini-4-hydrogen",
+    he_cfg = build_generate_config(
+        "gemini-helium",
         system_instruction="sys",
         thinking_level="XHIGH",
         temperature=0.35,
         response_mime_type="application/json",
     )
-    assert h_cfg.thinking_config.thinking_level == types.ThinkingLevel.XHIGH
-    assert h_cfg.temperature is None
+    assert he_cfg.thinking_config.thinking_level == types.ThinkingLevel.XHIGH
+    assert he_cfg.temperature is None
+
+    he_min_cfg = build_generate_config(
+        "gemini-helium",
+        system_instruction="sys",
+        thinking_level="MINIMAL",
+        temperature=0.35,
+    )
+    assert he_min_cfg.thinking_config.thinking_level == types.ThinkingLevel.MINIMAL
+    assert he_min_cfg.temperature is None
+
+    h_min_cfg = build_generate_config(
+        "gemini-4-hydrogen",
+        system_instruction="sys",
+        thinking_level="MINIMAL",
+        temperature=0.35,
+    )
+    assert h_min_cfg.thinking_config.thinking_level == types.ThinkingLevel.LOW
+    assert h_min_cfg.temperature is None
 
     f_cfg = build_generate_config(
         "gemini-3.8-flash",
@@ -161,7 +204,7 @@ def test_hydrogen_thinking_config_and_three_tier_fallback(tmp_path) -> None:
         def generate_content(self, *, model: str, contents: str, config: object):
             lvl = getattr(getattr(config, "thinking_config", None), "thinking_level", None)
             calls.append((model, lvl))
-            if len(calls) <= 2:
+            if len(calls) <= 3:
                 raise RuntimeError("429 RESOURCE_EXHAUSTED")
             return SimpleNamespace(text=verify_json if "草稿 JSON" in contents else gen_json, candidates=[])
 
@@ -173,7 +216,7 @@ def test_hydrogen_thinking_config_and_three_tier_fallback(tmp_path) -> None:
         archive_dir=cfg.archive_dir,
         dedup_ledger_path=cfg.dedup_ledger_path,
         gemini_api_key="test-key",
-        gemini_model="gemini-4-hydrogen",
+        gemini_model="gemini-helium",
         enable_google_search=False,
         site_base_url="https://example.com/",
     )
@@ -186,6 +229,7 @@ def test_hydrogen_thinking_config_and_three_tier_fallback(tmp_path) -> None:
         generated = generate_briefing(cfg, "evening", "2026-12-14", "context", "dedup")
         assert generated.ai_section.headline.title == sample.ai_section.headline.title
         assert calls == [
+            ("gemini-helium", types.ThinkingLevel.XHIGH),
             ("gemini-4-hydrogen", types.ThinkingLevel.XHIGH),
             ("gemini-3.8-flash", types.ThinkingLevel.HIGH),
             ("gemini-3.5-flash-lite", None),
@@ -194,6 +238,7 @@ def test_hydrogen_thinking_config_and_three_tier_fallback(tmp_path) -> None:
         calls.clear()
         verified = verify_briefing(cfg, sample, "context")
         assert verified.ai_section.headline.title == sample.ai_section.headline.title
-        assert calls[0] == ("gemini-4-hydrogen", types.ThinkingLevel.XHIGH)
-        assert calls[1] == ("gemini-3.8-flash", types.ThinkingLevel.HIGH)
-        assert calls[2] == ("gemini-3.5-flash-lite", None)
+        assert calls[0] == ("gemini-helium", types.ThinkingLevel.XHIGH)
+        assert calls[1] == ("gemini-4-hydrogen", types.ThinkingLevel.XHIGH)
+        assert calls[2] == ("gemini-3.8-flash", types.ThinkingLevel.HIGH)
+        assert calls[3] == ("gemini-3.5-flash-lite", None)

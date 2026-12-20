@@ -81,7 +81,7 @@ def build_podcast_script_system(edition_key: EditionKey, host_name: str) -> str:
 2. 【明确剔除 ColorOS 启示】输入里已刻意移除「竞品对标与 OS 规划启示」，你在整段口播里**绝对不要**提及 ColorOS、OPPO 规划启示或内部系统对标建议，智能终端板块只讲新闻事实与产品层面的公开判断。
 3. 【精讲版体量与结构】总字数严格控制在 **1,550～1,950 个中文口语字符**（约 5.5～6.5 分钟口播时长，**严禁超过 2,100 字符**），按以下结构精炼串讲：
    - **开场（自然报出主播名并直入正文）**：一句简短自然问候（早安 / 早上好 / 晚上好）+ 报北京日期 + **自然报出你的主播名字「我是 {clean_host}」** 后**立即直接进入第一板块正文**（例如：「{greeting_example}」），**严禁在开头再花时间做「核心数字看板」「焦点速览」「本期导览」等前情提要**；
-   - **AI 前沿与开发者生态**：逐条精讲头条与其余资讯，每条用 2～3 句话讲清核心事实、量化数据与 `lens_analysis` 产业判断；
+   - **AI 前沿与开发者生态**：逐条精讲头条与其余资讯，每条用 2～3 句话讲清核心事实、量化数据与 `lens_analysis` 产业判断；仅当 `ai_section.comparison_rows` 非空时（每周日汇总）用口语简短串联 Top 3，为空则跳过；
    - **智能终端与竞品动态**：精讲终端条目与行业影响；
    - **科技商业与市场行情**：只讲本期实际收录的商业、芯片、监管动向，若本期包含显著股市异动则清晰念出涨跌幅与日期，无股市内容时自然略过切勿硬凑；
    - **影视与文娱全景**：精讲受关注新片预告、重磅电影上线流媒体（平台与日期）、片厂/主创动态、电影节与颁奖/十佳榜单或重要口碑/周末票房汇总；仅当 `comparison_rows` 非空时用口语串联 Top 3，若为空则自然跳过；
@@ -138,6 +138,9 @@ def build_script_source_payload(
         "ai_section": {
             "headline": _serialize_item(content.ai_section.headline),
             "items": [_serialize_item(it) for it in content.ai_section.items],
+            "comparison_title": content.ai_section.comparison_title,
+            "comparison_source": content.ai_section.comparison_source,
+            "comparison_rows": [r.model_dump() for r in content.ai_section.comparison_rows],
         },
         "terminal_section": {
             "items": [_serialize_item(it) for it in content.terminal_section.items],
@@ -684,6 +687,11 @@ def synthesize_fish_audio_wav_with_timings(
         "model": settings.fish_audio_model,
     }
 
+    from backend.pronunciation import apply_pronunciation_for_fish_tts, load_pronunciation_entries
+
+    pron_entries = load_pronunciation_entries(settings.repo_root)
+    fish_full_text = apply_pronunciation_for_fish_tts(cleaned, pron_entries)
+
     # Primary path: single full-script request to preserve unbroken acoustic context
     logger.info(
         "Synthesizing Fish Audio TTS full script (%d chars, model=%s, voice=%s, latency=normal, temp=%.2f)...",
@@ -696,7 +704,7 @@ def synthesize_fish_audio_wav_with_timings(
         full_wav, full_dur = _request_fish_audio_segment(
             headers=headers,
             voice_id=settings.fish_audio_voice_id,
-            text=cleaned,
+            text=fish_full_text,
             timeout=240.0,
             max_attempts=2,
         )
@@ -729,7 +737,7 @@ def synthesize_fish_audio_wav_with_timings(
         chunk_wav, chunk_dur = _request_fish_audio_segment(
             headers=headers,
             voice_id=settings.fish_audio_voice_id,
-            text=chunk,
+            text=apply_pronunciation_for_fish_tts(chunk, pron_entries),
             timeout=120.0,
             max_attempts=2,
         )
@@ -787,6 +795,10 @@ def _synthesize_gemini_tts_wav_with_timings(
     if FALLBACK_PREBUILT_VOICE not in voices:
         voices.append(FALLBACK_PREBUILT_VOICE)
 
+    from backend.pronunciation import apply_pronunciation_for_gemini_tts, auto_enrich_pronunciation_dict
+
+    pron_entries = auto_enrich_pronunciation_dict(settings, script_text)
+
     wav_segments: list[bytes] = []
     chunk_durations: list[float] = []
     active_model_idx = 0
@@ -794,6 +806,7 @@ def _synthesize_gemini_tts_wav_with_timings(
     outlier_retries_used = 0
 
     for idx, chunk in enumerate(chunks, start=1):
+        tts_chunk = apply_pronunciation_for_gemini_tts(chunk, pron_entries)
         logger.info(
             "Synthesizing TTS chunk %d/%d (%d chars, model=%s, voice=%s)...",
             idx,
@@ -818,7 +831,7 @@ def _synthesize_gemini_tts_wav_with_timings(
                         "content": [
                             {
                                 "type": "text",
-                                "text": chunk,
+                                "text": tts_chunk,
                                 "annotations": [{"type": "speech_metadata", "style": style}],
                             }
                         ],

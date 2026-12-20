@@ -140,6 +140,14 @@ class AiSection(BaseModel):
 
     headline: LensItem = Field(..., description="🌟 AI 头条主卡")
     items: list[LensItem] = Field(..., min_length=2, max_length=3, description="其余 2-3 条 AI 资讯")
+    comparison_title: str = Field(default="", max_length=40)
+    comparison_source: str = Field(default="", max_length=48)
+    comparison_rows: list["FilmBarRow"] = Field(default_factory=list, max_length=6)
+
+    @field_validator("comparison_title", "comparison_source", mode="before")
+    @classmethod
+    def _clean_ai_meta(cls, v: object) -> str:
+        return _clean_text(str(v or ""))
 
 
 class ColorOsInsight(BaseModel):

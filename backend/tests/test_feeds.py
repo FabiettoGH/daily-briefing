@@ -3,10 +3,10 @@ from datetime import datetime, timezone
 from backend.feeds import (
     FeedItem,
     SourceSpec,
+    build_ai_trending_comparison,
     build_source_plan,
     format_items,
     google_news_url,
-    parse_douban_nowplaying,
     parse_feed,
     parse_github_trending,
     parse_hf_trending_models,
@@ -32,11 +32,6 @@ TRENDING = """<html><body>
 <span class="float-sm-right">321 stars today</span></article>
 <article class="Box-row"><h2><a href="/x/hentai-park">x / hentai-park</a></h2><p>adult</p></article>
 </body></html>"""
-
-DOUBAN = """<div id="nowplaying"><ul>
-<li class="list-item" data-title="好片" data-score="8.5" data-votecount="90000" data-subject="123" data-region="美国" data-duration="120分钟"></li>
-<li class="list-item" data-title="冷门" data-score="0" data-votecount="10" data-subject="124"></li>
-</ul></div>"""
 
 
 def test_parse_feed_rss_filters_stale_and_cleans_html():
@@ -65,10 +60,36 @@ def test_parse_github_trending_and_hf_models():
     assert parse_hf_trending_models("not json") == []
 
 
-def test_parse_douban_nowplaying_skips_unrated():
-    items = parse_douban_nowplaying(DOUBAN)
-    assert [i.title for i in items] == ["好片"]
-    assert "8.5" in items[0].summary
+def test_build_ai_trending_comparison_github_and_hf_fallback():
+    gh_items = [
+        FeedItem("a/alpha", "https://github.com/a/alpha", "GH", summary="语言 Python | 总 Stars 12,345 | 今日 +500 Stars"),
+        FeedItem("b/beta", "https://github.com/b/beta", "GH", summary="语言 TypeScript | 总 Stars 8,200 | 今日 +250 Stars"),
+        FeedItem("c/gamma", "https://github.com/c/gamma", "GH", summary="语言 Rust | 总 Stars 1,500 | 今日 +100 Stars"),
+        FeedItem("x/hentai-bad", "https://github.com/x/hentai-bad", "GH", summary="今日 +999 Stars"),
+    ]
+    comp = build_ai_trending_comparison(gh_items, [])
+    assert comp is not None
+    assert comp["title"] == "每周 AI 开源飙升榜 Top3"
+    assert comp["source"] == "GitHub Trending · 周日汇总"
+    assert [r["name"] for r in comp["rows"]] == ["alpha", "beta", "gamma"]
+    assert comp["rows"][0]["percent"] == 100
+    assert comp["rows"][0]["metric_text"] == "+500★"
+    assert comp["rows"][0]["sub_note"] == "总 12,345★"
+    assert comp["rows"][1]["percent"] == 50
+
+    hf_items = [
+        FeedItem("org/model-a", "https://huggingface.co/org/model-a", "HF", summary="任务 text-generation | Likes 1000"),
+        FeedItem("org/model-b", "https://huggingface.co/org/model-b", "HF", summary="任务 image-to-video | Likes 500"),
+        FeedItem("org/model-c", "https://huggingface.co/org/model-c", "HF", summary="Likes 200"),
+    ]
+    hf_comp = build_ai_trending_comparison([], hf_items)
+    assert hf_comp is not None
+    assert hf_comp["source"] == "Hugging Face Trending · 周日汇总"
+    assert hf_comp["rows"][0]["metric_text"] == "1,000赞"
+    assert hf_comp["rows"][0]["sub_note"] == "text-generation"
+    assert hf_comp["rows"][1]["percent"] == 50
+
+    assert build_ai_trending_comparison([], hf_items[:2]) is None
 
 
 def test_format_items_drops_nsfw_and_counts():
@@ -86,10 +107,15 @@ def test_source_plans_have_all_sections_awards_and_weekend_box_office():
         plan = build_source_plan(ed, reference_date=tuesday)
         sections = {s.section for s in plan}
         assert sections == {"AI", "终端", "商业", "影视"}
+        all_names = " ".join(s.name for s in plan)
+        assert "豆瓣" not in all_names
+        assert all("douban.com" not in s.url for s in plan)
         film_names = " ".join(s.name for s in plan if s.section == "影视")
         assert "颁奖" in film_names
         assert "流媒体" in film_names
+        assert "流媒体/数字版新上线(英文)" in film_names
         assert "预告" in film_names
+        assert "首波口碑" in film_names
         biz_names = " ".join(s.name for s in plan if s.section == "商业")
         assert "收盘" not in biz_names
 

@@ -217,7 +217,7 @@ def apply_postprocess(content: BriefingContent, context: str, extras: dict | Non
     extras = extras or {}
     allowed = context_urls(context)
 
-    # 1. Deterministic comparison table (real data beats model-written numbers)
+    # 1. Deterministic comparison tables (real data beats model-written numbers)
     comparison = extras.get("comparison")
     if comparison:
         from backend.models import FilmBarRow
@@ -226,6 +226,15 @@ def apply_postprocess(content: BriefingContent, context: str, extras: dict | Non
         content.film_section.comparison_source = comparison["source"]
         content.film_section.comparison_rows = [FilmBarRow.model_validate(r) for r in comparison["rows"]]
         logger.info("Comparison table replaced with hard data: %s", comparison["title"])
+
+    ai_comparison = extras.get("ai_comparison")
+    if ai_comparison:
+        from backend.models import FilmBarRow
+
+        content.ai_section.comparison_title = ai_comparison["title"]
+        content.ai_section.comparison_source = ai_comparison["source"]
+        content.ai_section.comparison_rows = [FilmBarRow.model_validate(r) for r in ai_comparison["rows"]]
+        logger.info("AI trending chart replaced with hard data: %s", ai_comparison["title"])
 
     # 2. Source whitelist + real URLs
     dropped = resolved = 0

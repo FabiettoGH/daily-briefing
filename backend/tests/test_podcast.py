@@ -403,5 +403,48 @@ def test_morning_and_evening_editions_both_use_gemini_tts(tmp_path: Path) -> Non
     assert called_urls == [INTERACTIONS_URL, INTERACTIONS_URL]
 
 
+def test_tts_injects_pronunciation_without_mutating_chunks(tmp_path: Path) -> None:
+    from backend.podcast import synthesize_fish_audio_wav_with_timings, synthesize_tts_wav_with_timings
 
+    cfg = Settings(
+        repo_root=tmp_path,
+        data_dir=tmp_path / "data",
+        public_dir=tmp_path / "public",
+        archive_dir=tmp_path / "public" / "archive",
+        dedup_ledger_path=tmp_path / "data" / "dedup_ledger.json",
+        gemini_api_key="gemini-key",
+        gemini_model="gemini-helium",
+        enable_google_search=False,
+        site_base_url="https://example.com/",
+        fish_audio_api_key="fish-test-key",
+    )
+    sample_wav = _make_sine_wav(0.4)
+    sample_b64 = base64.b64encode(sample_wav).decode("ascii")
+    captured_gemini_texts: list[str] = []
+    captured_fish_texts: list[str] = []
 
+    def fake_gemini_post(url: str, *, headers: dict, json: dict, timeout: float):  # noqa: A002
+        captured_gemini_texts.append(json["input"][0]["content"][0]["text"])
+        return httpx.Response(200, json={"output_audio": {"data": sample_b64}})
+
+    def fake_fish_segment(*, headers: dict, voice_id: str, text: str, timeout: float, max_attempts: int = 2):
+        captured_fish_texts.append(text)
+        return sample_wav, 0.4
+
+    script = "今天重点聊 Claude 和维伦纽瓦的新动向。"
+    with patch("backend.podcast.httpx.post", side_effect=fake_gemini_post):
+        _, chunks, _ = synthesize_tts_wav_with_timings(cfg, script)
+
+    assert len(captured_gemini_texts) == 1
+    assert "/klɔːd/" in captured_gemini_texts[0]
+    assert "/ˌvilˈnœv/" in captured_gemini_texts[0]
+    assert chunks == [script]
+    assert "/" not in chunks[0]
+
+    with patch("backend.podcast._request_fish_audio_segment", side_effect=fake_fish_segment):
+        _, fish_chunks, _ = synthesize_fish_audio_wav_with_timings(cfg, script)
+
+    assert len(captured_fish_texts) == 1
+    assert "/" not in captured_fish_texts[0]
+    assert "维伦纽瓦" in captured_fish_texts[0]
+    assert fish_chunks == [script]

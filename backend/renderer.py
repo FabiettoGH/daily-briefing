@@ -608,6 +608,15 @@ def render_briefing_html(
     <section class="section" id="sec-ai">
       <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
       {ai_cards}
+      {
+          _render_progress_table(
+              content.ai_section.comparison_title,
+              content.ai_section.comparison_source,
+              content.ai_section.comparison_rows,
+          )
+          if content.ai_section.comparison_rows
+          else ""
+      }
     </section>
 
     <section class="section" id="sec-terminal">

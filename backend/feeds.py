@@ -54,7 +54,7 @@ class SourceSpec:
     section: str
     name: str
     url: str
-    kind: str = "feed"  # feed | github_trending | hf_models | douban_nowplaying
+    kind: str = "feed"  # feed | github_trending | hf_models
     limit: int = 6
     max_age_hours: float = 40.0
     extra: dict = field(default_factory=dict)
@@ -205,48 +205,6 @@ def parse_hf_trending_models(json_text: str, limit: int = 8) -> list[FeedItem]:
     return items
 
 
-def parse_douban_rows(html_text: str, limit: int = 8) -> list[dict]:
-    """Structured Douban now-playing rows (most-discussed first, only rated films)."""
-    soup = BeautifulSoup(html_text, "lxml")
-    rows = []
-    for li in soup.select("#nowplaying li.list-item"):
-        title = li.get("data-title")
-        try:
-            score = float(li.get("data-score") or 0)
-            votes = int(li.get("data-votecount") or 0)
-        except ValueError:
-            continue
-        release = (li.get("data-release") or "").strip()
-        if not title or score <= 0 or votes < 2000:
-            continue
-        if release.isdigit() and int(release) < datetime.now(timezone.utc).year - 1:
-            continue  # skip re-releases of old classics
-        rows.append((votes, score, title, li))
-    rows.sort(key=lambda r: r[0], reverse=True)  # most-discussed first
-    return [
-        {
-            "title": title, "score": score, "votes": votes,
-            "subject": li.get("data-subject", ""), "region": li.get("data-region", ""),
-            "duration": li.get("data-duration", ""),
-        }
-        for votes, score, title, li in rows[:limit]
-    ]
-
-
-def parse_douban_nowplaying(html_text: str, limit: int = 8) -> list[FeedItem]:
-    """Douban now-playing list as prompt items."""
-    items = []
-    for r in parse_douban_rows(html_text, limit):
-        sid = r["subject"]
-        items.append(FeedItem(
-            title=r["title"],
-            url=f"https://movie.douban.com/subject/{sid}/" if sid else "https://movie.douban.com/",
-            source="豆瓣正在热映",
-            summary=f"豆瓣评分 {r['score']} | {r['votes']} 人评价 | {r['region']} | {r['duration']}",
-        ))
-    return items
-
-
 # --------------------------------------------------------------------------- source plans
 
 
@@ -299,8 +257,16 @@ def build_source_plan(
             ),
             SourceSpec("商业", "AI/反垄断/数据监管(欧美)", gn("(antitrust OR \"EU AI Act\" OR \"App Store\" OR privacy) regulation tech when:2d"), limit=5, max_age_hours=60),
             SourceSpec("商业", "Ars Technica", "https://arstechnica.com/feed/", limit=4),
-            # Film: Trailers, Streaming/VOD Releases, Film Industry & Awards/Top-10
+            # Film: Streaming/VOD calendar + Event-driven major trailers & debut reviews + Industry & Awards
             SourceSpec("影视", "WhenToStream (流媒体/数字上线)", "https://www.whentostream.com/feed/", limit=6, max_age_hours=72),
+            SourceSpec("影视", "What's on Netflix (流媒体片单)", "https://www.whats-on-netflix.com/feed/", limit=4, max_age_hours=72),
+            SourceSpec(
+                "影视",
+                "流媒体/数字版新上线(英文)",
+                gn('("now streaming" OR "streaming on" OR "digital release" OR "VOD" OR "Apple TV+" OR "HBO Max" OR "Disney+") (movie OR film) when:3d'),
+                limit=6,
+                max_age_hours=72,
+            ),
             SourceSpec("影视", "FirstShowing (新片预告片)", "https://www.firstshowing.net/feed/", limit=6, max_age_hours=60),
             SourceSpec(
                 "影视",
@@ -308,6 +274,13 @@ def build_source_plan(
                 gn('("official trailer" OR "teaser trailer") (Disney OR Pixar OR Marvel OR Warner OR A24 OR Netflix OR Universal OR Sony OR Nolan OR Villeneuve) when:3d'),
                 limit=5,
                 max_age_hours=72,
+            ),
+            SourceSpec(
+                "影视",
+                "新片首波口碑异动(英文)",
+                gn('("Rotten Tomatoes" OR "Metacritic" OR "first reactions" OR "early reviews") (movie OR film) when:2d'),
+                limit=5,
+                max_age_hours=60,
             ),
             SourceSpec("影视", "Deadline Film (影视工业)", "https://deadline.com/v/film/feed/", limit=5),
             SourceSpec("影视", "Variety Film (片厂/发行)", "https://variety.com/v/film/feed/", limit=5),
@@ -355,17 +328,37 @@ def build_source_plan(
         ),
         SourceSpec("商业", "欧盟/亚太科技监管", gn("(EU OR Japan OR Korea OR India) tech regulation AI when:2d"), limit=5, max_age_hours=60),
         SourceSpec("商业", "BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", limit=4),
-        # Film: Douban + Trailers/Streaming/Chinese & Global Film Industry + Awards/Festivals
-        SourceSpec("影视", "豆瓣正在热映(按热度)", "https://movie.douban.com/cinema/nowplaying/shanghai/", kind="douban_nowplaying", limit=8, max_age_hours=0),
+        # Film: Streaming/VOD calendar + Event-driven major trailers & debut reviews + Awards/Festivals (no Douban)
         SourceSpec(
             "影视",
             "华语新片定档/预告/流媒体(中文)",
-            gn("(定档 OR 首支预告 OR 预告片 OR 上线流媒体 OR 网飞上线) 电影 when:3d", "zh"),
+            gn("(定档 OR 首支预告 OR 预告片 OR 上线流媒体 OR 数字版上线 OR 网飞上线) 电影 when:3d", "zh"),
             limit=6,
             max_age_hours=72,
         ),
         SourceSpec("影视", "WhenToStream (流媒体/数字上线)", "https://www.whentostream.com/feed/", limit=5, max_age_hours=72),
         SourceSpec("影视", "What's on Netflix (流媒体片单)", "https://www.whats-on-netflix.com/feed/", limit=4, max_age_hours=60),
+        SourceSpec(
+            "影视",
+            "流媒体/数字版新上线(英文)",
+            gn('("now streaming" OR "streaming on" OR "digital release" OR "VOD" OR "Apple TV+" OR "HBO Max" OR "Disney+") (movie OR film) when:3d'),
+            limit=5,
+            max_age_hours=72,
+        ),
+        SourceSpec(
+            "影视",
+            "重磅新片预告(英文)",
+            gn('("official trailer" OR "teaser trailer") (Disney OR Pixar OR Marvel OR Warner OR A24 OR Netflix OR Universal OR Sony OR Nolan OR Villeneuve) when:3d'),
+            limit=4,
+            max_age_hours=72,
+        ),
+        SourceSpec(
+            "影视",
+            "新片首波口碑异动(英文)",
+            gn('("Rotten Tomatoes" OR "Metacritic" OR "first reactions" OR "early reviews") (movie OR film) when:2d'),
+            limit=4,
+            max_age_hours=60,
+        ),
         SourceSpec(
             "影视",
             "华语/国际电影节与颁奖(中文)",
@@ -393,8 +386,6 @@ def _fetch_one(spec: SourceSpec, client: httpx.Client) -> list[FeedItem]:
         items = parse_github_trending(text, spec.limit)
     elif spec.kind == "hf_models":
         items = parse_hf_trending_models(text, spec.limit)
-    elif spec.kind == "douban_nowplaying":
-        items = parse_douban_nowplaying(text, spec.limit)
     else:
         items = parse_feed(text, spec.name, spec.limit, spec.max_age_hours or None)
     return items
@@ -529,23 +520,75 @@ def find_noteworthy_box_office(rows: list[BoxOfficeRow]) -> list[str]:
     return reasons
 
 
-def build_douban_comparison(rows: list[dict]) -> dict | None:
-    top = rows[:5]
-    if len(top) < 3:
-        return None
-    return {
-        "title": "豆瓣热映口碑 Top5",
-        "source": "豆瓣正在热映 · 按评价人数",
-        "rows": [
-            {
-                "name": r["title"][:60],
-                "metric_text": f"{r['score']}分",
-                "percent": max(5, min(100, round(r["score"] * 10))),
-                "sub_note": f"{r['votes']:,} 人评价"[:28],
-            }
-            for r in top
-        ],
-    }
+def build_ai_trending_comparison(
+    gh_items: list[FeedItem],
+    hf_items: list[FeedItem],
+    *,
+    limit: int = 5,
+) -> dict | None:
+    """Weekly AI tools & open-source trending Top 5 chart (GitHub daily stars -> HF likes fallback)."""
+    gh_rows: list[tuple[int, str, str, str]] = []
+    for it in gh_items:
+        if _is_unsafe(it):
+            continue
+        m_today = re.search(r"今日 \+([\d,]+) Stars", it.summary or "")
+        if not m_today:
+            continue
+        today_stars = _to_int(m_today.group(1))
+        if today_stars <= 0:
+            continue
+        m_total = re.search(r"总\s+(?:Stars\s+)?([\d,]+)", it.summary or "")
+        total_txt = f"总 {m_total.group(1)}★" if m_total else "GitHub Trending"
+        gh_rows.append((today_stars, it.title.split("/")[-1][:36], f"+{today_stars:,}★", total_txt[:28]))
+
+    if len(gh_rows) >= 3:
+        gh_rows.sort(key=lambda r: r[0], reverse=True)
+        top = gh_rows[:limit]
+        peak = top[0][0]
+        return {
+            "title": f"每周 AI 开源飙升榜 Top{len(top)}",
+            "source": "GitHub Trending · 周日汇总",
+            "rows": [
+                {
+                    "name": name,
+                    "metric_text": metric,
+                    "percent": max(8, round(val / peak * 100)),
+                    "sub_note": sub,
+                }
+                for val, name, metric, sub in top
+            ],
+        }
+
+    hf_rows: list[tuple[int, str, str, str]] = []
+    for it in hf_items:
+        if _is_unsafe(it):
+            continue
+        m_likes = re.search(r"Likes ([\d,]+)", it.summary or "")
+        likes = _to_int(m_likes.group(1)) if m_likes else 0
+        if likes <= 0:
+            continue
+        m_tag = re.search(r"([a-z0-9-]+-[a-z0-9-]+)", it.summary or "")
+        sub = m_tag.group(1)[:24] if m_tag else "Hugging Face Trending"
+        hf_rows.append((likes, it.title.split("/")[-1][:36], f"{likes:,}赞", sub))
+
+    if len(hf_rows) >= 3:
+        hf_rows.sort(key=lambda r: r[0], reverse=True)
+        top = hf_rows[:limit]
+        peak = top[0][0]
+        return {
+            "title": f"每周 AI 开源热度榜 Top{len(top)}",
+            "source": "Hugging Face Trending · 周日汇总",
+            "rows": [
+                {
+                    "name": name,
+                    "metric_text": metric,
+                    "percent": max(8, round(val / peak * 100)),
+                    "sub_note": sub,
+                }
+                for val, name, metric, sub in top
+            ],
+        }
+    return None
 
 
 def _signed(q) -> str:
@@ -662,10 +705,13 @@ def fetch_multi_source_context(
     plan = build_source_plan(edition_key, reference_date=ref_day)
     results = collect_items(edition_key, timeout=timeout, plan=plan)
 
-    # AI KPI candidates: GitHub Trending & Hugging Face Trending Models
+    # AI KPI candidates & weekly Sunday-evening AI open-source Top 5 chart
+    gh_trending_items: list[FeedItem] = []
+    hf_trending_items: list[FeedItem] = []
     for groups in results.values():
         for spec, items in groups:
             if spec.kind == "github_trending" and items:
+                gh_trending_items.extend(items)
                 best = None
                 for it in items:
                     if _is_unsafe(it):
@@ -676,21 +722,29 @@ def fetch_multi_source_context(
                 if best:
                     kpis.append(_kpi_line("GitHub 今日飙升", f"+{best[1]}★", best[2].title.split("/")[-1][:14]))
             elif spec.kind == "hf_models" and items:
+                hf_trending_items.extend(items)
                 top_hf = items[0]
                 m = re.search(r"Likes (\d+)", top_hf.summary)
                 likes_txt = f"{int(m.group(1)):,}赞" if m else "热门趋势"
                 kpis.append(_kpi_line("HF 开源榜首", likes_txt, top_hf.title.split("/")[-1][:14]))
+
+    is_weekly_ai_chart = edition_key == "evening" and ref_day.weekday() == 6
+    ai_comparison = (
+        build_ai_trending_comparison(gh_trending_items, hf_trending_items)
+        if is_weekly_ai_chart
+        else None
+    )
 
     # Film Industry / Trailers / Streaming & Awards KPI candidates (year-round, non-box-office)
     film_groups = results.get("影视", [])
     trailer_stream_items = [
         it
         for spec, items in film_groups
-        if any(k in spec.name for k in ("预告", "流媒体", "影视工业", "片厂"))
+        if any(k in spec.name for k in ("预告", "流媒体", "口碑", "影视工业", "片厂"))
         for it in items
     ]
     if trailer_stream_items:
-        kpis.append(_kpi_line("影坛与上线情报", f"{len(trailer_stream_items)}条新讯", "新片预告/流媒体/制片"))
+        kpis.append(_kpi_line("影坛与上线情报", f"{len(trailer_stream_items)}条新讯", "流媒体/预告/首波口碑"))
     award_items = [
         it
         for spec, items in film_groups
@@ -699,22 +753,6 @@ def fetch_multi_source_context(
     ]
     if award_items:
         kpis.append(_kpi_line("奖季与十佳风向", f"{len(award_items)}条新讯", "影评协会/电影节榜单"))
-
-    # Evening: Douban structured rows (word-of-mouth rating table, not daily box office)
-    if edition_key == "evening":
-        for groups in results.values():
-            for spec, items in groups:
-                if spec.kind == "douban_nowplaying":
-                    try:
-                        resp = httpx.get(spec.url, headers=DEFAULT_HEADERS, timeout=timeout, follow_redirects=True)
-                        rows = parse_douban_rows(resp.text, 8)
-                    except Exception as exc:  # noqa: BLE001
-                        logger.warning("Douban structured fetch failed: %s", exc)
-                        rows = []
-                    comparison = build_douban_comparison(rows)
-                    if rows:
-                        best = max(rows, key=lambda r: r["score"])
-                        kpis.append(_kpi_line("豆瓣热映最高分", f"{best['score']}分", best["title"][:14]))
 
     text, n_sources, n_items = format_items(results)
     if text:
@@ -739,5 +777,9 @@ def fetch_multi_source_context(
         success=True,
         formatted_context="\n\n".join(blocks),
         item_count=total_items,
-        extras={"comparison": comparison, "kpi_candidates": kpis},
+        extras={
+            "comparison": comparison,
+            "ai_comparison": ai_comparison,
+            "kpi_candidates": kpis,
+        },
     )

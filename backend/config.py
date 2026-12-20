@@ -18,8 +18,12 @@ EDITION_LABELS: dict[EditionKey, str] = {
     "evening": "晚报",
 }
 
-DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
-DEFAULT_GEMINI_FALLBACK_MODELS: tuple[str, ...] = ("gemini-3.8-flash", "gemini-3.5-flash-lite")
+DEFAULT_GEMINI_MODEL = "gemini-helium"
+DEFAULT_GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+)
 DEFAULT_BRIEFING_THINKING = "XHIGH"
 DEFAULT_VERIFY_THINKING = "XHIGH"
 DEFAULT_PODCAST_THINKING = "HIGH"
@@ -46,9 +50,13 @@ def _parse_thinking_level(value: str | None, default: str) -> str:
 
 
 def text_model_fallback_chain(primary_model: str) -> list[str]:
-    """Return deduplicated text-model chain (e.g. Hydrogen -> 3.8 Flash -> 3.5 Flash-Lite)."""
-    chain: list[str] = []
-    for cand in (primary_model, *DEFAULT_GEMINI_FALLBACK_MODELS):
+    """Return deduplicated descending text-model chain (Helium -> Hydrogen -> 3.8 Flash -> 3.5 Flash-Lite)."""
+    primary = (primary_model or "").strip()
+    chain: list[str] = [primary] if primary else []
+    tail = DEFAULT_GEMINI_FALLBACK_MODELS
+    if primary in DEFAULT_GEMINI_FALLBACK_MODELS:
+        tail = DEFAULT_GEMINI_FALLBACK_MODELS[DEFAULT_GEMINI_FALLBACK_MODELS.index(primary) + 1 :]
+    for cand in tail:
         name = (cand or "").strip()
         if name and name not in chain:
             chain.append(name)
@@ -64,7 +72,7 @@ def build_generate_config(
     response_mime_type: str | None = None,
     tools: list[Any] | None = None,
 ) -> Any:
-    """Build GenerateContentConfig tailored to model capabilities (handles Hydrogen XHIGH & fallbacks)."""
+    """Build GenerateContentConfig tailored to model capabilities (handles Helium/Hydrogen XHIGH & fallbacks)."""
     from google.genai import types
 
     model_lower = (model_name or "").strip().lower()
@@ -76,9 +84,9 @@ def build_generate_config(
     if tools:
         kwargs["tools"] = tools
 
-    if model_lower.startswith("gemini-4"):
-        # Gemini 4 supports LOW/MEDIUM/HIGH/XHIGH (MINIMAL rejected); omit temperature per Hydrogen docs
-        h_level = "LOW" if raw_level == "MINIMAL" else raw_level
+    if model_lower.startswith("gemini-helium") or model_lower.startswith("gemini-4"):
+        # Helium supports MINIMAL..XHIGH; other Gemini 4 models reject MINIMAL. Both omit temperature per docs.
+        h_level = "LOW" if (raw_level == "MINIMAL" and not model_lower.startswith("gemini-helium")) else raw_level
         level_enum = getattr(types.ThinkingLevel, h_level, h_level)
         kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=level_enum)
     elif "flash-lite" in model_lower:
