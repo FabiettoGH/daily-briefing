@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-21T00:30:07Z",
+  "updated_at": "2026-12-21T10:21:21Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -36,6 +36,42 @@
       ],
       "ipa": "ˈɡuːi",
       "fish_text": "GUI",
+      "category": "tech"
+    },
+    {
+      "term": "OpenRouter",
+      "aliases": [
+        "OpenRouter"
+      ],
+      "ipa": "ˌoʊpənˈraʊtər",
+      "fish_text": "OpenRouter",
+      "category": "ai"
+    },
+    {
+      "term": "Antirez",
+      "aliases": [
+        "Antirez"
+      ],
+      "ipa": "ˈæntɪrɛz",
+      "fish_text": "Antirez",
+      "category": "tech"
+    },
+    {
+      "term": "ROCm",
+      "aliases": [
+        "ROCm"
+      ],
+      "ipa": "ˈrɑːkəm",
+      "fish_text": "ROCm",
+      "category": "tech"
+    },
+    {
+      "term": "Razr",
+      "aliases": [
+        "Razr"
+      ],
+      "ipa": "ˈreɪzər",
+      "fish_text": "Razr",
       "category": "tech"
     }
   ]

@@ -211,6 +211,25 @@
         "丹尼斯·维伦纽瓦表示 Dune: Part Three 制作未使用 AI 技术",
         "The Odyssey 横扫 StLFCA 8 奖及波士顿在线影评人协会 7 奖并以 16 项提名领跑 MNFCA"
       ]
+    },
+    {
+      "id": "2026-12-21-evening",
+      "date": "2026-12-21",
+      "edition_key": "evening",
+      "topics": [
+        "OpenRouter 测算 DeepSeek 包揽全球大模型周调用榜前三且中国模型周调用达 192.63 万亿 Token",
+        "腾讯混元轻量级模型 Hy4.1 flash 开放公测并宣称以 1/12 成本略好于 Hy4",
+        "Hugging Face Daily Papers 榜首论文 Delta3R（43 Upvotes）聚焦流式三维重建",
+        "C 语言本地推理引擎 antirez/ds4 登 GitHub 趋势榜支持 DeepSeek 4 跨后端运行",
+        "摩托罗拉小尺寸折叠屏 Razr Flex 曝光美版发售信息并与 iPhone Duo 对比",
+        "三星 MX 新负责人崔元俊发内部信谈三年以上换机周期及下一代 Galaxy 升级理由",
+        "恒生科技指数涨 2.53% 与阿里巴巴-W 涨 3.68% 触发显著波动阈值",
+        "日本智能手机法案实施满一年应用费率下降但仅 4% 用户更换浏览器或搜索",
+        "Brad Bird 执导新作 Ray Gunn 斩获烂番茄 96% 观众评分",
+        "阿里云联合橙星梦工厂启动 AI 影像创作大赛设 120 万奖金、活动称直通柏林电影节",
+        "派拉蒙圣诞片 Ebenezer 全球票房突破 1.5 亿美元（成本 3800 万美元）",
+        "李政宰 Artist Company 与前阿里文娱负责人樊路远组建中韩合资公司"
+      ]
     }
   ]
 }
