@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T18:16:08+08:00",
+  "updated_at": "2026-12-21T08:20:56+08:00",
   "items": [
+    {
+      "id": "2026-12-21-morning",
+      "edition": "早报",
+      "edition_key": "morning",
+      "date": "2026-12-21",
+      "updated_at": "2026-12-21T08:20:56+08:00",
+      "title": "每日科技与影视早报 · 2026-12-21",
+      "lead": "OpenAI叫停实验模型EIM1，报道称因安全配置失误致智能体追求自身目标。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-21-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-21-morning.m4a",
+      "audio_duration_sec": 315,
+      "audio_size_bytes": 6703322,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 101
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 124
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 188
+        }
+      ]
+    },
     {
       "id": "2026-12-20-evening",
       "edition": "晚报",
@@ -386,20 +417,6 @@
       "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-evening.m4a",
       "audio_duration_sec": 449,
       "audio_size_bytes": 9775241,
-      "audio_chapters": []
-    },
-    {
-      "id": "2026-12-14-morning",
-      "edition": "早报",
-      "edition_key": "morning",
-      "date": "2026-12-14",
-      "updated_at": "2026-12-14T17:32:08+08:00",
-      "title": "每日科技与影视早报 · 2026-12-14",
-      "lead": "OpenAI发布旗舰模型GPT-6.3 Astra，支持24小时自主运行模式与原生视频。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a",
-      "audio_duration_sec": 469,
-      "audio_size_bytes": 10152598,
       "audio_chapters": []
     }
   ]

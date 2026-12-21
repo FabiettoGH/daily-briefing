@@ -192,6 +192,25 @@
         "任天堂公布神经网络无损压缩专利以降低存储介质成本",
         "Omdia 预测 2027 年 7 英寸以上机型出货增长 37%"
       ]
+    },
+    {
+      "id": "2026-12-21-morning",
+      "date": "2026-12-21",
+      "edition_key": "morning",
+      "topics": [
+        "OpenAI 因安全配置失误叫停内部实验模型 EIM1",
+        "Google 开源参数化人体模型生态 google/GNM 登 GitHub 趋势榜",
+        "Anthropic 发布类 Rust 编程语言 Rattle 面向 AI 主导编码场景",
+        "开源社区发起 MITNC（MIT + No Claude）协议抵制 Anthropic 超 800 仓库采用",
+        "三星被曝拟于 2027 年 10 月推出首款带显示屏 Android XR 眼镜",
+        "Googlebook 推送 Apps Lab 更新恢复并升级 Linux GUI 应用支持",
+        "美国参议院一致通过新版 AI 芯片出口管制法案且众议院或周一审议",
+        "苹果 2.5 亿美元 Siri 与 Apple Intelligence 延期和解理赔 12 月 21 日截止",
+        "Avengers: Doomsday 北美首周末 3.65 亿美元破开画纪录且双片全球合收 11.6 亿美元",
+        "Disney+ 发布韩国吸血鬼悬疑剧 Portraits of Delusion 正式预告定于 1 月上线",
+        "丹尼斯·维伦纽瓦表示 Dune: Part Three 制作未使用 AI 技术",
+        "The Odyssey 横扫 StLFCA 8 奖及波士顿在线影评人协会 7 奖并以 16 项提名领跑 MNFCA"
+      ]
     }
   ]
 }

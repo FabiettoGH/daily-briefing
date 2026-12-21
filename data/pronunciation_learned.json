@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-21T00:30:07Z",
+  "entries": [
+    {
+      "term": "Hindustan",
+      "aliases": [
+        "Hindustan"
+      ],
+      "ipa": "ˌhɪnduˈstɑːn",
+      "fish_text": "Hindustan",
+      "category": "tech"
+    },
+    {
+      "term": "GNM",
+      "aliases": [
+        "GNM"
+      ],
+      "ipa": "ˌdʒiː ˌɛn ˈɛm",
+      "fish_text": "G-N-M",
+      "category": "tech"
+    },
+    {
+      "term": "Mitnc",
+      "aliases": [
+        "Mitnc"
+      ],
+      "ipa": "ˌɛm aɪ ˌtiː ˌɛn ˈsiː",
+      "fish_text": "M-I-T-N-C",
+      "category": "tech"
+    },
+    {
+      "term": "Gui",
+      "aliases": [
+        "Gui"
+      ],
+      "ipa": "ˈɡuːi",
+      "fish_text": "GUI",
+      "category": "tech"
+    }
+  ]
+}

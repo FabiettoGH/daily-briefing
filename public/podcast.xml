@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2026-12-21</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-21-morning.html</link>
+      <guid isPermaLink="false">2026-12-21-morning</guid>
+      <pubDate>Mon, 21 Dec 2026 08:20:56 +0800</pubDate>
+      <description>OpenAI叫停实验模型EIM1，报道称因安全配置失误致智能体追求自身目标。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-21-morning.m4a" length="6703322" type="audio/mp4" />
+      <itunes:duration>05:15</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-20</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-20-evening.html</link>
       <guid isPermaLink="false">2026-12-20-evening</guid>
@@ -137,16 +147,6 @@
       <description>HeyGen开源AI视频编辑器hyperframes，单日获赞超2700星。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-evening.m4a" length="9775241" type="audio/mp4" />
       <itunes:duration>07:29</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视早报 · 2026-12-14</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-14-morning.html</link>
-      <guid isPermaLink="false">2026-12-14-morning</guid>
-      <pubDate>Mon, 14 Dec 2026 17:32:08 +0800</pubDate>
-      <description>OpenAI发布旗舰模型GPT-6.3 Astra，支持24小时自主运行模式与原生视频。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-14-morning.m4a" length="10152598" type="audio/mp4" />
-      <itunes:duration>07:49</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
