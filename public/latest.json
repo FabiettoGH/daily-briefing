@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-21-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-21",
-  "updated_at": "2026-12-21T18:16:27+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-21",
+  "id": "2026-12-22-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-22",
+  "updated_at": "2026-12-22T08:20:56+08:00",
+  "title": "每日科技与影视早报 · 2026-12-22",
   "kpis": [
     {
       "label": "HF 开源榜首",
-      "value": "4,402赞",
-      "sub": "DeepSeek-V4.1-"
-    },
-    {
-      "label": "恒生科技指数",
-      "value": "+2.53%",
-      "sub": "3,642.78 · 显著异动"
+      "value": "2,218赞",
+      "sub": "NemoChonk-Nano"
     },
     {
       "label": "影坛与上线情报",
-      "value": "27条新讯",
+      "value": "36条新讯",
       "sub": "流媒体/预告/首波口碑"
+    },
+    {
+      "label": "奖季与十佳风向",
+      "value": "23条新讯",
+      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "DeepSeek上周包揽OpenRouter全球大模型周调用榜前3名，新版本上线首周的调用总量达到百万亿Token规模。",
-    "腾讯行情显示，恒生科技指数截至12月21日16:08报3,642.78点，上涨90.04点，涨幅达2.53%并触发显著异动阈值。",
-    "Brad Bird执导新作《Ray Gunn》在烂番茄平台获96%观众评分，当前报道暂未载明专业影评人得分与观看渠道。"
+    "Anthropic发布Opus 5.6与Sonnet 5.6，对AI研究设限。",
+    "英伟达安全丑闻后，美国国会通过3项芯片出口管制法案并呈交特朗普。",
+    "Netflix在12月21至27日上新超30项内容，大卫·芬奇新作领衔。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-21-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-21-evening.m4a",
-  "audio_duration_sec": 352,
-  "audio_size_bytes": 7711767,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-morning.m4a",
+  "audio_duration_sec": 283,
+  "audio_size_bytes": 6115106,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,7 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 107
-    },
-    {
-      "title": "科技商业",
-      "start_sec": 182
-    },
-    {
-      "title": "影视文娱",
-      "start_sec": 229
+      "start_sec": 99
     }
   ]
 }

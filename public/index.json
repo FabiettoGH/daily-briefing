@@ -1,7 +1,30 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T18:16:27+08:00",
+  "updated_at": "2026-12-22T08:20:56+08:00",
   "items": [
+    {
+      "id": "2026-12-22-morning",
+      "edition": "早报",
+      "edition_key": "morning",
+      "date": "2026-12-22",
+      "updated_at": "2026-12-22T08:20:56+08:00",
+      "title": "每日科技与影视早报 · 2026-12-22",
+      "lead": "Anthropic发布Opus 5.6与Sonnet 5.6，对AI研究设限。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-morning.m4a",
+      "audio_duration_sec": 283,
+      "audio_size_bytes": 6115106,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 99
+        }
+      ]
+    },
     {
       "id": "2026-12-21-evening",
       "edition": "晚报",
@@ -402,37 +425,6 @@
         {
           "title": "影视文娱",
           "start_sec": 253
-        }
-      ]
-    },
-    {
-      "id": "2026-12-15-morning",
-      "edition": "早报",
-      "edition_key": "morning",
-      "date": "2026-12-15",
-      "updated_at": "2026-12-15T08:48:56+08:00",
-      "title": "每日科技与影视早报 · 2026-12-15",
-      "lead": "OpenAI推出桌面代理Skydive，支持通过打字或语音指令让模型实时查看并操控用户的Mac电脑。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-morning.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-morning.m4a",
-      "audio_duration_sec": 366,
-      "audio_size_bytes": 7929927,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 128
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 196
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 258
         }
       ]
     }

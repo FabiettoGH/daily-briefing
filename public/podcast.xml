@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2026-12-22</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-morning.html</link>
+      <guid isPermaLink="false">2026-12-22-morning</guid>
+      <pubDate>Tue, 22 Dec 2026 08:20:56 +0800</pubDate>
+      <description>Anthropic发布Opus 5.6与Sonnet 5.6，对AI研究设限。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-morning.m4a" length="6115106" type="audio/mp4" />
+      <itunes:duration>04:43</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-21</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-21-evening.html</link>
       <guid isPermaLink="false">2026-12-21-evening</guid>
@@ -137,16 +147,6 @@
       <description>商汤科技发布日日新 SenseNova 6.9 Flash 模型，主打三维空间构建与代码生成视频，官方目标国产芯片承载八成推理。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-evening.m4a" length="8261861" type="audio/mp4" />
       <itunes:duration>06:25</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视早报 · 2026-12-15</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-morning.html</link>
-      <guid isPermaLink="false">2026-12-15-morning</guid>
-      <pubDate>Tue, 15 Dec 2026 08:48:56 +0800</pubDate>
-      <description>OpenAI推出桌面代理Skydive，支持通过打字或语音指令让模型实时查看并操控用户的Mac电脑。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-morning.m4a" length="7929927" type="audio/mp4" />
-      <itunes:duration>06:06</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

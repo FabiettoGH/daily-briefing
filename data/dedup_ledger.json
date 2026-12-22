@@ -3,30 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-14-morning",
-      "date": "2026-12-14",
-      "edition_key": "morning",
-      "topics": [
-        "OpenAI 发布 GPT-6.3 Astra 旗舰模型及 24 小时持久运行模式",
-        "Hugging Face 平台 Qwen4-35B-A3B 多模态量化模型持续热门",
-        "GitHub context-mode 插件降低 Agent 上下文开销",
-        "苹果 iOS 28 被曝着手重塑 iPhone 多任务处理交互",
-        "英国政府否决针对 Netflix 等商业流媒体开征 BBC 附加税"
-      ]
-    },
-    {
-      "id": "2026-12-14-evening",
-      "date": "2026-12-14",
-      "edition_key": "evening",
-      "topics": [
-        "HeyGen开源代码驱动视频编辑器hyperframes",
-        "小米手环10 Pro内测澎湃OS 4及支付宝极速支付",
-        "三星申请Z Flex商标卡位卷轴屏形态",
-        "台积电传成熟制程提价一成及港股小米大涨",
-        "追光动画《林冲：风雪山神庙》定档12月31日"
-      ]
-    },
-    {
       "id": "2026-12-15-morning",
       "date": "2026-12-15",
       "edition_key": "morning",
@@ -229,6 +205,25 @@
         "阿里云联合橙星梦工厂启动 AI 影像创作大赛设 120 万奖金、活动称直通柏林电影节",
         "派拉蒙圣诞片 Ebenezer 全球票房突破 1.5 亿美元（成本 3800 万美元）",
         "李政宰 Artist Company 与前阿里文娱负责人樊路远组建中韩合资公司"
+      ]
+    },
+    {
+      "id": "2026-12-22-morning",
+      "date": "2026-12-22",
+      "edition_key": "morning",
+      "topics": [
+        "Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6 并附带 AI 研究限制",
+        "OpenAI 启动 Voyager 计划并向精选伙伴开放受限模型 GPT-Ada",
+        "OpenAI 发布面向防御方的网络安全模型 GPT-6.2 Cyber",
+        "Mistral 开源多模态模型 NemoChonk-Nano 登顶 Hugging Face 热门榜",
+        "Xiaomi 18 Pro 与 18 Pro Max 在英国正式开售（£1,199 起）",
+        "Google 发布 2026 年 12 月 Google System 更新提及 Transitive Pairing",
+        "美国国会通过 3 项芯片出口管制法案并呈交总统特朗普",
+        "美国国会正式通过《涉外情报监视法》（FISA）第 702 条款续期",
+        "Netflix 圣诞周（12 月 21–27 日）上新超 30 项内容，大卫·芬奇新作领衔",
+        "环球发布恐怖续作《The Exorcist: Martyrs》第二支官方预告",
+        "2026 在线女性影评人协会奖（OAFFC）揭晓《You Can See Everything》夺最佳影片",
+        "环球与 Taika Waititi 启动《Dungeon Crawler Carl》电影开发联动剧集"
       ]
     }
   ]

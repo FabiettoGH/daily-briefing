@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-21T10:21:21Z",
+  "updated_at": "2026-12-22T00:38:35Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -73,6 +73,42 @@
       "ipa": "ˈreɪzər",
       "fish_text": "Razr",
       "category": "tech"
+    },
+    {
+      "term": "Ada",
+      "aliases": [
+        "Ada"
+      ],
+      "ipa": "ˈeɪdə",
+      "fish_text": "Ada",
+      "category": "ai"
+    },
+    {
+      "term": "Critterz",
+      "aliases": [
+        "Critterz"
+      ],
+      "ipa": "ˈkrɪtərz",
+      "fish_text": "Critterz",
+      "category": "film"
+    },
+    {
+      "term": "Chonk",
+      "aliases": [
+        "Chonk"
+      ],
+      "ipa": "tʃɑːŋk",
+      "fish_text": "Chonk",
+      "category": "ai"
+    },
+    {
+      "term": "GSM",
+      "aliases": [
+        "GSM"
+      ],
+      "ipa": "ˌdʒiː ɛs ˈɛm",
+      "fish_text": "GSM",
+      "category": "ai"
     }
   ]
 }
