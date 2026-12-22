@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>每日科技与影视晚报 · 2026-12-22</title>
+  <style>
+    /* 2.2 现代移动端全宽精排版：无最外层硬边框，板块与卡片统一 14px 内边距，纯浅色高对比 */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: #F8FAFC;
+      color: #334155;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      word-break: break-word;
+    }
+    .page-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: none;
+    }
+    .masthead {
+      background: #FFFFFF;
+      padding: 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .edition-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #EDE9FE;
+      color: #6D28D9;
+    }
+    .issue-date {
+      font-size: 12px;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .masthead-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+    }
+    .section {
+      padding: 14px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    /* 1. 首屏 3 列横向数字看板 table */
+    .kpi-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px 12px -8px;
+      width: calc(100% + 16px);
+    }
+    .kpi-cell {
+      width: 33.33%;
+      vertical-align: top;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #64748B;
+    }
+    .hl-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .hl-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .hl-item:first-child { padding-top: 0; }
+    .hl-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .hl-num {
+      flex: 0 0 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .hl-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #0F172A;
+      font-weight: 500;
+    }
+    /* 通用资讯卡片 */
+    .card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .card:last-child { margin-bottom: 0; }
+    .headline-card {
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 55%);
+      border-left: 4px solid #2563EB;
+    }
+    .headline-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2563EB;
+      margin-bottom: 6px;
+    }
+    .item-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .metric-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .fact-p {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .fact-label {
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .lens-box {
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .lens-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: baseline;
+    }
+    .lens-text {
+      color: #334155;
+    }
+    .src-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .src-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563EB;
+      text-decoration: none;
+      background: #EFF6FF;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .share-link {
+      display: inline-block;
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      background: #F1F5F9;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    /* 3. ColorOS 竞品对标与 OS 规划启示 */
+    .insight-card {
+      background: #F0FDF4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      border-left: 4px solid #16A34A;
+    }
+    .insight-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #14532D;
+      margin-bottom: 10px;
+    }
+    .insight-row {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .insight-row:last-child { margin-bottom: 0; }
+    .insight-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .tag-action { background: #DBEAFE; color: #1E40AF; }
+    .tag-pain { background: #FEE2E2; color: #991B1B; }
+    .tag-reuse { background: #DCFCE7; color: #166534; }
+    /* 5. 影视徽章与进度条对比表 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .film-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar-card {
+      margin-top: 10px;
+    }
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .bar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .bar-source {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .bar-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .bar-table td {
+      padding: 7px 0;
+      border-top: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+    .bar-table tr:first-child td { border-top: none; }
+    .bar-name-col {
+      width: 38%;
+      padding-right: 8px !important;
+    }
+    .bar-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .bar-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .bar-track-col {
+      width: 39%;
+      padding-right: 8px !important;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);
+      border-radius: 999px;
+    }
+    .bar-val-col {
+      width: 23%;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .footer {
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body data-issue-id="2026-12-22-evening" data-layout-version="2.2">
+  <div class="page-wrap">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="edition-pill">🌆 晚报</span>
+        <span class="issue-date">2026-12-22 · 更新 18:16 BJT</span>
+      </div>
+      <h1 class="masthead-title">每日科技与影视晚报</h1>
+    </header>
+
+    <section class="section" id="sec-dashboard">
+      <h2 class="section-head">⚡ 首屏数字看板 &amp; 核心速读</h2>
+      
+    <table class="kpi-table" role="presentation" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="kpi-cell">
+          <div class="kpi-label">创业板指</div>
+          <div class="kpi-value">-3.40%</div>
+          <div class="kpi-sub">2,284.84 · 显著异动</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">恒生科技指数</div>
+          <div class="kpi-value">-2.66%</div>
+          <div class="kpi-sub">3,545.74 · 显著异动</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">GitHub 今日飙升</div>
+          <div class="kpi-value">+1,926★</div>
+          <div class="kpi-sub">cinetic</div>
+        </td></tr>
+    </table>
+      <div class="hl-card">
+        <ol class="hl-list">
+        <li class="hl-item">
+          <span class="hl-num">1</span>
+          <span class="hl-text">Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜，单日获 +1,926 Stars。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">2</span>
+          <span class="hl-text">华为 nova 系列阔直板手机曝光，延续家族式横向跑道镜组设计，预计近期发布。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">3</span>
+          <span class="hl-text">Netflix 圣诞周上新超 30 项内容，大卫·芬奇新作《The Further Mis-Adventures of Cliff Booth》领衔。</span>
+        </li></ol>
+      </div>
+    </section>
+
+    <section class="section" id="sec-ai">
+      <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
+      
+    <article class="card headline-card">
+      <div class="headline-kicker">🌟 AI 头条主卡</div>
+      <h3 class="item-title">Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜</h3>
+      <div class="metric-pill">📊 GitHub #1 · +1,926★</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Leonxlnx 开源代码视频工具 cinetic 今日登顶 GitHub 趋势榜，单日获 +1,926 Stars，总 Stars 达 9,723。该项目支持通过代码生成电影级视频与动态设计。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">cinetic 或将大幅降低视频制作门槛，开发者可通过代码快速生成高质量视频内容。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://github.com/Leonxlnx/cinetic" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="share-link" href="dailybriefing://share?title=Leonxlnx%20%E5%BC%80%E6%BA%90%E4%BB%A3%E7%A0%81%E8%A7%86%E9%A2%91%E5%B7%A5%E5%85%B7%20cinetic%20%E7%99%BB%E9%A1%B6%20GitHub%20%E8%B6%8B%E5%8A%BF%E6%A6%9C&amp;text=Leonxlnx%20%E5%BC%80%E6%BA%90%E4%BB%A3%E7%A0%81%E8%A7%86%E9%A2%91%E5%B7%A5%E5%85%B7%20cinetic%20%E4%BB%8A%E6%97%A5%E7%99%BB%E9%A1%B6%20GitHub%20%E8%B6%8B%E5%8A%BF%E6%A6%9C%EF%BC%8C%E5%8D%95%E6%97%A5%E8%8E%B7%20%2B1%2C926%20Stars%EF%BC%8C%E6%80%BB%20Stars%20%E8%BE%BE%209%2C723%E3%80%82%E8%AF%A5%E9%A1%B9%E7%9B%AE%E6%94%AF%E6%8C%81%E9%80%9A%E8%BF%87%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E7%94%B5%E5%BD%B1%E7%BA%A7%E8%A7%86%E9%A2%91%E4%B8%8E%E5%8A%A8%E6%80%81%E8%AE%BE%E8%AE%A1%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20cinetic%20%E6%88%96%E5%B0%86%E5%A4%A7%E5%B9%85%E9%99%8D%E4%BD%8E%E8%A7%86%E9%A2%91%E5%88%B6%E4%BD%9C%E9%97%A8%E6%A7%9B%EF%BC%8C%E5%BC%80%E5%8F%91%E8%80%85%E5%8F%AF%E9%80%9A%E8%BF%87%E4%BB%A3%E7%A0%81%E5%BF%AB%E9%80%9F%E7%94%9F%E6%88%90%E9%AB%98%E8%B4%A8%E9%87%8F%E8%A7%86%E9%A2%91%E5%86%85%E5%AE%B9%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fgithub.com%2FLeonxlnx%2Fcinetic">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">Mistral 开源多模态模型 NemoChonk-Nano 登顶 Hugging Face 热门榜</h3>
+      <div class="metric-pill">📊 Hugging Face #1 · 2,280赞</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Mistral 开源多模态模型 NemoChonk-Nano-95B-A7B-Preview 今日登顶 Hugging Face 热门榜，获 2,280 赞，下载量达 24,547 次。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">NemoChonk-Nano 的轻量化设计使其在端侧应用中更具竞争力，或将推动多模态交互的普及。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a><a class="share-link" href="dailybriefing://share?title=Mistral%20%E5%BC%80%E6%BA%90%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%20NemoChonk-Nano%20%E7%99%BB%E9%A1%B6%20Hugging%20Face%20%E7%83%AD%E9%97%A8%E6%A6%9C&amp;text=Mistral%20%E5%BC%80%E6%BA%90%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%20NemoChonk-Nano-95B-A7B-Preview%20%E4%BB%8A%E6%97%A5%E7%99%BB%E9%A1%B6%20Hugging%20Face%20%E7%83%AD%E9%97%A8%E6%A6%9C%EF%BC%8C%E8%8E%B7%202%2C280%20%E8%B5%9E%EF%BC%8C%E4%B8%8B%E8%BD%BD%E9%87%8F%E8%BE%BE%2024%2C547%20%E6%AC%A1%E3%80%82%EF%BC%88%5B%E4%BA%A4%E4%BA%92%E8%8C%83%E5%BC%8F%5D%20NemoChonk-Nano%20%E7%9A%84%E8%BD%BB%E9%87%8F%E5%8C%96%E8%AE%BE%E8%AE%A1%E4%BD%BF%E5%85%B6%E5%9C%A8%E7%AB%AF%E4%BE%A7%E5%BA%94%E7%94%A8%E4%B8%AD%E6%9B%B4%E5%85%B7%E7%AB%9E%E4%BA%89%E5%8A%9B%EF%BC%8C%E6%88%96%E5%B0%86%E6%8E%A8%E5%8A%A8%E5%A4%9A%E6%A8%A1%E6%80%81%E4%BA%A4%E4%BA%92%E7%9A%84%E6%99%AE%E5%8F%8A%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fhuggingface.co%2Fmistralai%2FNemoChonk-Nano-95B-A7B-Preview">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">OpenAI 发布全双工音视频模型 GPT-Live-1.2 并上线 API</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>OpenAI 发布全双工音视频模型 GPT-Live-1.2，支持实时视频与屏幕共享，并上线 API 供开发者调用。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">GPT-Live-1.2 的全双工能力或将重塑实时音视频交互体验，尤其在远程协作与教育场景中。</span>
+      </div>
+      <div class="src-row"><a class="share-link" href="dailybriefing://share?title=OpenAI%20%E5%8F%91%E5%B8%83%E5%85%A8%E5%8F%8C%E5%B7%A5%E9%9F%B3%E8%A7%86%E9%A2%91%E6%A8%A1%E5%9E%8B%20GPT-Live-1.2%20%E5%B9%B6%E4%B8%8A%E7%BA%BF%20API&amp;text=OpenAI%20%E5%8F%91%E5%B8%83%E5%85%A8%E5%8F%8C%E5%B7%A5%E9%9F%B3%E8%A7%86%E9%A2%91%E6%A8%A1%E5%9E%8B%20GPT-Live-1.2%EF%BC%8C%E6%94%AF%E6%8C%81%E5%AE%9E%E6%97%B6%E8%A7%86%E9%A2%91%E4%B8%8E%E5%B1%8F%E5%B9%95%E5%85%B1%E4%BA%AB%EF%BC%8C%E5%B9%B6%E4%B8%8A%E7%BA%BF%20API%20%E4%BE%9B%E5%BC%80%E5%8F%91%E8%80%85%E8%B0%83%E7%94%A8%E3%80%82%EF%BC%88%5B%E4%BA%A4%E4%BA%92%E8%8C%83%E5%BC%8F%5D%20GPT-Live-1.2%20%E7%9A%84%E5%85%A8%E5%8F%8C%E5%B7%A5%E8%83%BD%E5%8A%9B%E6%88%96%E5%B0%86%E9%87%8D%E5%A1%91%E5%AE%9E%E6%97%B6%E9%9F%B3%E8%A7%86%E9%A2%91%E4%BA%A4%E4%BA%92%E4%BD%93%E9%AA%8C%EF%BC%8C%E5%B0%A4%E5%85%B6%E5%9C%A8%E8%BF%9C%E7%A8%8B%E5%8D%8F%E4%BD%9C%E4%B8%8E%E6%95%99%E8%82%B2%E5%9C%BA%E6%99%AF%E4%B8%AD%E3%80%82%EF%BC%89">分享</a></div>
+    </article>
+      
+    </section>
+
+    <section class="section" id="sec-terminal">
+      <h2 class="section-head">📱 智能终端与竞品情报</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">华为 nova 系列阔直板手机曝光</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>华为 nova 系列阔直板手机曝光，延续家族式横向跑道镜组设计，预计采用三摄 + 长焦方案，近期发布。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">华为 nova 系列阔直板手机的设计延续了家族风格，或将进一步巩固其在年轻用户市场的地位。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.ithome.com/1/045/854.htm" target="_blank" rel="noopener noreferrer">IT之家 ↗</a><a class="share-link" href="dailybriefing://share?title=%E5%8D%8E%E4%B8%BA%20nova%20%E7%B3%BB%E5%88%97%E9%98%94%E7%9B%B4%E6%9D%BF%E6%89%8B%E6%9C%BA%E6%9B%9D%E5%85%89&amp;text=%E5%8D%8E%E4%B8%BA%20nova%20%E7%B3%BB%E5%88%97%E9%98%94%E7%9B%B4%E6%9D%BF%E6%89%8B%E6%9C%BA%E6%9B%9D%E5%85%89%EF%BC%8C%E5%BB%B6%E7%BB%AD%E5%AE%B6%E6%97%8F%E5%BC%8F%E6%A8%AA%E5%90%91%E8%B7%91%E9%81%93%E9%95%9C%E7%BB%84%E8%AE%BE%E8%AE%A1%EF%BC%8C%E9%A2%84%E8%AE%A1%E9%87%87%E7%94%A8%E4%B8%89%E6%91%84%20%2B%20%E9%95%BF%E7%84%A6%E6%96%B9%E6%A1%88%EF%BC%8C%E8%BF%91%E6%9C%9F%E5%8F%91%E5%B8%83%E3%80%82%EF%BC%88%5B%E7%BB%88%E7%AB%AF%E5%8D%A1%E4%BD%8D%5D%20%E5%8D%8E%E4%B8%BA%20nova%20%E7%B3%BB%E5%88%97%E9%98%94%E7%9B%B4%E6%9D%BF%E6%89%8B%E6%9C%BA%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%BB%B6%E7%BB%AD%E4%BA%86%E5%AE%B6%E6%97%8F%E9%A3%8E%E6%A0%BC%EF%BC%8C%E6%88%96%E5%B0%86%E8%BF%9B%E4%B8%80%E6%AD%A5%E5%B7%A9%E5%9B%BA%E5%85%B6%E5%9C%A8%E5%B9%B4%E8%BD%BB%E7%94%A8%E6%88%B7%E5%B8%82%E5%9C%BA%E7%9A%84%E5%9C%B0%E4%BD%8D%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.ithome.com%2F1%2F045%2F854.htm">分享</a></div>
+    </article>
+      
+    <div class="insight-card">
+      <div class="insight-title">📱 竞品对标与 OS 规划启示</div>
+      <div class="insight-row">
+        <span class="insight-tag tag-action">竞品动作</span>
+        <span class="insight-body">华为 nova 系列阔直板手机延续家族式设计，主打年轻用户市场。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-pain">海外痛点</span>
+        <span class="insight-body">华为在海外市场面临本地化应用与服务的挑战，尤其是谷歌生态的缺失。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-reuse">ColorOS 可复用</span>
+        <span class="insight-body">ColorOS 可借鉴华为的设计语言，同时强化海外本地化服务，提升用户体验。</span>
+      </div>
+    </div>
+    </section>
+
+    <section class="section" id="sec-business">
+      <h2 class="section-head">🌐 科技商业与跨国合规</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">创业板指与恒生科技指数大幅下跌</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>创业板指今日下跌 3.40%，收于 2,284.84 点；恒生科技指数下跌 2.66%，收于 3,545.74 点。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">市场避险情绪升温，科技股普遍承压，或与近期政策不确定性有关。</span>
+      </div>
+      <div class="src-row"><a class="share-link" href="dailybriefing://share?title=%E5%88%9B%E4%B8%9A%E6%9D%BF%E6%8C%87%E4%B8%8E%E6%81%92%E7%94%9F%E7%A7%91%E6%8A%80%E6%8C%87%E6%95%B0%E5%A4%A7%E5%B9%85%E4%B8%8B%E8%B7%8C&amp;text=%E5%88%9B%E4%B8%9A%E6%9D%BF%E6%8C%87%E4%BB%8A%E6%97%A5%E4%B8%8B%E8%B7%8C%203.40%25%EF%BC%8C%E6%94%B6%E4%BA%8E%202%2C284.84%20%E7%82%B9%EF%BC%9B%E6%81%92%E7%94%9F%E7%A7%91%E6%8A%80%E6%8C%87%E6%95%B0%E4%B8%8B%E8%B7%8C%202.66%25%EF%BC%8C%E6%94%B6%E4%BA%8E%203%2C545.74%20%E7%82%B9%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E5%B8%82%E5%9C%BA%E9%81%BF%E9%99%A9%E6%83%85%E7%BB%AA%E5%8D%87%E6%B8%A9%EF%BC%8C%E7%A7%91%E6%8A%80%E8%82%A1%E6%99%AE%E9%81%8D%E6%89%BF%E5%8E%8B%EF%BC%8C%E6%88%96%E4%B8%8E%E8%BF%91%E6%9C%9F%E6%94%BF%E7%AD%96%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7%E6%9C%89%E5%85%B3%E3%80%82%EF%BC%89">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">美国国会通过芯片出口管制法案</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>美国国会通过 3 项芯片出口管制法案，限制 AI 芯片出口至中国，法案已呈交总统特朗普签署。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">芯片出口管制法案或将加剧全球芯片短缺，并推动中国加速国产芯片研发。</span>
+      </div>
+      <div class="src-row"><a class="share-link" href="dailybriefing://share?title=%E7%BE%8E%E5%9B%BD%E5%9B%BD%E4%BC%9A%E9%80%9A%E8%BF%87%E8%8A%AF%E7%89%87%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E6%B3%95%E6%A1%88&amp;text=%E7%BE%8E%E5%9B%BD%E5%9B%BD%E4%BC%9A%E9%80%9A%E8%BF%87%203%20%E9%A1%B9%E8%8A%AF%E7%89%87%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E6%B3%95%E6%A1%88%EF%BC%8C%E9%99%90%E5%88%B6%20AI%20%E8%8A%AF%E7%89%87%E5%87%BA%E5%8F%A3%E8%87%B3%E4%B8%AD%E5%9B%BD%EF%BC%8C%E6%B3%95%E6%A1%88%E5%B7%B2%E5%91%88%E4%BA%A4%E6%80%BB%E7%BB%9F%E7%89%B9%E6%9C%97%E6%99%AE%E7%AD%BE%E7%BD%B2%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E8%8A%AF%E7%89%87%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E6%B3%95%E6%A1%88%E6%88%96%E5%B0%86%E5%8A%A0%E5%89%A7%E5%85%A8%E7%90%83%E8%8A%AF%E7%89%87%E7%9F%AD%E7%BC%BA%EF%BC%8C%E5%B9%B6%E6%8E%A8%E5%8A%A8%E4%B8%AD%E5%9B%BD%E5%8A%A0%E9%80%9F%E5%9B%BD%E4%BA%A7%E8%8A%AF%E7%89%87%E7%A0%94%E5%8F%91%E3%80%82%EF%BC%89">分享</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-film">
+      <h2 class="section-head">🎬 影视与文娱工业全景</h2>
+      <div class="badge-row"><span class="film-badge" style="background:#DCFCE7;color:#166534;">流媒体上线</span><span class="film-badge" style="background:#DBEAFE;color:#1E40AF;">新片预告</span></div>
+      
+    <article class="card">
+      
+      <h3 class="item-title">Netflix 圣诞周上新超 30 项内容</h3>
+      <div class="metric-pill">📊 12月21日 Netflix上线</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Netflix 圣诞周（12 月 21–27 日）上新超 30 项内容，大卫·芬奇新作《The Further Mis-Adventures of Cliff Booth》领衔。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">Netflix 圣诞周上新内容丰富，或将吸引大量用户订阅，巩固其在流媒体市场的领先地位。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.whats-on-netflix.com/coming-soon/whats-coming-to-netflix-this-week-christmas-week-dec-21-to-27-2026/" target="_blank" rel="noopener noreferrer">What&#x27;s on Netflix ↗</a><a class="share-link" href="dailybriefing://share?title=Netflix%20%E5%9C%A3%E8%AF%9E%E5%91%A8%E4%B8%8A%E6%96%B0%E8%B6%85%2030%20%E9%A1%B9%E5%86%85%E5%AE%B9&amp;text=Netflix%20%E5%9C%A3%E8%AF%9E%E5%91%A8%EF%BC%8812%20%E6%9C%88%2021%E2%80%9327%20%E6%97%A5%EF%BC%89%E4%B8%8A%E6%96%B0%E8%B6%85%2030%20%E9%A1%B9%E5%86%85%E5%AE%B9%EF%BC%8C%E5%A4%A7%E5%8D%AB%C2%B7%E8%8A%AC%E5%A5%87%E6%96%B0%E4%BD%9C%E3%80%8AThe%20Further%20Mis-Adventures%20of%20Cliff%20Booth%E3%80%8B%E9%A2%86%E8%A1%94%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20Netflix%20%E5%9C%A3%E8%AF%9E%E5%91%A8%E4%B8%8A%E6%96%B0%E5%86%85%E5%AE%B9%E4%B8%B0%E5%AF%8C%EF%BC%8C%E6%88%96%E5%B0%86%E5%90%B8%E5%BC%95%E5%A4%A7%E9%87%8F%E7%94%A8%E6%88%B7%E8%AE%A2%E9%98%85%EF%BC%8C%E5%B7%A9%E5%9B%BA%E5%85%B6%E5%9C%A8%E6%B5%81%E5%AA%92%E4%BD%93%E5%B8%82%E5%9C%BA%E7%9A%84%E9%A2%86%E5%85%88%E5%9C%B0%E4%BD%8D%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.whats-on-netflix.com%2Fcoming-soon%2Fwhats-coming-to-netflix-this-week-christmas-week-dec-21-to-27-2026%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">环球发布恐怖续作《The Exorcist: Martyrs》第二支官方预告</h3>
+      <div class="metric-pill">📊 第二支官方预告</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>环球发布恐怖续作《The Exorcist: Martyrs》第二支官方预告，影片将于 2027 年 1 月 13 日北美上映。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">《The Exorcist: Martyrs》的预告片延续了系列经典恐怖元素，或将吸引大量粉丝观影。</span>
+      </div>
+      <div class="src-row"><a class="share-link" href="dailybriefing://share?title=%E7%8E%AF%E7%90%83%E5%8F%91%E5%B8%83%E6%81%90%E6%80%96%E7%BB%AD%E4%BD%9C%E3%80%8AThe%20Exorcist%3A%20Martyrs%E3%80%8B%E7%AC%AC%E4%BA%8C%E6%94%AF%E5%AE%98%E6%96%B9%E9%A2%84%E5%91%8A&amp;text=%E7%8E%AF%E7%90%83%E5%8F%91%E5%B8%83%E6%81%90%E6%80%96%E7%BB%AD%E4%BD%9C%E3%80%8AThe%20Exorcist%3A%20Martyrs%E3%80%8B%E7%AC%AC%E4%BA%8C%E6%94%AF%E5%AE%98%E6%96%B9%E9%A2%84%E5%91%8A%EF%BC%8C%E5%BD%B1%E7%89%87%E5%B0%86%E4%BA%8E%202027%20%E5%B9%B4%201%20%E6%9C%88%2013%20%E6%97%A5%E5%8C%97%E7%BE%8E%E4%B8%8A%E6%98%A0%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E3%80%8AThe%20Exorcist%3A%20Martyrs%E3%80%8B%E7%9A%84%E9%A2%84%E5%91%8A%E7%89%87%E5%BB%B6%E7%BB%AD%E4%BA%86%E7%B3%BB%E5%88%97%E7%BB%8F%E5%85%B8%E6%81%90%E6%80%96%E5%85%83%E7%B4%A0%EF%BC%8C%E6%88%96%E5%B0%86%E5%90%B8%E5%BC%95%E5%A4%A7%E9%87%8F%E7%B2%89%E4%B8%9D%E8%A7%82%E5%BD%B1%E3%80%82%EF%BC%89">分享</a></div>
+    </article>
+      
+    </section>
+
+    <footer class="footer">
+      期号 2026-12-22-evening · 2.2 移动端精排 · 多源实抓（25 个信源） 实抓 133 条
+    </footer>
+  </div>
+</body>
+</html>

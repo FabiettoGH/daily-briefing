@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2026-12-22</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-evening.html</link>
+      <guid isPermaLink="false">2026-12-22-evening</guid>
+      <pubDate>Tue, 22 Dec 2026 18:16:04 +0800</pubDate>
+      <description>Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜，单日获 +1,926 Stars。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-evening.m4a" length="8061490" type="audio/mp4" />
+      <itunes:duration>06:12</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2026-12-22</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-morning.html</link>
       <guid isPermaLink="false">2026-12-22-morning</guid>
@@ -137,16 +147,6 @@
       <description>谷歌免费开放Mac版Gemini桌面操控，称其可在后台窗口处理桌面重复任务。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-morning.m4a" length="6860006" type="audio/mp4" />
       <itunes:duration>05:15</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视晚报 · 2026-12-15</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-15-evening.html</link>
-      <guid isPermaLink="false">2026-12-15-evening</guid>
-      <pubDate>Tue, 15 Dec 2026 18:50:25 +0800</pubDate>
-      <description>商汤科技发布日日新 SenseNova 6.9 Flash 模型，主打三维空间构建与代码生成视频，官方目标国产芯片承载八成推理。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-15-evening.m4a" length="8261861" type="audio/mp4" />
-      <itunes:duration>06:25</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

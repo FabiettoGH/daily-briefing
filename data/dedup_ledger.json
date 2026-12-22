@@ -225,6 +225,20 @@
         "2026 在线女性影评人协会奖（OAFFC）揭晓《You Can See Everything》夺最佳影片",
         "环球与 Taika Waititi 启动《Dungeon Crawler Carl》电影开发联动剧集"
       ]
+    },
+    {
+      "id": "2026-12-22-evening",
+      "date": "2026-12-22",
+      "edition_key": "evening",
+      "topics": [
+        "Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜",
+        "Mistral 开源多模态模型 NemoChonk-Nano 登顶 Hugging Face 热门榜",
+        "华为 nova 系列阔直板手机曝光",
+        "创业板指与恒生科技指数大幅下跌",
+        "美国国会通过芯片出口管制法案",
+        "Netflix 圣诞周上新超 30 项内容",
+        "环球发布恐怖续作《The Exorcist: Martyrs》第二支官方预告"
+      ]
     }
   ]
 }
