@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-22-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-22",
-  "updated_at": "2026-12-22T18:16:04+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-22",
+  "id": "2026-12-23-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-23",
+  "updated_at": "2026-12-23T08:20:53+08:00",
+  "title": "每日科技与影视早报 · 2026-12-23",
   "kpis": [
     {
-      "label": "创业板指",
-      "value": "-3.40%",
-      "sub": "2,284.84 · 显著异动"
-    },
-    {
-      "label": "恒生科技指数",
-      "value": "-2.66%",
-      "sub": "3,545.74 · 显著异动"
-    },
-    {
       "label": "GitHub 今日飙升",
-      "value": "+1,926★",
-      "sub": "cinetic"
+      "value": "+2,518★",
+      "sub": "NOCA"
+    },
+    {
+      "label": "英伟达",
+      "value": "-4.60%",
+      "sub": "134.93 · 显著异动"
+    },
+    {
+      "label": "奖季与十佳风向",
+      "value": "23条新讯",
+      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜，单日获 +1,926 Stars。",
-    "华为 nova 系列阔直板手机曝光，延续家族式横向跑道镜组设计，预计近期发布。",
-    "Netflix 圣诞周上新超 30 项内容，大卫·芬奇新作《The Further Mis-Adventures of Cliff Booth》领衔。"
+    "OpenAI 升级金融服务版 ChatGPT 并搭载 GPT-6.3 Astra，官方称强化了金融推理、检索、公司筛选与扩展数据能力。",
+    "英伟达 12 月 22 日股价下挫 4.60% 收于 134.93，单日跌 6.51，在美国国会通过更严芯片出口管制法案后走弱。",
+    "诺兰执导的《The Odyssey》在 2026 年黑人影评人协会奖上表现突出，共斩获最佳影片与最佳导演等 5 项大奖。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-evening.m4a",
-  "audio_duration_sec": 372,
-  "audio_size_bytes": 8061490,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-morning.m4a",
+  "audio_duration_sec": 360,
+  "audio_size_bytes": 7851123,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 116
+      "start_sec": 126
     },
     {
       "title": "科技商业",
-      "start_sec": 199
+      "start_sec": 185
     },
     {
       "title": "影视文娱",
-      "start_sec": 242
+      "start_sec": 252
     }
   ]
 }

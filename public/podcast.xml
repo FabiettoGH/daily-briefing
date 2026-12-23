@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2026-12-23</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-morning.html</link>
+      <guid isPermaLink="false">2026-12-23-morning</guid>
+      <pubDate>Wed, 23 Dec 2026 08:20:53 +0800</pubDate>
+      <description>OpenAI 升级金融服务版 ChatGPT 并搭载 GPT-6.3 Astra，官方称强化了金融推理、检索、公司筛选与扩展数据能力。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-morning.m4a" length="7851123" type="audio/mp4" />
+      <itunes:duration>06:00</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-22</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-evening.html</link>
       <guid isPermaLink="false">2026-12-22-evening</guid>
@@ -137,16 +147,6 @@
       <description>HeyGen开源人工智能视频编辑器hyperframes在GitHub单日新增3193星，支持编写代码直接渲染生成视频。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-evening.m4a" length="7381949" type="audio/mp4" />
       <itunes:duration>05:33</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视早报 · 2026-12-16</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-16-morning.html</link>
-      <guid isPermaLink="false">2026-12-16-morning</guid>
-      <pubDate>Wed, 16 Dec 2026 08:21:30 +0800</pubDate>
-      <description>谷歌免费开放Mac版Gemini桌面操控，称其可在后台窗口处理桌面重复任务。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-morning.m4a" length="6860006" type="audio/mp4" />
-      <itunes:duration>05:15</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

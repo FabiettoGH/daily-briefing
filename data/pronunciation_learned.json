@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-22T00:38:35Z",
+  "updated_at": "2026-12-23T00:25:42Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -109,6 +109,78 @@
       "ipa": "ˌdʒiː ɛs ˈɛm",
       "fish_text": "GSM",
       "category": "ai"
+    },
+    {
+      "term": "Noca",
+      "aliases": [
+        "Noca"
+      ],
+      "ipa": "ˈnoʊkə",
+      "fish_text": "Noca",
+      "category": "tech"
+    },
+    {
+      "term": "Devin",
+      "aliases": [
+        "Devin"
+      ],
+      "ipa": "ˈdɛvɪn",
+      "fish_text": "Devin",
+      "category": "ai"
+    },
+    {
+      "term": "Astra",
+      "aliases": [
+        "Astra"
+      ],
+      "ipa": "ˈæstrə",
+      "fish_text": "Astra",
+      "category": "ai"
+    },
+    {
+      "term": "DeepMind",
+      "aliases": [
+        "DeepMind"
+      ],
+      "ipa": "ˌdiːpˈmaɪnd",
+      "fish_text": "DeepMind",
+      "category": "ai"
+    },
+    {
+      "term": "TechCrunch",
+      "aliases": [
+        "TechCrunch"
+      ],
+      "ipa": "ˈtɛkkrʌntʃ",
+      "fish_text": "TechCrunch",
+      "category": "tech"
+    },
+    {
+      "term": "Cognition",
+      "aliases": [
+        "Cognition"
+      ],
+      "ipa": "kɑːɡˈnɪʃən",
+      "fish_text": "Cognition",
+      "category": "ai"
+    },
+    {
+      "term": "Grammarly",
+      "aliases": [
+        "Grammarly"
+      ],
+      "ipa": "ˈɡræmərli",
+      "fish_text": "Grammarly",
+      "category": "tech"
+    },
+    {
+      "term": "Modem",
+      "aliases": [
+        "Modem"
+      ],
+      "ipa": "ˈmoʊdəm",
+      "fish_text": "Modem",
+      "category": "tech"
     }
   ]
 }
