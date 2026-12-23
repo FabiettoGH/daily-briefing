@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-23-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-23-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-23",
-  "updated_at": "2026-12-23T08:20:53+08:00",
-  "title": "每日科技与影视早报 · 2026-12-23",
+  "updated_at": "2026-12-23T18:16:00+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-23",
   "kpis": [
+    {
+      "label": "创业板指",
+      "value": "-2.52%",
+      "sub": "2,227.33 · 显著异动"
+    },
+    {
+      "label": "恒生指数",
+      "value": "+1.63%",
+      "sub": "22,593.49 · 显著异动"
+    },
     {
       "label": "GitHub 今日飙升",
       "value": "+2,518★",
       "sub": "NOCA"
-    },
-    {
-      "label": "英伟达",
-      "value": "-4.60%",
-      "sub": "134.93 · 显著异动"
-    },
-    {
-      "label": "奖季与十佳风向",
-      "value": "23条新讯",
-      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "OpenAI 升级金融服务版 ChatGPT 并搭载 GPT-6.3 Astra，官方称强化了金融推理、检索、公司筛选与扩展数据能力。",
-    "英伟达 12 月 22 日股价下挫 4.60% 收于 134.93，单日跌 6.51，在美国国会通过更严芯片出口管制法案后走弱。",
-    "诺兰执导的《The Odyssey》在 2026 年黑人影评人协会奖上表现突出，共斩获最佳影片与最佳导演等 5 项大奖。"
+    "面壁智能发布原生全双工全模态智能体 MiniCPM-o 5.5，总参数350亿并激活约30亿，计划后续开源。",
+    "消息称三星与SK海力士开始签署7年期存储芯片长协，将规划周期延长至2033年。",
+    "好莱坞传奇演员兼奥斯卡获奖导演克林特·伊斯特伍德逝世，享年96岁，演艺生涯横跨近70年。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-morning.m4a",
-  "audio_duration_sec": 360,
-  "audio_size_bytes": 7851123,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-evening.m4a",
+  "audio_duration_sec": 372,
+  "audio_size_bytes": 8152962,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -43,11 +43,11 @@
     },
     {
       "title": "科技商业",
-      "start_sec": 185
+      "start_sec": 180
     },
     {
       "title": "影视文娱",
-      "start_sec": 252
+      "start_sec": 248
     }
   ]
 }

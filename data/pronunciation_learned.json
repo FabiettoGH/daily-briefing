@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-23T00:25:42Z",
+  "updated_at": "2026-12-23T10:30:58Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -180,6 +180,78 @@
       ],
       "ipa": "ˈmoʊdəm",
       "fish_text": "Modem",
+      "category": "tech"
+    },
+    {
+      "term": "MiniCPM",
+      "aliases": [
+        "MiniCPM"
+      ],
+      "ipa": "ˈmɪni siː piː ɛm",
+      "fish_text": "MiniCPM",
+      "category": "ai"
+    },
+    {
+      "term": "MoE",
+      "aliases": [
+        "MoE"
+      ],
+      "ipa": "ɛm oʊ ˈiː",
+      "fish_text": "MoE",
+      "category": "ai"
+    },
+    {
+      "term": "Agentic",
+      "aliases": [
+        "Agentic"
+      ],
+      "ipa": "eɪˈdʒɛntɪk",
+      "fish_text": "Agentic",
+      "category": "ai"
+    },
+    {
+      "term": "WorkX",
+      "aliases": [
+        "WorkX"
+      ],
+      "ipa": "ˈwɜːrk ɛks",
+      "fish_text": "WorkX",
+      "category": "tech"
+    },
+    {
+      "term": "Cloudflare",
+      "aliases": [
+        "Cloudflare"
+      ],
+      "ipa": "ˈklaʊdˌflɛr",
+      "fish_text": "Cloudflare",
+      "category": "tech"
+    },
+    {
+      "term": "GSMArena",
+      "aliases": [
+        "GSMArena"
+      ],
+      "ipa": "dʒiː ɛs ɛm əˈriːnə",
+      "fish_text": "GSMArena",
+      "category": "tech"
+    },
+    {
+      "term": "Redmi",
+      "aliases": [
+        "Redmi"
+      ],
+      "ipa": "ˈrɛdmiː",
+      "fish_text": "Redmi",
+      "category": "tech"
+    },
+    {
+      "term": "Aura",
+      "aliases": [
+        "Aura"
+      ],
+      "ipa": "ˈɔːrə",
+      "fish_text": "Aura",
       "category": "tech"
     }
   ]

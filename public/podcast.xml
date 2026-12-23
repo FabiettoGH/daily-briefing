@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2026-12-23</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-evening.html</link>
+      <guid isPermaLink="false">2026-12-23-evening</guid>
+      <pubDate>Wed, 23 Dec 2026 18:16:00 +0800</pubDate>
+      <description>面壁智能发布原生全双工全模态智能体 MiniCPM-o 5.5，总参数350亿并激活约30亿，计划后续开源。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-evening.m4a" length="8152962" type="audio/mp4" />
+      <itunes:duration>06:12</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2026-12-23</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-morning.html</link>
       <guid isPermaLink="false">2026-12-23-morning</guid>
@@ -137,16 +147,6 @@
       <description>谷歌正式发布升级版音频模型Gemini Live 1及首款全双工模型，距离前代发布仅仅相隔14天。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-17-morning.m4a" length="8220549" type="audio/mp4" />
       <itunes:duration>06:08</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视晚报 · 2026-12-16</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-16-evening.html</link>
-      <guid isPermaLink="false">2026-12-16-evening</guid>
-      <pubDate>Wed, 16 Dec 2026 18:15:54 +0800</pubDate>
-      <description>HeyGen开源人工智能视频编辑器hyperframes在GitHub单日新增3193星，支持编写代码直接渲染生成视频。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-16-evening.m4a" length="7381949" type="audio/mp4" />
-      <itunes:duration>05:33</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

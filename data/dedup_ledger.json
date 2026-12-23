@@ -234,6 +234,25 @@
         "Netflix 续订巴西诈骗剧《Grifters》第二季",
         "狮门影业使用 AI 重配《Michael》第三幕移除虐待指控内容"
       ]
+    },
+    {
+      "id": "2026-12-23-evening",
+      "date": "2026-12-23",
+      "edition_key": "evening",
+      "topics": [
+        "面壁智能发布原生全双工全模态智能体 MiniCPM-o 5.5（35B MoE/约3B激活）",
+        "GitHub 开源智能体技能库 sickn33/agentic-awesome-skills 单日新增 828 Stars",
+        "HF Daily Papers 榜首论文《WorkX》获 85 Upvotes 聚焦隐私与成本优化助手",
+        "Cloudflare 调整 Responsible AI 页面移除不训练 LLM 数据表述引 HN 热议",
+        "小米官宣 2027 年 1 月 5 日印度发布 Redmi Note 17 Aura Edition 与 Watch 6 Lite",
+        "Google 在 Android 端推送 Gemini 与 Google Messages 深度集成",
+        "传三星电子与 SK 海力士签署 7 年期存储芯片长协延长规划至 2033 年",
+        "深港和粤澳跨境数据验证平台正式接通并覆盖大湾区 9+2 城市",
+        "传奇导演兼演员克林特·伊斯特伍德逝世享年 96 岁",
+        "北美年度总票房自 2019 年以来首次突破 100 亿美元",
+        "《Avengers: Doomsday》宣发创纪录",
+        "Netflix 12 月 14–20 日周榜《JonBenét Ramsey》登顶且《Unaccustomed Earth》落榜"
+      ]
     }
   ]
 }
