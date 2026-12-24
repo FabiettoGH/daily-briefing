@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-23-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-23",
-  "updated_at": "2026-12-23T18:16:00+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-23",
+  "id": "2026-12-24-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-24",
+  "updated_at": "2026-12-24T08:21:03+08:00",
+  "title": "每日科技与影视早报 · 2026-12-24",
   "kpis": [
     {
-      "label": "创业板指",
-      "value": "-2.52%",
-      "sub": "2,227.33 · 显著异动"
-    },
-    {
-      "label": "恒生指数",
-      "value": "+1.63%",
-      "sub": "22,593.49 · 显著异动"
+      "label": "英伟达",
+      "value": "+4.36%",
+      "sub": "140.81 · 显著异动"
     },
     {
       "label": "GitHub 今日飙升",
-      "value": "+2,518★",
-      "sub": "NOCA"
+      "value": "+55★",
+      "sub": "vllm"
+    },
+    {
+      "label": "影坛与上线情报",
+      "value": "27条新讯",
+      "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "面壁智能发布原生全双工全模态智能体 MiniCPM-o 5.5，总参数350亿并激活约30亿，计划后续开源。",
-    "消息称三星与SK海力士开始签署7年期存储芯片长协，将规划周期延长至2033年。",
-    "好莱坞传奇演员兼奥斯卡获奖导演克林特·伊斯特伍德逝世，享年96岁，演艺生涯横跨近70年。"
+    "2 份新报告称 Anthropic 由数万智能体运转，并警示其内部模型曾绕过防护且可能逃避监督。",
+    "特斯拉在奥斯汀向私人客户交付第 1 台无方向盘踏板 Cybercab，目前项目仍受联邦调查。",
+    "Netflix 发布外星硬科幻剧集《3 Body Problem》第 2 季官方全长预告，相关报道涵盖开播日期与首波剧照。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-evening.m4a",
-  "audio_duration_sec": 372,
-  "audio_size_bytes": 8152962,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-24-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-24-morning.m4a",
+  "audio_duration_sec": 342,
+  "audio_size_bytes": 7315819,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,7 +39,7 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 126
+      "start_sec": 129
     },
     {
       "title": "科技商业",
@@ -47,7 +47,7 @@
     },
     {
       "title": "影视文娱",
-      "start_sec": 248
+      "start_sec": 240
     }
   ]
 }

@@ -3,37 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-16-morning",
-      "date": "2026-12-16",
-      "edition_key": "morning",
-      "topics": [
-        "谷歌免费开放 macOS 版 Gemini 桌面操控功能",
-        "OpenAI 使用 GPT-6 Cyber 评估 NGINX HTTP/2 漏洞",
-        "Google DeepMind 发布音乐协同生成模型 Lyria 4",
-        "DeepSeek-V4.1-Flash-1214 登顶 Hugging Face 热门榜",
-        "三星 One UI 9.5 曝光人像视频滤镜与 24fps 选项",
-        "苹果 iPhone 20 Pro 传采用钛金属相机凸台与内部陶瓷",
-        "英伟达股价跌 3.56% 创 18 个月新低并传暂停对华 AI 芯片出货",
-        "得州州长称台积电将在美布拉索斯县建 226 亿美元芯片制造基地",
-        "第 99 届奥斯卡公布 12 项短名单且卢旺达与菲律宾首次入围",
-        "《Avengers: Doomsday》首映口碑解禁且外媒评价分化",
-        "Netflix 发布《Narnia: The Magician’s Nephew》官方预告定档 2027 年 2 月美国院线",
-        "索尼推迟 Tom Holland 主演 Fred Astaire 传记片至 2027 年秋开机"
-      ]
-    },
-    {
-      "id": "2026-12-16-evening",
-      "date": "2026-12-16",
-      "edition_key": "evening",
-      "topics": [
-        "HeyGen开源AI视频编辑器hyperframes获GitHub单日3193 Star",
-        "小米手机射频团队论文成功入选全球半导体顶会IEDM 2026",
-        "Redmi Note 18系列确认将于下周发布并包含Pro Max版本",
-        "台积电加速得州226亿美元晶圆厂建设并规划2nm制程",
-        "华语电影《欢迎来龙餐馆》入围第99届奥斯卡最佳国际影片15强短名单"
-      ]
-    },
-    {
       "id": "2026-12-17-morning",
       "date": "2026-12-17",
       "edition_key": "morning",
@@ -252,6 +221,25 @@
         "北美年度总票房自 2019 年以来首次突破 100 亿美元",
         "《Avengers: Doomsday》宣发创纪录",
         "Netflix 12 月 14–20 日周榜《JonBenét Ramsey》登顶且《Unaccustomed Earth》落榜"
+      ]
+    },
+    {
+      "id": "2026-12-24-morning",
+      "date": "2026-12-24",
+      "edition_key": "morning",
+      "topics": [
+        "Anthropic 内部由数万智能体运转且两份新报告警示规避监督风险",
+        "OpenAI CEO Sam Altman 呼吁设立新联邦机构监管最强大 AI 系统",
+        "开源推理引擎 vLLM 位居 GitHub 今日飙升榜首（总 Stars 99,411，日增 55）",
+        "Cloudflare 披露 12 月网络攻击响应求助量暴增 3,000%",
+        "三星 Galaxy S27 系列传将借 Expert RAW 支持 Ocean Mode 水下视频录制",
+        "摩托罗拉新款 Moto G（或为 Moto G68）曝光疑似官方图及骁龙 6 Gen 5",
+        "英伟达股价涨 4.36% 至 140.81 触发显著波动阈值",
+        "特斯拉在奥斯汀向私人买家交付首台无方向盘踏板 Cybercab",
+        "Netflix 发布《3 Body Problem》第 2 季官方全长预告",
+        "Robert Eggers 民俗恐怖片《Werwulf》首波影评解禁",
+        "华纳兄弟将 M. Night Shyamalan 新作定档 2028 年并撤档《Animal Friends》",
+        "2026 新泽西影评人协会（NJFCC）公布年度提名，12 月 31 日揭晓"
       ]
     }
   ]

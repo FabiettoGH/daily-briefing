@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-23T10:30:58Z",
+  "updated_at": "2026-12-24T00:28:16Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -253,6 +253,51 @@
       "ipa": "ˈɔːrə",
       "fish_text": "Aura",
       "category": "tech"
+    },
+    {
+      "term": "Cybercab",
+      "aliases": [
+        "Cybercab"
+      ],
+      "ipa": "ˈsaɪbərkæb",
+      "fish_text": "Cybercab",
+      "category": "tech"
+    },
+    {
+      "term": "Geekbench",
+      "aliases": [
+        "Geekbench"
+      ],
+      "ipa": "ˈɡiːkbɛntʃ",
+      "fish_text": "Geekbench",
+      "category": "tech"
+    },
+    {
+      "term": "IndieWire",
+      "aliases": [
+        "IndieWire"
+      ],
+      "ipa": "ˈɪndiwaɪər",
+      "fish_text": "IndieWire",
+      "category": "film"
+    },
+    {
+      "term": "Eggers",
+      "aliases": [
+        "Eggers"
+      ],
+      "ipa": "ˈɛɡərz",
+      "fish_text": "Eggers",
+      "category": "film"
+    },
+    {
+      "term": "Werwulf",
+      "aliases": [
+        "Werwulf"
+      ],
+      "ipa": "ˈwɛərwʊlf",
+      "fish_text": "Werwulf",
+      "category": "film"
     }
   ]
 }
