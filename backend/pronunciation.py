@@ -315,7 +315,7 @@ def auto_enrich_pronunciation_dict(
             cfg = build_generate_config(
                 model_name,
                 system_instruction=_ENRICH_SYSTEM,
-                thinking_level="LOW",
+                thinking_level="HIGH",
                 temperature=0.1,
                 response_mime_type="application/json",
             )

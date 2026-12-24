@@ -111,7 +111,10 @@ def test_auto_enrich_persists_learned_entries_and_curated_wins(tmp_path: Path) -
 
     class FakeModels:
         def generate_content(self, *, model: str, contents: str, config: object):
+            from google.genai import types
+
             assert model == "gemini-helium"
+            assert config.thinking_config.thinking_level == types.ThinkingLevel.HIGH
             return SimpleNamespace(text=fake_response, candidates=[])
 
     with patch("google.genai.Client", return_value=SimpleNamespace(models=FakeModels())):
