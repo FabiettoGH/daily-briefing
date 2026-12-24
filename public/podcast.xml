@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2026-12-24</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-24-evening.html</link>
+      <guid isPermaLink="false">2026-12-24-evening</guid>
+      <pubDate>Thu, 24 Dec 2026 18:15:52 +0800</pubDate>
+      <description>Muse-Glimmer-1.5-30B-GGUF 在 Hugging Face 下载达 2,408,280 次，约为 meta-models 版本的 52.8 倍。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-24-evening.m4a" length="7021992" type="audio/mp4" />
+      <itunes:duration>05:24</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2026-12-24</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-24-morning.html</link>
       <guid isPermaLink="false">2026-12-24-morning</guid>
@@ -137,16 +147,6 @@
       <description>OpenAI发布2026年全球选举后报告，全面回顾协助选民获取可靠信息及遏制技术滥用举措。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-18-morning.m4a" length="7646017" type="audio/mp4" />
       <itunes:duration>05:54</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视晚报 · 2026-12-17</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-17-evening.html</link>
-      <guid isPermaLink="false">2026-12-17-evening</guid>
-      <pubDate>Thu, 17 Dec 2026 18:16:19 +0800</pubDate>
-      <description>研究团队Pluralis成功跨欧洲7国公网部署万亿参数大模型，中位速度达每秒17.8个Token。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-17-evening.m4a" length="7408275" type="audio/mp4" />
-      <itunes:duration>05:42</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

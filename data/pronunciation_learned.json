@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-24T00:28:16Z",
+  "updated_at": "2026-12-24T10:22:56Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -298,6 +298,42 @@
       "ipa": "ˈwɛərwʊlf",
       "fish_text": "Werwulf",
       "category": "film"
+    },
+    {
+      "term": "Unsloth",
+      "aliases": [
+        "Unsloth"
+      ],
+      "ipa": "ʌnˈslɔːθ",
+      "fish_text": "Unsloth",
+      "category": "ai"
+    },
+    {
+      "term": "Gguf",
+      "aliases": [
+        "Gguf"
+      ],
+      "ipa": "ˌdʒiːˌdʒiːˌjuːˈɛf",
+      "fish_text": "GGUF",
+      "category": "ai"
+    },
+    {
+      "term": "Neutrino",
+      "aliases": [
+        "Neutrino"
+      ],
+      "ipa": "nuːˈtriːnoʊ",
+      "fish_text": "Neutrino",
+      "category": "tech"
+    },
+    {
+      "term": "Elec",
+      "aliases": [
+        "Elec"
+      ],
+      "ipa": "ɪˈlɛk",
+      "fish_text": "Elec",
+      "category": "tech"
     }
   ]
 }

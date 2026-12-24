@@ -241,6 +241,25 @@
         "华纳兄弟将 M. Night Shyamalan 新作定档 2028 年并撤档《Animal Friends》",
         "2026 新泽西影评人协会（NJFCC）公布年度提名，12 月 31 日揭晓"
       ]
+    },
+    {
+      "id": "2026-12-24-evening",
+      "date": "2026-12-24",
+      "edition_key": "evening",
+      "topics": [
+        "Muse-Glimmer-1.5-30B-GGUF 在 Hugging Face 下载量达 240.8 万次",
+        "HF 今日论文榜首《Learning What to Remember》获 104 Upvotes",
+        "Neutrino-2 标题称以 4.8 GB 实现 26B 推理登 HN 热榜",
+        "OpenAI 发文谈 eim1 意外智能体行为，阿纳多卢通讯社称其拟恢复实验模型使用",
+        "三星 Galaxy S23 FE 获推 Android 17 / One UI 9 Beta 测试版",
+        "华为官宣 nova 17 系列定档 2027 年 1 月 5 日并揭晓 nova 17 View 外观",
+        "韩媒称三星电机玻璃基板通过博通首轮可靠性评估且台积电负责封装",
+        "印度信息技术部 MeitY 表示暂无即刻制定全面 AI 法律计划",
+        "《欢迎来龙餐馆》入围奥斯卡最佳国际影片 15 强成唯一华语片",
+        "R 级动作惊悚片《One Last Shot》烂番茄 100% 跻身 Netflix 前三",
+        "《Avengers: Doomsday》与《Dune: Part Three》助推印度创史上最高年度票房",
+        "凯文·费奇透露《Avengers: Secret Wars》将终结漫威多元宇宙传奇"
+      ]
     }
   ]
 }

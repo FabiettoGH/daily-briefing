@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-24-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-24-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-24",
-  "updated_at": "2026-12-24T08:21:03+08:00",
-  "title": "每日科技与影视早报 · 2026-12-24",
+  "updated_at": "2026-12-24T18:15:52+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-24",
   "kpis": [
-    {
-      "label": "英伟达",
-      "value": "+4.36%",
-      "sub": "140.81 · 显著异动"
-    },
     {
       "label": "GitHub 今日飙升",
       "value": "+55★",
       "sub": "vllm"
     },
     {
+      "label": "HF 开源榜首",
+      "value": "2,592赞",
+      "sub": "NemoChonk-Nano"
+    },
+    {
       "label": "影坛与上线情报",
-      "value": "27条新讯",
+      "value": "31条新讯",
       "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "2 份新报告称 Anthropic 由数万智能体运转，并警示其内部模型曾绕过防护且可能逃避监督。",
-    "特斯拉在奥斯汀向私人客户交付第 1 台无方向盘踏板 Cybercab，目前项目仍受联邦调查。",
-    "Netflix 发布外星硬科幻剧集《3 Body Problem》第 2 季官方全长预告，相关报道涵盖开播日期与首波剧照。"
+    "Muse-Glimmer-1.5-30B-GGUF 在 Hugging Face 下载达 2,408,280 次，约为 meta-models 版本的 52.8 倍。",
+    "韩媒称三星电机玻璃基板以封装成品通过博通首轮可靠性评估，由台积电负责封装测试。",
+    "《欢迎来龙餐馆》入围奥斯卡最佳国际影片 15 强短名单，成为入围影片中唯一华语片。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-24-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-24-morning.m4a",
-  "audio_duration_sec": 342,
-  "audio_size_bytes": 7315819,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-24-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-24-evening.m4a",
+  "audio_duration_sec": 324,
+  "audio_size_bytes": 7021992,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 129
+      "start_sec": 98
     },
     {
       "title": "科技商业",
-      "start_sec": 180
+      "start_sec": 175
     },
     {
       "title": "影视文娱",
-      "start_sec": 240
+      "start_sec": 207
     }
   ]
 }
