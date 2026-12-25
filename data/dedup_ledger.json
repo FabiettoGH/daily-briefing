@@ -247,6 +247,24 @@
         "《Artificial》被亚马逊转售 Neon 定于 12 月 25 日限定上映",
         "Netflix 取消 2026 上半年观看量第 8 剧集 Man on Fire 第 2 季"
       ]
+    },
+    {
+      "id": "2026-12-25-evening",
+      "date": "2026-12-25",
+      "edition_key": "evening",
+      "topics": [
+        "UI/UX 设计智能项目 nextlevelbuilder/ui-ux-pro-max-skill 登 GitHub 趋势榜（总 170,950 Stars）",
+        "网页逆向工程客户端工具 kalil0321/reverse-api-engineer 登 GitHub 趋势榜（日增 986 Stars）",
+        "Hugging Face 今日论文榜第 2 名《ReSink》获 57 Upvotes 研究混合大模型注意力汇现象",
+        "Opus 被曝静默移除突变 SFT 数据完整蛋白序列登 Hacker News 热榜（600 分）",
+        "苹果被曝对明年春季 iPhone Air 2 销量预期不高且规划规模明显异于标准版 iPhone 18",
+        "Nothing 官方预热平价机型 Phone (4c) 并称其并非面向所有人",
+        "三星电机拟投资 8,000 亿韩元（约 6 亿美元）扩建釜山 MLCC 产线满足 AI 服务器需求",
+        "印度就 AI 智能体越权赔付责任开启咨询并评估单独制定 AI 法律",
+        "系列新片《Jumanji: Open World》烂番茄评分 44% 创系列历史最低纪录",
+        "香港足球电影《绿茵追梦者》定档 2027 年 1 月 9 日",
+        "《Aakasamlo Oka Tara》五语版上线 Netflix 及 Netflix 取消《XO, Kitty》第 4 季或电影"
+      ]
     }
   ]
 }

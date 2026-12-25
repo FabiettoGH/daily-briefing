@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "id": "2026-12-25-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-25-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-25",
-  "updated_at": "2026-12-25T08:21:03+08:00",
-  "title": "每日科技与影视早报 · 2026-12-25",
+  "updated_at": "2026-12-25T18:15:52+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-25",
   "kpis": [
     {
-      "label": "GitHub 今日飙升",
-      "value": "+3,035★",
-      "sub": "orca"
+      "label": "创业板指",
+      "value": "-2.18%",
+      "sub": "2,189.33 · 显著异动"
     },
     {
-      "label": "特别票房异动",
-      "value": "$38.90M",
-      "sub": "累计$495.04M"
+      "label": "HF 开源榜首",
+      "value": "1,849赞",
+      "sub": "Muse-Glimmer-1"
     },
     {
       "label": "影坛与上线情报",
@@ -24,14 +24,14 @@
     }
   ],
   "highlights": [
-    "机器人编队工具 orca 登上 GitHub 今日趋势榜，支持用自有订阅多端运行，单日新增 3,035 星标，总计达 210,737。",
-    "荷兰法院裁定 Meta 在全国范围内停售智能眼镜，认定其未落实保护他人隐私的防护措施。",
-    "电影 Dune: Part Three 在北美上映第 6 天（12 月 23 日）单日票房 $10.40M，较前日跌 5%，累计票房达 $109.67M，突破 1 亿美元关口。"
+    "跨平台界面设计智能开源项目ui-ux-pro-max-skill今日登上GitHub趋势榜，单日新增1251星且总星数已达170950。",
+    "韩国三星电机计划投资8000亿韩元（约6亿美元），在釜山扩建MLCC产线以满足AI服务器需求。",
+    "系列新片《Jumanji: Open World》的影评在烂番茄仅获44%评分，创下该系列迄今为止的历史最低纪录。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-25-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-25-morning.m4a",
-  "audio_duration_sec": 356,
-  "audio_size_bytes": 7614141,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-25-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-25-evening.m4a",
+  "audio_duration_sec": 433,
+  "audio_size_bytes": 9372718,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 102
+      "start_sec": 108
     },
     {
       "title": "科技商业",
-      "start_sec": 175
+      "start_sec": 195
     },
     {
       "title": "影视文娱",
-      "start_sec": 178
+      "start_sec": 224
     }
   ]
 }

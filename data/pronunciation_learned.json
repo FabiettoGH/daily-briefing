@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-25T00:29:10Z",
+  "updated_at": "2026-12-25T10:43:38Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -352,6 +352,33 @@
       "ipa": "ˈmɪdi",
       "fish_text": "MIDI",
       "category": "tech"
+    },
+    {
+      "term": "OpenCode",
+      "aliases": [
+        "OpenCode"
+      ],
+      "ipa": "ˈoʊpənˌkoʊd",
+      "fish_text": "OpenCode",
+      "category": "ai"
+    },
+    {
+      "term": "ReSink",
+      "aliases": [
+        "ReSink"
+      ],
+      "ipa": "ˌriːˈsɪŋk",
+      "fish_text": "ReSink",
+      "category": "ai"
+    },
+    {
+      "term": "SFT",
+      "aliases": [
+        "SFT"
+      ],
+      "ipa": "ˌɛs ˌɛf ˈtiː",
+      "fish_text": "S F T",
+      "category": "ai"
     }
   ]
 }
