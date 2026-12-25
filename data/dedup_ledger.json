@@ -3,38 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-17-morning",
-      "date": "2026-12-17",
-      "edition_key": "morning",
-      "topics": [
-        "Google DeepMind 发布 Gemini Live 1 及全双工语音模型 Gemini Live Duplex 1",
-        "Google DeepMind 发布前沿网络防御专用模型 Gemini Titanium",
-        "GitHub 开源红队黑客 Agent 工具 Decepticon 单日新增 2614 Stars",
-        "Anthropic 传正洽谈 170 亿美元债务融资用于采购英伟达芯片",
-        "谷歌推送 Android 17 QPR3 Beta 6 并新增主动协助隐私开关",
-        "华为 Nova 17 SE 曝光传将配备 10000mAh 超大电池",
-        "Google 与美国 FTC 达成 10 亿美元校园 AI 搜索和解协议",
-        "美国四州总检察长联合起诉 OpenAI 等前沿 AI 公司",
-        "《Avengers: Doomsday》公映前夜烂番茄跌至 45% 创 MCU 历史最低",
-        "全度妍凭《Possible Love》获棕榈泉电影节沙漠棕榈女演员成就奖",
-        "第 42 届美国选角协会 CSA Artios 奖公布 2026 年度提名",
-        "吉尔莫·德尔·托罗《FRANKENSTEIN: THE REBORN CUT》定档 1 月上线 Netflix"
-      ]
-    },
-    {
-      "id": "2026-12-17-evening",
-      "date": "2026-12-17",
-      "edition_key": "evening",
-      "topics": [
-        "Pluralis 跨 7 国公网部署 1.6 万亿参数 DeepSeek V4 Pro",
-        "Hugging Face 论文揭示多轮交互注意力失准机制",
-        "小米推送澎湃 OS 4.0.100.1 Beta 测试版支持录屏上岛",
-        "高盛预计 2027 年三星 HBM 存储芯片均价上涨 163%",
-        "快手涉幽灵外卖未尽审查职责被罚没 4.17 亿元",
-        "新海诚动画新作《窗》定档 2027 年日本公映"
-      ]
-    },
-    {
       "id": "2026-12-18-morning",
       "date": "2026-12-18",
       "edition_key": "morning",
@@ -259,6 +227,25 @@
         "R 级动作惊悚片《One Last Shot》烂番茄 100% 跻身 Netflix 前三",
         "《Avengers: Doomsday》与《Dune: Part Three》助推印度创史上最高年度票房",
         "凯文·费奇透露《Avengers: Secret Wars》将终结漫威多元宇宙传奇"
+      ]
+    },
+    {
+      "id": "2026-12-25-morning",
+      "date": "2026-12-25",
+      "edition_key": "morning",
+      "topics": [
+        "机器人编队工具 stablyai/orca 登上 GitHub 今日趋势榜（日增 3,035 Stars）",
+        "黄仁勋称英伟达将成为前沿 AI 模型公司引发 HN 热议（1,061 分）",
+        "开发者反馈 OpenAI Codex 拒绝通过 MIDI、乐谱与代码创作原创音乐",
+        "待办应用 Things 现已接入 ChatGPT 与 Claude 协同管理日程",
+        "三星 One UI 9.5 测试版曝光 Galaxy Store AI 应用功能摘要",
+        "苹果 iOS 27 为 iCloud 照片新增跨设备同步改进特性",
+        "荷兰法院裁定 Meta 全国停售智能眼镜（隐私防护不足）",
+        "路透社称特朗普将签署限制中国获取 AI 芯片法案且中方威胁反制",
+        "Dune: Part Three 上映第 6 天北美累计破 1 亿美元且 Avengers: Doomsday 逼近 5 亿",
+        "Focus Features 恐怖片 Anything But Ghosts 预告 24 小时播放破 4,500 万",
+        "《Artificial》被亚马逊转售 Neon 定于 12 月 25 日限定上映",
+        "Netflix 取消 2026 上半年观看量第 8 剧集 Man on Fire 第 2 季"
       ]
     }
   ]

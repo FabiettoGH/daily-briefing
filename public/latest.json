@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "id": "2026-12-24-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-24",
-  "updated_at": "2026-12-24T18:15:52+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-24",
+  "id": "2026-12-25-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-25",
+  "updated_at": "2026-12-25T08:21:03+08:00",
+  "title": "每日科技与影视早报 · 2026-12-25",
   "kpis": [
     {
       "label": "GitHub 今日飙升",
-      "value": "+55★",
-      "sub": "vllm"
+      "value": "+3,035★",
+      "sub": "orca"
     },
     {
-      "label": "HF 开源榜首",
-      "value": "2,592赞",
-      "sub": "NemoChonk-Nano"
+      "label": "特别票房异动",
+      "value": "$38.90M",
+      "sub": "累计$495.04M"
     },
     {
       "label": "影坛与上线情报",
@@ -24,14 +24,14 @@
     }
   ],
   "highlights": [
-    "Muse-Glimmer-1.5-30B-GGUF 在 Hugging Face 下载达 2,408,280 次，约为 meta-models 版本的 52.8 倍。",
-    "韩媒称三星电机玻璃基板以封装成品通过博通首轮可靠性评估，由台积电负责封装测试。",
-    "《欢迎来龙餐馆》入围奥斯卡最佳国际影片 15 强短名单，成为入围影片中唯一华语片。"
+    "机器人编队工具 orca 登上 GitHub 今日趋势榜，支持用自有订阅多端运行，单日新增 3,035 星标，总计达 210,737。",
+    "荷兰法院裁定 Meta 在全国范围内停售智能眼镜，认定其未落实保护他人隐私的防护措施。",
+    "电影 Dune: Part Three 在北美上映第 6 天（12 月 23 日）单日票房 $10.40M，较前日跌 5%，累计票房达 $109.67M，突破 1 亿美元关口。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-24-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-24-evening.m4a",
-  "audio_duration_sec": 324,
-  "audio_size_bytes": 7021992,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-25-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-25-morning.m4a",
+  "audio_duration_sec": 356,
+  "audio_size_bytes": 7614141,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,7 +39,7 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 98
+      "start_sec": 102
     },
     {
       "title": "科技商业",
@@ -47,7 +47,7 @@
     },
     {
       "title": "影视文娱",
-      "start_sec": 207
+      "start_sec": 178
     }
   ]
 }

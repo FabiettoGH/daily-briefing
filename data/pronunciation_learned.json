@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-24T10:22:56Z",
+  "updated_at": "2026-12-25T00:29:10Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -333,6 +333,24 @@
       ],
       "ipa": "ɪˈlɛk",
       "fish_text": "Elec",
+      "category": "tech"
+    },
+    {
+      "term": "Agy",
+      "aliases": [
+        "Agy"
+      ],
+      "ipa": "ˈæɡi",
+      "fish_text": "Agy",
+      "category": "tech"
+    },
+    {
+      "term": "Midi",
+      "aliases": [
+        "Midi"
+      ],
+      "ipa": "ˈmɪdi",
+      "fish_text": "MIDI",
       "category": "tech"
     }
   ]
