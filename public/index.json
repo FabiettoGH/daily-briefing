@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T08:20:59+08:00",
+  "updated_at": "2026-12-26T18:15:58+08:00",
   "items": [
+    {
+      "id": "2026-12-26-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2026-12-26",
+      "updated_at": "2026-12-26T18:15:58+08:00",
+      "title": "每日科技与影视晚报 · 2026-12-26",
+      "lead": "开源项目dsh-Go单日飙升2,375 Stars，将多款顶尖AI智能体封装进手机本机运行并可遥控电脑。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-26-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-evening.m4a",
+      "audio_duration_sec": 344,
+      "audio_size_bytes": 7469876,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 101
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 180
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 218
+        }
+      ]
+    },
     {
       "id": "2026-12-26-morning",
       "edition": "早报",
@@ -394,37 +425,6 @@
         {
           "title": "影视文娱",
           "start_sec": 258
-        }
-      ]
-    },
-    {
-      "id": "2026-12-19-evening",
-      "edition": "晚报",
-      "edition_key": "evening",
-      "date": "2026-12-19",
-      "updated_at": "2026-12-19T18:16:18+08:00",
-      "title": "每日科技与影视晚报 · 2026-12-19",
-      "lead": "谷歌发布轻量模型Gemini Helium，替代前代方案以低延迟主攻高频任务。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-19-evening.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-19-evening.m4a",
-      "audio_duration_sec": 398,
-      "audio_size_bytes": 8650856,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 129
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 199
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 271
         }
       ]
     }

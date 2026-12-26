@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-26T00:30:02Z",
+  "updated_at": "2026-12-26T10:44:05Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -406,6 +406,15 @@
       "ipa": "ˈbrɪdʒərtən",
       "fish_text": "Bridgerton",
       "category": "film"
+    },
+    {
+      "term": "Euv",
+      "aliases": [
+        "Euv"
+      ],
+      "ipa": "ˌiːˌjuːˈviː",
+      "fish_text": "EUV",
+      "category": "tech"
     }
   ]
 }

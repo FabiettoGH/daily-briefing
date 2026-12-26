@@ -254,6 +254,18 @@
         "Robert Eggers 新片 Werwulf 创烂番茄观众纪录且票房报收 230 万美元",
         "HBO 新版 Harry Potter 剧集引发罗琳称家人打满分与影评两极评价"
       ]
+    },
+    {
+      "id": "2026-12-26-evening",
+      "date": "2026-12-26",
+      "edition_key": "evening",
+      "topics": [
+        "开源项目dsh-Go登顶GitHub趋势榜支持多智能体本机运行与电脑遥控",
+        "Meta开源Muse-Glimmer-1.5-30B大模型获Hugging Face高下载热度",
+        "荣耀平板Tablet X10 Note公布首销日期并开启国内预售",
+        "阿斯麦获得台积电与三星新一代EUV光刻机采购与应用承诺",
+        "追光动画《林冲风雪山神庙》定档12月31日跨年档公映"
+      ]
     }
   ]
 }

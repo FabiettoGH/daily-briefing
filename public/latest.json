@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "id": "2026-12-26-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-26-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-26",
-  "updated_at": "2026-12-26T08:20:59+08:00",
-  "title": "每日科技与影视早报 · 2026-12-26",
+  "updated_at": "2026-12-26T18:15:58+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-26",
   "kpis": [
     {
       "label": "GitHub 今日飙升",
@@ -14,24 +14,24 @@
     },
     {
       "label": "HF 开源榜首",
-      "value": "1,927赞",
+      "value": "1,957赞",
       "sub": "Muse-Glimmer-1"
     },
     {
-      "label": "特别票房异动",
-      "value": "$24.70M",
-      "sub": "累计$519.74M"
+      "label": "影坛与上线情报",
+      "value": "26条新讯",
+      "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "dsh-Go今日增2,375星达77,615星，称可将多款智能体装进手机。",
-    "苹果iPhone 20 Pro再现爆料，疑似四曲面正面玻璃新图曝光。",
-    "Avengers: Doomsday北美累计$519.74M，突破5亿美元。"
+    "开源项目dsh-Go单日飙升2,375 Stars，将多款顶尖AI智能体封装进手机本机运行并可遥控电脑。",
+    "比亚迪腾势N8达成第1万辆下线里程碑，官方指导价区间保持在26.99万至32.99万元。",
+    "华纳与流媒体大厂发布多部重磅大片预告与新档期，其中Netflix公布多部经典回归剧集。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-26-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-morning.m4a",
-  "audio_duration_sec": 365,
-  "audio_size_bytes": 7827441,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-26-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-evening.m4a",
+  "audio_duration_sec": 344,
+  "audio_size_bytes": 7469876,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 96
+      "start_sec": 101
     },
     {
       "title": "科技商业",
-      "start_sec": 174
+      "start_sec": 180
     },
     {
       "title": "影视文娱",
-      "start_sec": 217
+      "start_sec": 218
     }
   ]
 }
