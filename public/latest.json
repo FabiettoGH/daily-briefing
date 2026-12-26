@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-25-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-25",
-  "updated_at": "2026-12-25T18:15:52+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-25",
+  "id": "2026-12-26-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-26",
+  "updated_at": "2026-12-26T08:20:59+08:00",
+  "title": "每日科技与影视早报 · 2026-12-26",
   "kpis": [
     {
-      "label": "创业板指",
-      "value": "-2.18%",
-      "sub": "2,189.33 · 显著异动"
+      "label": "GitHub 今日飙升",
+      "value": "+2,375★",
+      "sub": "dsh-Go"
     },
     {
       "label": "HF 开源榜首",
-      "value": "1,849赞",
+      "value": "1,927赞",
       "sub": "Muse-Glimmer-1"
     },
     {
-      "label": "影坛与上线情报",
-      "value": "31条新讯",
-      "sub": "流媒体/预告/首波口碑"
+      "label": "特别票房异动",
+      "value": "$24.70M",
+      "sub": "累计$519.74M"
     }
   ],
   "highlights": [
-    "跨平台界面设计智能开源项目ui-ux-pro-max-skill今日登上GitHub趋势榜，单日新增1251星且总星数已达170950。",
-    "韩国三星电机计划投资8000亿韩元（约6亿美元），在釜山扩建MLCC产线以满足AI服务器需求。",
-    "系列新片《Jumanji: Open World》的影评在烂番茄仅获44%评分，创下该系列迄今为止的历史最低纪录。"
+    "dsh-Go今日增2,375星达77,615星，称可将多款智能体装进手机。",
+    "苹果iPhone 20 Pro再现爆料，疑似四曲面正面玻璃新图曝光。",
+    "Avengers: Doomsday北美累计$519.74M，突破5亿美元。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-25-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-25-evening.m4a",
-  "audio_duration_sec": 433,
-  "audio_size_bytes": 9372718,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-26-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-morning.m4a",
+  "audio_duration_sec": 365,
+  "audio_size_bytes": 7827441,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 108
+      "start_sec": 96
     },
     {
       "title": "科技商业",
-      "start_sec": 195
+      "start_sec": 174
     },
     {
       "title": "影视文娱",
-      "start_sec": 224
+      "start_sec": 217
     }
   ]
 }

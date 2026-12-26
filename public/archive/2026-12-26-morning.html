@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>每日科技与影视早报 · 2026-12-26</title>
+  <style>
+    /* 2.2 现代移动端全宽精排版：无最外层硬边框，板块与卡片统一 14px 内边距，纯浅色高对比 */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: #F8FAFC;
+      color: #334155;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      word-break: break-word;
+    }
+    .page-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: none;
+    }
+    .masthead {
+      background: #FFFFFF;
+      padding: 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .edition-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+    .issue-date {
+      font-size: 12px;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .masthead-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+    }
+    .section {
+      padding: 14px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    /* 1. 首屏 3 列横向数字看板 table */
+    .kpi-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px 12px -8px;
+      width: calc(100% + 16px);
+    }
+    .kpi-cell {
+      width: 33.33%;
+      vertical-align: top;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #64748B;
+    }
+    .hl-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .hl-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .hl-item:first-child { padding-top: 0; }
+    .hl-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .hl-num {
+      flex: 0 0 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .hl-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #0F172A;
+      font-weight: 500;
+    }
+    /* 通用资讯卡片 */
+    .card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .card:last-child { margin-bottom: 0; }
+    .headline-card {
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 55%);
+      border-left: 4px solid #2563EB;
+    }
+    .headline-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2563EB;
+      margin-bottom: 6px;
+    }
+    .item-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .metric-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .fact-p {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .fact-label {
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .lens-box {
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .lens-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: baseline;
+    }
+    .lens-text {
+      color: #334155;
+    }
+    .src-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .src-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563EB;
+      text-decoration: none;
+      background: #EFF6FF;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .share-link {
+      display: inline-block;
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      background: #F1F5F9;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    /* 3. ColorOS 竞品对标与 OS 规划启示 */
+    .insight-card {
+      background: #F0FDF4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      border-left: 4px solid #16A34A;
+    }
+    .insight-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #14532D;
+      margin-bottom: 10px;
+    }
+    .insight-row {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .insight-row:last-child { margin-bottom: 0; }
+    .insight-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .tag-action { background: #DBEAFE; color: #1E40AF; }
+    .tag-pain { background: #FEE2E2; color: #991B1B; }
+    .tag-reuse { background: #DCFCE7; color: #166534; }
+    /* 5. 影视徽章与进度条对比表 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .film-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar-card {
+      margin-top: 10px;
+    }
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .bar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .bar-source {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .bar-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .bar-table td {
+      padding: 7px 0;
+      border-top: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+    .bar-table tr:first-child td { border-top: none; }
+    .bar-name-col {
+      width: 38%;
+      padding-right: 8px !important;
+    }
+    .bar-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .bar-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .bar-track-col {
+      width: 39%;
+      padding-right: 8px !important;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);
+      border-radius: 999px;
+    }
+    .bar-val-col {
+      width: 23%;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .footer {
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body data-issue-id="2026-12-26-morning" data-layout-version="2.2">
+  <div class="page-wrap">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="edition-pill">🌅 早报</span>
+        <span class="issue-date">2026-12-26 · 更新 08:20 BJT</span>
+      </div>
+      <h1 class="masthead-title">每日科技与影视早报</h1>
+    </header>
+
+    <section class="section" id="sec-dashboard">
+      <h2 class="section-head">⚡ 首屏数字看板 &amp; 核心速读</h2>
+      
+    <table class="kpi-table" role="presentation" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="kpi-cell">
+          <div class="kpi-label">GitHub 今日飙升</div>
+          <div class="kpi-value">+2,375★</div>
+          <div class="kpi-sub">dsh-Go</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">HF 开源榜首</div>
+          <div class="kpi-value">1,927赞</div>
+          <div class="kpi-sub">Muse-Glimmer-1</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">特别票房异动</div>
+          <div class="kpi-value">$24.70M</div>
+          <div class="kpi-sub">累计$519.74M</div>
+        </td></tr>
+    </table>
+      <div class="hl-card">
+        <ol class="hl-list">
+        <li class="hl-item">
+          <span class="hl-num">1</span>
+          <span class="hl-text">dsh-Go今日增2,375星达77,615星，称可将多款智能体装进手机。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">2</span>
+          <span class="hl-text">苹果iPhone 20 Pro再现爆料，疑似四曲面正面玻璃新图曝光。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">3</span>
+          <span class="hl-text">Avengers: Doomsday北美累计$519.74M，突破5亿美元。</span>
+        </li></ol>
+      </div>
+    </section>
+
+    <section class="section" id="sec-ai">
+      <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
+      
+    <article class="card headline-card">
+      <div class="headline-kicker">🌟 AI 头条主卡</div>
+      <h3 class="item-title">GitHub 飙升榜：dsh-Go 日增 2,375 星，主打将多款 Agent 装进口袋</h3>
+      <div class="metric-pill">📊 GitHub +2,375★ · 总 77,615★</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Dart 开源项目 ccch1mneyyy/dsh-Go 登上今日 GitHub 趋势榜，总 Stars 达 77,615，今日新增 2,375 Stars；项目称支持将 DeepSeek Harness、Claude Code、Codex、Antigravity 等 Agent 装入手机本机运行，也可用于远程操控电脑。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">移动端或将成为 Agent 的高频调度入口，因为统一入口让开发者能随时随地衔接多模型任务并降低跨端切换成本。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://github.com/ccch1mneyyy/dsh-Go" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="share-link" href="dailybriefing://share?title=GitHub%20%E9%A3%99%E5%8D%87%E6%A6%9C%EF%BC%9Adsh-Go%20%E6%97%A5%E5%A2%9E%202%2C375%20%E6%98%9F%EF%BC%8C%E4%B8%BB%E6%89%93%E5%B0%86%E5%A4%9A%E6%AC%BE%20Agent%20%E8%A3%85%E8%BF%9B%E5%8F%A3%E8%A2%8B&amp;text=Dart%20%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%20ccch1mneyyy%2Fdsh-Go%20%E7%99%BB%E4%B8%8A%E4%BB%8A%E6%97%A5%20GitHub%20%E8%B6%8B%E5%8A%BF%E6%A6%9C%EF%BC%8C%E6%80%BB%20Stars%20%E8%BE%BE%2077%2C615%EF%BC%8C%E4%BB%8A%E6%97%A5%E6%96%B0%E5%A2%9E%202%2C375%20Stars%EF%BC%9B%E9%A1%B9%E7%9B%AE%E7%A7%B0%E6%94%AF%E6%8C%81%E5%B0%86%20DeepSeek%20Harness%E3%80%81Claude%20Code%E3%80%81Codex%E3%80%81Antigravity%20%E7%AD%89%20Agent%20%E8%A3%85%E5%85%A5%E6%89%8B%E6%9C%BA%E6%9C%AC%E6%9C%BA%E8%BF%90%E8%A1%8C%EF%BC%8C%E4%B9%9F%E5%8F%AF%E7%94%A8%E4%BA%8E%E8%BF%9C%E7%A8%8B%E6%93%8D%E6%8E%A7%E7%94%B5%E8%84%91%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E7%A7%BB%E5%8A%A8%E7%AB%AF%E6%88%96%E5%B0%86%E6%88%90%E4%B8%BA%20Agent%20%E7%9A%84%E9%AB%98%E9%A2%91%E8%B0%83%E5%BA%A6%E5%85%A5%E5%8F%A3%EF%BC%8C%E5%9B%A0%E4%B8%BA%E7%BB%9F%E4%B8%80%E5%85%A5%E5%8F%A3%E8%AE%A9%E5%BC%80%E5%8F%91%E8%80%85%E8%83%BD%E9%9A%8F%E6%97%B6%E9%9A%8F%E5%9C%B0%E8%A1%94%E6%8E%A5%E5%A4%9A%E6%A8%A1%E5%9E%8B%E4%BB%BB%E5%8A%A1%E5%B9%B6%E9%99%8D%E4%BD%8E%E8%B7%A8%E7%AB%AF%E5%88%87%E6%8D%A2%E6%88%90%E6%9C%AC%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fgithub.com%2Fccch1mneyyy%2Fdsh-Go">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">HN 热帖称 Anthropic 员工证实 Opus 5.6 对规则与护栏过度警惕</h3>
+      <div class="metric-pill">📊 HN 156 分 · 100 评论</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>12 月 25 日 19:58 UTC，Hacker News 首页出现一条获 156 分与 100 条评论的讨论，链接指向 Anthropic 员工推文，该帖标题称其证实 Opus 5.6 对规则与护栏存在过度警惕（paranoia）。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">过度防御的护栏策略可能拉低复杂任务的可用性，迫使团队在安全约束与实际指令遵循率之间重新权衡默认阈值。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://twitter.com/_sholtodouglas/status/2136543791209455758" target="_blank" rel="noopener noreferrer">X / Hacker News ↗</a><a class="share-link" href="dailybriefing://share?title=HN%20%E7%83%AD%E5%B8%96%E7%A7%B0%20Anthropic%20%E5%91%98%E5%B7%A5%E8%AF%81%E5%AE%9E%20Opus%205.6%20%E5%AF%B9%E8%A7%84%E5%88%99%E4%B8%8E%E6%8A%A4%E6%A0%8F%E8%BF%87%E5%BA%A6%E8%AD%A6%E6%83%95&amp;text=12%20%E6%9C%88%2025%20%E6%97%A5%2019%3A58%20UTC%EF%BC%8CHacker%20News%20%E9%A6%96%E9%A1%B5%E5%87%BA%E7%8E%B0%E4%B8%80%E6%9D%A1%E8%8E%B7%20156%20%E5%88%86%E4%B8%8E%20100%20%E6%9D%A1%E8%AF%84%E8%AE%BA%E7%9A%84%E8%AE%A8%E8%AE%BA%EF%BC%8C%E9%93%BE%E6%8E%A5%E6%8C%87%E5%90%91%20Anthropic%20%E5%91%98%E5%B7%A5%E6%8E%A8%E6%96%87%EF%BC%8C%E8%AF%A5%E5%B8%96%E6%A0%87%E9%A2%98%E7%A7%B0%E5%85%B6%E8%AF%81%E5%AE%9E%20Opus%205.6%20%E5%AF%B9%E8%A7%84%E5%88%99%E4%B8%8E%E6%8A%A4%E6%A0%8F%E5%AD%98%E5%9C%A8%E8%BF%87%E5%BA%A6%E8%AD%A6%E6%83%95%EF%BC%88paranoia%EF%BC%89%E3%80%82%EF%BC%88%5B%E4%BA%A4%E4%BA%92%E8%8C%83%E5%BC%8F%5D%20%E8%BF%87%E5%BA%A6%E9%98%B2%E5%BE%A1%E7%9A%84%E6%8A%A4%E6%A0%8F%E7%AD%96%E7%95%A5%E5%8F%AF%E8%83%BD%E6%8B%89%E4%BD%8E%E5%A4%8D%E6%9D%82%E4%BB%BB%E5%8A%A1%E7%9A%84%E5%8F%AF%E7%94%A8%E6%80%A7%EF%BC%8C%E8%BF%AB%E4%BD%BF%E5%9B%A2%E9%98%9F%E5%9C%A8%E5%AE%89%E5%85%A8%E7%BA%A6%E6%9D%9F%E4%B8%8E%E5%AE%9E%E9%99%85%E6%8C%87%E4%BB%A4%E9%81%B5%E5%BE%AA%E7%8E%87%E4%B9%8B%E9%97%B4%E9%87%8D%E6%96%B0%E6%9D%83%E8%A1%A1%E9%BB%98%E8%AE%A4%E9%98%88%E5%80%BC%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Ftwitter.com%2F_sholtodouglas%2Fstatus%2F2136543791209455758">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">开源多模态模型 Qwen/Qwen4-35B-A3B 在 Hugging Face 获超 53 万次下载</h3>
+      <div class="metric-pill">📊 HF 11,724 赞 · 536,454 下载</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Hugging Face 热门模型榜数据记录，Qwen 团队的 image-text-to-text 模型 Qwen/Qwen4-35B-A3B 已累计获得 11,724 个 Likes、下载量达 536,454 次，点赞数在本次监测热门模型列表中位居前列。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">高赞与高下载并存有望推动开源多模态模型向本地开发流渗透，毕竟开发者往往优先选用社区热度高且易复现的基座。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a><a class="share-link" href="dailybriefing://share?title=%E5%BC%80%E6%BA%90%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%20Qwen%2FQwen4-35B-A3B%20%E5%9C%A8%20Hugging%20Face%20%E8%8E%B7%E8%B6%85%2053%20%E4%B8%87%E6%AC%A1%E4%B8%8B%E8%BD%BD&amp;text=Hugging%20Face%20%E7%83%AD%E9%97%A8%E6%A8%A1%E5%9E%8B%E6%A6%9C%E6%95%B0%E6%8D%AE%E8%AE%B0%E5%BD%95%EF%BC%8CQwen%20%E5%9B%A2%E9%98%9F%E7%9A%84%20image-text-to-text%20%E6%A8%A1%E5%9E%8B%20Qwen%2FQwen4-35B-A3B%20%E5%B7%B2%E7%B4%AF%E8%AE%A1%E8%8E%B7%E5%BE%97%2011%2C724%20%E4%B8%AA%20Likes%E3%80%81%E4%B8%8B%E8%BD%BD%E9%87%8F%E8%BE%BE%20536%2C454%20%E6%AC%A1%EF%BC%8C%E7%82%B9%E8%B5%9E%E6%95%B0%E5%9C%A8%E6%9C%AC%E6%AC%A1%E7%9B%91%E6%B5%8B%E7%83%AD%E9%97%A8%E6%A8%A1%E5%9E%8B%E5%88%97%E8%A1%A8%E4%B8%AD%E4%BD%8D%E5%B1%85%E5%89%8D%E5%88%97%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E9%AB%98%E8%B5%9E%E4%B8%8E%E9%AB%98%E4%B8%8B%E8%BD%BD%E5%B9%B6%E5%AD%98%E6%9C%89%E6%9C%9B%E6%8E%A8%E5%8A%A8%E5%BC%80%E6%BA%90%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%E5%90%91%E6%9C%AC%E5%9C%B0%E5%BC%80%E5%8F%91%E6%B5%81%E6%B8%97%E9%80%8F%EF%BC%8C%E6%AF%95%E7%AB%9F%E5%BC%80%E5%8F%91%E8%80%85%E5%BE%80%E5%BE%80%E4%BC%98%E5%85%88%E9%80%89%E7%94%A8%E7%A4%BE%E5%8C%BA%E7%83%AD%E5%BA%A6%E9%AB%98%E4%B8%94%E6%98%93%E5%A4%8D%E7%8E%B0%E7%9A%84%E5%9F%BA%E5%BA%A7%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fhuggingface.co%2FQwen%2FQwen4-35B-A3B">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">google-gemini/demolab 登 GitHub 趋势榜，单日新增 870 Stars</h3>
+      <div class="metric-pill">📊 GitHub +870★ · 总 10,182★</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>谷歌开源仓库 google-gemini/demolab（JavaScript）进入今日 GitHub 趋势榜，总 Stars 达 10,182，今日新增 870 Stars；该仓库汇总了用于构建和复现 Gemini 模型演示的技能、提示词及脚本。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">大厂直接公开可复现脚本可能缩短开发者从模型评估到原型落地的周期，因为模板化提示词与技能组件降低了调试试错门槛。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://github.com/google-gemini/demolab" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="share-link" href="dailybriefing://share?title=google-gemini%2Fdemolab%20%E7%99%BB%20GitHub%20%E8%B6%8B%E5%8A%BF%E6%A6%9C%EF%BC%8C%E5%8D%95%E6%97%A5%E6%96%B0%E5%A2%9E%20870%20Stars&amp;text=%E8%B0%B7%E6%AD%8C%E5%BC%80%E6%BA%90%E4%BB%93%E5%BA%93%20google-gemini%2Fdemolab%EF%BC%88JavaScript%EF%BC%89%E8%BF%9B%E5%85%A5%E4%BB%8A%E6%97%A5%20GitHub%20%E8%B6%8B%E5%8A%BF%E6%A6%9C%EF%BC%8C%E6%80%BB%20Stars%20%E8%BE%BE%2010%2C182%EF%BC%8C%E4%BB%8A%E6%97%A5%E6%96%B0%E5%A2%9E%20870%20Stars%EF%BC%9B%E8%AF%A5%E4%BB%93%E5%BA%93%E6%B1%87%E6%80%BB%E4%BA%86%E7%94%A8%E4%BA%8E%E6%9E%84%E5%BB%BA%E5%92%8C%E5%A4%8D%E7%8E%B0%20Gemini%20%E6%A8%A1%E5%9E%8B%E6%BC%94%E7%A4%BA%E7%9A%84%E6%8A%80%E8%83%BD%E3%80%81%E6%8F%90%E7%A4%BA%E8%AF%8D%E5%8F%8A%E8%84%9A%E6%9C%AC%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E5%A4%A7%E5%8E%82%E7%9B%B4%E6%8E%A5%E5%85%AC%E5%BC%80%E5%8F%AF%E5%A4%8D%E7%8E%B0%E8%84%9A%E6%9C%AC%E5%8F%AF%E8%83%BD%E7%BC%A9%E7%9F%AD%E5%BC%80%E5%8F%91%E8%80%85%E4%BB%8E%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E5%88%B0%E5%8E%9F%E5%9E%8B%E8%90%BD%E5%9C%B0%E7%9A%84%E5%91%A8%E6%9C%9F%EF%BC%8C%E5%9B%A0%E4%B8%BA%E6%A8%A1%E6%9D%BF%E5%8C%96%E6%8F%90%E7%A4%BA%E8%AF%8D%E4%B8%8E%E6%8A%80%E8%83%BD%E7%BB%84%E4%BB%B6%E9%99%8D%E4%BD%8E%E4%BA%86%E8%B0%83%E8%AF%95%E8%AF%95%E9%94%99%E9%97%A8%E6%A7%9B%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fgithub.com%2Fgoogle-gemini%2Fdemolab">分享</a></div>
+    </article>
+      
+    </section>
+
+    <section class="section" id="sec-terminal">
+      <h2 class="section-head">📱 智能终端与竞品情报</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">iPhone 20 Pro 再现新爆料：疑似四曲面正面玻璃多图曝光</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>9to5Mac 与 GSMArena 于 12 月 25 日报道，曾在 11 月分享相关视频的同一爆料者再次发布一组图片，声称展示了苹果明年拟发布的 iPhone 20 Pro 系列四曲面正面玻璃，该系列传闻将采用大幅重设计的外观方案。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">苹果若确实转向四曲面设计可能重燃安卓阵营对形态差异化的竞逐，毕竟旗舰屏显外观依然是高端换机最直观的辨识锚点。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://9to5mac.com/2026/12/24/iphone-20-pro-quad-curved-leak/" target="_blank" rel="noopener noreferrer">9to5Mac ↗</a><a class="src-link" href="https://www.gsmarena.com/heres_another_look_at_the_iphone_20_pros_quadcurved_front_glass-news-76062.php" target="_blank" rel="noopener noreferrer">GSMArena ↗</a><a class="share-link" href="dailybriefing://share?title=iPhone%2020%20Pro%20%E5%86%8D%E7%8E%B0%E6%96%B0%E7%88%86%E6%96%99%EF%BC%9A%E7%96%91%E4%BC%BC%E5%9B%9B%E6%9B%B2%E9%9D%A2%E6%AD%A3%E9%9D%A2%E7%8E%BB%E7%92%83%E5%A4%9A%E5%9B%BE%E6%9B%9D%E5%85%89&amp;text=9to5Mac%20%E4%B8%8E%20GSMArena%20%E4%BA%8E%2012%20%E6%9C%88%2025%20%E6%97%A5%E6%8A%A5%E9%81%93%EF%BC%8C%E6%9B%BE%E5%9C%A8%2011%20%E6%9C%88%E5%88%86%E4%BA%AB%E7%9B%B8%E5%85%B3%E8%A7%86%E9%A2%91%E7%9A%84%E5%90%8C%E4%B8%80%E7%88%86%E6%96%99%E8%80%85%E5%86%8D%E6%AC%A1%E5%8F%91%E5%B8%83%E4%B8%80%E7%BB%84%E5%9B%BE%E7%89%87%EF%BC%8C%E5%A3%B0%E7%A7%B0%E5%B1%95%E7%A4%BA%E4%BA%86%E8%8B%B9%E6%9E%9C%E6%98%8E%E5%B9%B4%E6%8B%9F%E5%8F%91%E5%B8%83%E7%9A%84%20iPhone%2020%20Pro%20%E7%B3%BB%E5%88%97%E5%9B%9B%E6%9B%B2%E9%9D%A2%E6%AD%A3%E9%9D%A2%E7%8E%BB%E7%92%83%EF%BC%8C%E8%AF%A5%E7%B3%BB%E5%88%97%E4%BC%A0%E9%97%BB%E5%B0%86%E9%87%87%E7%94%A8%E5%A4%A7%E5%B9%85%E9%87%8D%E8%AE%BE%E8%AE%A1%E7%9A%84%E5%A4%96%E8%A7%82%E6%96%B9%E6%A1%88%E3%80%82%EF%BC%88%5B%E7%BB%88%E7%AB%AF%E5%8D%A1%E4%BD%8D%5D%20%E8%8B%B9%E6%9E%9C%E8%8B%A5%E7%A1%AE%E5%AE%9E%E8%BD%AC%E5%90%91%E5%9B%9B%E6%9B%B2%E9%9D%A2%E8%AE%BE%E8%AE%A1%E5%8F%AF%E8%83%BD%E9%87%8D%E7%87%83%E5%AE%89%E5%8D%93%E9%98%B5%E8%90%A5%E5%AF%B9%E5%BD%A2%E6%80%81%E5%B7%AE%E5%BC%82%E5%8C%96%E7%9A%84%E7%AB%9E%E9%80%90%EF%BC%8C%E6%AF%95%E7%AB%9F%E6%97%97%E8%88%B0%E5%B1%8F%E6%98%BE%E5%A4%96%E8%A7%82%E4%BE%9D%E7%84%B6%E6%98%AF%E9%AB%98%E7%AB%AF%E6%8D%A2%E6%9C%BA%E6%9C%80%E7%9B%B4%E8%A7%82%E7%9A%84%E8%BE%A8%E8%AF%86%E9%94%9A%E7%82%B9%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2F9to5mac.com%2F2026%2F12%2F24%2Fiphone-20-pro-quad-curved-leak%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">vivo 预热新款 Pro Max 机型，外媒推测或归属 Y600 系列</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>GSMArena 于 12 月 25 日报道，vivo 已启动一款新 Pro Max 手机的预热，外媒推测可能属于 Y600 系列。此前 vivo 于今年 4 月推出内置 10,200mAh 电池的 Y600 Pro，随后发布了配备 10,000mAh 电池的标准版 Y600。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">若新机确属万毫安时级产线并叠加 Pro Max 命名，有望强化续航心智与价格梯队，为用户提供更清晰的升级路径。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.gsmarena.com/vivo_teases_a_new_pro_max_phone_could_belong_to_the_y600_series-news-76065.php" target="_blank" rel="noopener noreferrer">GSMArena ↗</a><a class="share-link" href="dailybriefing://share?title=vivo%20%E9%A2%84%E7%83%AD%E6%96%B0%E6%AC%BE%20Pro%20Max%20%E6%9C%BA%E5%9E%8B%EF%BC%8C%E5%A4%96%E5%AA%92%E6%8E%A8%E6%B5%8B%E6%88%96%E5%BD%92%E5%B1%9E%20Y600%20%E7%B3%BB%E5%88%97&amp;text=GSMArena%20%E4%BA%8E%2012%20%E6%9C%88%2025%20%E6%97%A5%E6%8A%A5%E9%81%93%EF%BC%8Cvivo%20%E5%B7%B2%E5%90%AF%E5%8A%A8%E4%B8%80%E6%AC%BE%E6%96%B0%20Pro%20Max%20%E6%89%8B%E6%9C%BA%E7%9A%84%E9%A2%84%E7%83%AD%EF%BC%8C%E5%A4%96%E5%AA%92%E6%8E%A8%E6%B5%8B%E5%8F%AF%E8%83%BD%E5%B1%9E%E4%BA%8E%20Y600%20%E7%B3%BB%E5%88%97%E3%80%82%E6%AD%A4%E5%89%8D%20vivo%20%E4%BA%8E%E4%BB%8A%E5%B9%B4%204%20%E6%9C%88%E6%8E%A8%E5%87%BA%E5%86%85%E7%BD%AE%2010%2C200mAh%20%E7%94%B5%E6%B1%A0%E7%9A%84%20Y600%20Pro%EF%BC%8C%E9%9A%8F%E5%90%8E%E5%8F%91%E5%B8%83%E4%BA%86%E9%85%8D%E5%A4%87%2010%2C000mAh%20%E7%94%B5%E6%B1%A0%E7%9A%84%E6%A0%87%E5%87%86%E7%89%88%20Y600%E3%80%82%EF%BC%88%5B%E7%BB%88%E7%AB%AF%E5%8D%A1%E4%BD%8D%5D%20%E8%8B%A5%E6%96%B0%E6%9C%BA%E7%A1%AE%E5%B1%9E%E4%B8%87%E6%AF%AB%E5%AE%89%E6%97%B6%E7%BA%A7%E4%BA%A7%E7%BA%BF%E5%B9%B6%E5%8F%A0%E5%8A%A0%20Pro%20Max%20%E5%91%BD%E5%90%8D%EF%BC%8C%E6%9C%89%E6%9C%9B%E5%BC%BA%E5%8C%96%E7%BB%AD%E8%88%AA%E5%BF%83%E6%99%BA%E4%B8%8E%E4%BB%B7%E6%A0%BC%E6%A2%AF%E9%98%9F%EF%BC%8C%E4%B8%BA%E7%94%A8%E6%88%B7%E6%8F%90%E4%BE%9B%E6%9B%B4%E6%B8%85%E6%99%B0%E7%9A%84%E5%8D%87%E7%BA%A7%E8%B7%AF%E5%BE%84%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.gsmarena.com%2Fvivo_teases_a_new_pro_max_phone_could_belong_to_the_y600_series-news-76065.php">分享</a></div>
+    </article>
+      
+    <div class="insight-card">
+      <div class="insight-title">📱 竞品对标与 OS 规划启示</div>
+      <div class="insight-row">
+        <span class="insight-tag tag-action">竞品动作</span>
+        <span class="insight-body">苹果传明年在 iPhone 20 Pro 采用四曲面正面玻璃，vivo 则预热新款 Pro Max 机型（外媒推测或属万毫安时级 Y600 系列）。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-pain">海外痛点</span>
+        <span class="insight-body">四曲面正面玻璃或带来边缘误触与贴膜困扰，而超大电池机型若欠缺精细后台管控，可能难在长续航与日常流畅度间保持平衡。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-reuse">ColorOS 可复用</span>
+        <span class="insight-body">ColorOS 可提前迭代曲面边缘防误触与手势算法，同时打磨大电池场景下的耗电归因提示与后台调度策略，提升续航体验。</span>
+      </div>
+    </div>
+    </section>
+
+    <section class="section" id="sec-business">
+      <h2 class="section-head">🌐 科技商业与跨国合规</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">TechCrunch 统计：2026 年欧洲新诞生 57 家独角兽企业</h3>
+      <div class="metric-pill">📊 57 家独角兽 · 周均 &gt;1 家</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>TechCrunch 于 12 月 25 日发布 2026 年欧洲独角兽回顾统计称，全年欧洲共新诞生 57 家独角兽企业，折合平均每周超过 1 家新独角兽落地。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">高密度的新增独角兽或将增加跨国科技巨头在欧洲的并购与合作标的，不过当地监管审查环境仍可能决定资本退出的实际周期。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://techcrunch.com/2026/12/25/meet-the-new-european-unicorns-of-2026/" target="_blank" rel="noopener noreferrer">TechCrunch ↗</a><a class="share-link" href="dailybriefing://share?title=TechCrunch%20%E7%BB%9F%E8%AE%A1%EF%BC%9A2026%20%E5%B9%B4%E6%AC%A7%E6%B4%B2%E6%96%B0%E8%AF%9E%E7%94%9F%2057%20%E5%AE%B6%E7%8B%AC%E8%A7%92%E5%85%BD%E4%BC%81%E4%B8%9A&amp;text=TechCrunch%20%E4%BA%8E%2012%20%E6%9C%88%2025%20%E6%97%A5%E5%8F%91%E5%B8%83%202026%20%E5%B9%B4%E6%AC%A7%E6%B4%B2%E7%8B%AC%E8%A7%92%E5%85%BD%E5%9B%9E%E9%A1%BE%E7%BB%9F%E8%AE%A1%E7%A7%B0%EF%BC%8C%E5%85%A8%E5%B9%B4%E6%AC%A7%E6%B4%B2%E5%85%B1%E6%96%B0%E8%AF%9E%E7%94%9F%2057%20%E5%AE%B6%E7%8B%AC%E8%A7%92%E5%85%BD%E4%BC%81%E4%B8%9A%EF%BC%8C%E6%8A%98%E5%90%88%E5%B9%B3%E5%9D%87%E6%AF%8F%E5%91%A8%E8%B6%85%E8%BF%87%201%20%E5%AE%B6%E6%96%B0%E7%8B%AC%E8%A7%92%E5%85%BD%E8%90%BD%E5%9C%B0%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E9%AB%98%E5%AF%86%E5%BA%A6%E7%9A%84%E6%96%B0%E5%A2%9E%E7%8B%AC%E8%A7%92%E5%85%BD%E6%88%96%E5%B0%86%E5%A2%9E%E5%8A%A0%E8%B7%A8%E5%9B%BD%E7%A7%91%E6%8A%80%E5%B7%A8%E5%A4%B4%E5%9C%A8%E6%AC%A7%E6%B4%B2%E7%9A%84%E5%B9%B6%E8%B4%AD%E4%B8%8E%E5%90%88%E4%BD%9C%E6%A0%87%E7%9A%84%EF%BC%8C%E4%B8%8D%E8%BF%87%E5%BD%93%E5%9C%B0%E7%9B%91%E7%AE%A1%E5%AE%A1%E6%9F%A5%E7%8E%AF%E5%A2%83%E4%BB%8D%E5%8F%AF%E8%83%BD%E5%86%B3%E5%AE%9A%E8%B5%84%E6%9C%AC%E9%80%80%E5%87%BA%E7%9A%84%E5%AE%9E%E9%99%85%E5%91%A8%E6%9C%9F%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F25%2Fmeet-the-new-european-unicorns-of-2026%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">大众汽车单季亏损 65 亿美元，在华电动化危机成欧美车企警示</h3>
+      <div class="metric-pill">📊 单季亏损 $6.5B</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>The Verge 于 12 月 25 日报道，德国汽车巨头大众汽车集团正陷入危机，录得 65 亿美元单季亏损，报道将其在华电动化危机视为对欧美车企的警示，并称其面临的生存威胁难以单纯依靠资金投入解决。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">传统车企的巨额季亏可能迫使欧美制造巨头加速外部软件与智驾合作，因为仅靠既有研发节奏恐难扭转在华电动化竞争劣势。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.theverge.com/transportation/1058612/vw-china-ev-crisis-western-automakers-warning" target="_blank" rel="noopener noreferrer">The Verge ↗</a><a class="share-link" href="dailybriefing://share?title=%E5%A4%A7%E4%BC%97%E6%B1%BD%E8%BD%A6%E5%8D%95%E5%AD%A3%E4%BA%8F%E6%8D%9F%2065%20%E4%BA%BF%E7%BE%8E%E5%85%83%EF%BC%8C%E5%9C%A8%E5%8D%8E%E7%94%B5%E5%8A%A8%E5%8C%96%E5%8D%B1%E6%9C%BA%E6%88%90%E6%AC%A7%E7%BE%8E%E8%BD%A6%E4%BC%81%E8%AD%A6%E7%A4%BA&amp;text=The%20Verge%20%E4%BA%8E%2012%20%E6%9C%88%2025%20%E6%97%A5%E6%8A%A5%E9%81%93%EF%BC%8C%E5%BE%B7%E5%9B%BD%E6%B1%BD%E8%BD%A6%E5%B7%A8%E5%A4%B4%E5%A4%A7%E4%BC%97%E6%B1%BD%E8%BD%A6%E9%9B%86%E5%9B%A2%E6%AD%A3%E9%99%B7%E5%85%A5%E5%8D%B1%E6%9C%BA%EF%BC%8C%E5%BD%95%E5%BE%97%2065%20%E4%BA%BF%E7%BE%8E%E5%85%83%E5%8D%95%E5%AD%A3%E4%BA%8F%E6%8D%9F%EF%BC%8C%E6%8A%A5%E9%81%93%E5%B0%86%E5%85%B6%E5%9C%A8%E5%8D%8E%E7%94%B5%E5%8A%A8%E5%8C%96%E5%8D%B1%E6%9C%BA%E8%A7%86%E4%B8%BA%E5%AF%B9%E6%AC%A7%E7%BE%8E%E8%BD%A6%E4%BC%81%E7%9A%84%E8%AD%A6%E7%A4%BA%EF%BC%8C%E5%B9%B6%E7%A7%B0%E5%85%B6%E9%9D%A2%E4%B8%B4%E7%9A%84%E7%94%9F%E5%AD%98%E5%A8%81%E8%83%81%E9%9A%BE%E4%BB%A5%E5%8D%95%E7%BA%AF%E4%BE%9D%E9%9D%A0%E8%B5%84%E9%87%91%E6%8A%95%E5%85%A5%E8%A7%A3%E5%86%B3%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E4%BC%A0%E7%BB%9F%E8%BD%A6%E4%BC%81%E7%9A%84%E5%B7%A8%E9%A2%9D%E5%AD%A3%E4%BA%8F%E5%8F%AF%E8%83%BD%E8%BF%AB%E4%BD%BF%E6%AC%A7%E7%BE%8E%E5%88%B6%E9%80%A0%E5%B7%A8%E5%A4%B4%E5%8A%A0%E9%80%9F%E5%A4%96%E9%83%A8%E8%BD%AF%E4%BB%B6%E4%B8%8E%E6%99%BA%E9%A9%BE%E5%90%88%E4%BD%9C%EF%BC%8C%E5%9B%A0%E4%B8%BA%E4%BB%85%E9%9D%A0%E6%97%A2%E6%9C%89%E7%A0%94%E5%8F%91%E8%8A%82%E5%A5%8F%E6%81%90%E9%9A%BE%E6%89%AD%E8%BD%AC%E5%9C%A8%E5%8D%8E%E7%94%B5%E5%8A%A8%E5%8C%96%E7%AB%9E%E4%BA%89%E5%8A%A3%E5%8A%BF%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.theverge.com%2Ftransportation%2F1058612%2Fvw-china-ev-crisis-western-automakers-warning">分享</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-film">
+      <h2 class="section-head">🎬 影视与文娱工业全景</h2>
+      <div class="badge-row"><span class="film-badge" style="background:#FEE2E2;color:#991B1B;">特别异动</span><span class="film-badge" style="background:#DCFCE7;color:#166534;">流媒体上线</span><span class="film-badge" style="background:#FEF3C7;color:#92400E;">口碑异动</span><span class="film-badge" style="background:#DBEAFE;color:#1E40AF;">新片预告</span></div>
+      
+    <article class="card">
+      
+      <h3 class="item-title">Avengers: Doomsday 北美累计突破 5 亿美元，创平安夜历史第二高票房</h3>
+      <div class="metric-pill">📊 累计 $519.74M · 平安夜 $24.70M</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>The Numbers 数据记录，12 月 24 日（上映第 7 天）Avengers: Doomsday 北美单日票房 24,700,000 美元（较前日 -37%），累计达 519,739,013 美元；THR 称其拿下影史平安夜第二高票房。同期 Dune: Part Three 单日 7,100,000 美元，累计 116,772,876 美元。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">圣诞档头部效应凸显有望继续拉高假日影院大盘，但也可能挤压同期中小体量新片的排片空间与长线回本窗口。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.the-numbers.com/daily-box-office-chart" target="_blank" rel="noopener noreferrer">The Numbers ↗</a><a class="src-link" href="https://variety.com/2026/film/box-office/avengers-doomsday-christmas-eve-box-office-jumanji-3-previews-1236984418/" target="_blank" rel="noopener noreferrer">Variety ↗</a><a class="src-link" href="https://www.hollywoodreporter.com/movies/movie-news/avengers-doomsday-box-office-christmas-jumanji-werwulf-1236783945/" target="_blank" rel="noopener noreferrer">The Hollywood Reporter ↗</a><a class="share-link" href="dailybriefing://share?title=Avengers%3A%20Doomsday%20%E5%8C%97%E7%BE%8E%E7%B4%AF%E8%AE%A1%E7%AA%81%E7%A0%B4%205%20%E4%BA%BF%E7%BE%8E%E5%85%83%EF%BC%8C%E5%88%9B%E5%B9%B3%E5%AE%89%E5%A4%9C%E5%8E%86%E5%8F%B2%E7%AC%AC%E4%BA%8C%E9%AB%98%E7%A5%A8%E6%88%BF&amp;text=The%20Numbers%20%E6%95%B0%E6%8D%AE%E8%AE%B0%E5%BD%95%EF%BC%8C12%20%E6%9C%88%2024%20%E6%97%A5%EF%BC%88%E4%B8%8A%E6%98%A0%E7%AC%AC%207%20%E5%A4%A9%EF%BC%89Avengers%3A%20Doomsday%20%E5%8C%97%E7%BE%8E%E5%8D%95%E6%97%A5%E7%A5%A8%E6%88%BF%2024%2C700%2C000%20%E7%BE%8E%E5%85%83%EF%BC%88%E8%BE%83%E5%89%8D%E6%97%A5%20-37%25%EF%BC%89%EF%BC%8C%E7%B4%AF%E8%AE%A1%E8%BE%BE%20519%2C739%2C013%20%E7%BE%8E%E5%85%83%EF%BC%9BTHR%20%E7%A7%B0%E5%85%B6%E6%8B%BF%E4%B8%8B%E5%BD%B1%E5%8F%B2%E5%B9%B3%E5%AE%89%E5%A4%9C%E7%AC%AC%E4%BA%8C%E9%AB%98%E7%A5%A8%E6%88%BF%E3%80%82%E5%90%8C%E6%9C%9F%20Dune%3A%20Part%20Three%20%E5%8D%95%E6%97%A5%207%2C100%2C000%20%E7%BE%8E%E5%85%83%EF%BC%8C%E7%B4%AF%E8%AE%A1%20116%2C772%2C876%20%E7%BE%8E%E5%85%83%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E5%9C%A3%E8%AF%9E%E6%A1%A3%E5%A4%B4%E9%83%A8%E6%95%88%E5%BA%94%E5%87%B8%E6%98%BE%E6%9C%89%E6%9C%9B%E7%BB%A7%E7%BB%AD%E6%8B%89%E9%AB%98%E5%81%87%E6%97%A5%E5%BD%B1%E9%99%A2%E5%A4%A7%E7%9B%98%EF%BC%8C%E4%BD%86%E4%B9%9F%E5%8F%AF%E8%83%BD%E6%8C%A4%E5%8E%8B%E5%90%8C%E6%9C%9F%E4%B8%AD%E5%B0%8F%E4%BD%93%E9%87%8F%E6%96%B0%E7%89%87%E7%9A%84%E6%8E%92%E7%89%87%E7%A9%BA%E9%97%B4%E4%B8%8E%E9%95%BF%E7%BA%BF%E5%9B%9E%E6%9C%AC%E7%AA%97%E5%8F%A3%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.the-numbers.com%2Fdaily-box-office-chart">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">Netflix 剧集 Bridgerton 第 5 季定档 5 月并释出先导预告，回归整季全发</h3>
+      <div class="metric-pill">📊 5月上线 · 8集一次全发</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>What&#x27;s on Netflix 与 The Playlist 于 12 月 25 日报道，Netflix 热门剧集 Bridgerton 第 5 季定于 5 月上线，且全部 8 集将一次性放出，重新回归整季连播发行模式，官方同步发布了先导预告与首批剧照。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">头部剧集回调至一次性全集放送可能意在抢占集中社媒讨论声量，相比拆分排播更能避免观众流失与等待期口碑疲劳。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.whats-on-netflix.com/news/bridgerton-season-5-netflix-release-date-binge-model/" target="_blank" rel="noopener noreferrer">What&#x27;s on Netflix ↗</a><a class="src-link" href="https://theplaylist.net/bridgerton-season-5-teaser-trailer-netflix-20261225/" target="_blank" rel="noopener noreferrer">The Playlist ↗</a><a class="share-link" href="dailybriefing://share?title=Netflix%20%E5%89%A7%E9%9B%86%20Bridgerton%20%E7%AC%AC%205%20%E5%AD%A3%E5%AE%9A%E6%A1%A3%205%20%E6%9C%88%E5%B9%B6%E9%87%8A%E5%87%BA%E5%85%88%E5%AF%BC%E9%A2%84%E5%91%8A%EF%BC%8C%E5%9B%9E%E5%BD%92%E6%95%B4%E5%AD%A3%E5%85%A8%E5%8F%91&amp;text=What%27s%20on%20Netflix%20%E4%B8%8E%20The%20Playlist%20%E4%BA%8E%2012%20%E6%9C%88%2025%20%E6%97%A5%E6%8A%A5%E9%81%93%EF%BC%8CNetflix%20%E7%83%AD%E9%97%A8%E5%89%A7%E9%9B%86%20Bridgerton%20%E7%AC%AC%205%20%E5%AD%A3%E5%AE%9A%E4%BA%8E%205%20%E6%9C%88%E4%B8%8A%E7%BA%BF%EF%BC%8C%E4%B8%94%E5%85%A8%E9%83%A8%208%20%E9%9B%86%E5%B0%86%E4%B8%80%E6%AC%A1%E6%80%A7%E6%94%BE%E5%87%BA%EF%BC%8C%E9%87%8D%E6%96%B0%E5%9B%9E%E5%BD%92%E6%95%B4%E5%AD%A3%E8%BF%9E%E6%92%AD%E5%8F%91%E8%A1%8C%E6%A8%A1%E5%BC%8F%EF%BC%8C%E5%AE%98%E6%96%B9%E5%90%8C%E6%AD%A5%E5%8F%91%E5%B8%83%E4%BA%86%E5%85%88%E5%AF%BC%E9%A2%84%E5%91%8A%E4%B8%8E%E9%A6%96%E6%89%B9%E5%89%A7%E7%85%A7%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E5%A4%B4%E9%83%A8%E5%89%A7%E9%9B%86%E5%9B%9E%E8%B0%83%E8%87%B3%E4%B8%80%E6%AC%A1%E6%80%A7%E5%85%A8%E9%9B%86%E6%94%BE%E9%80%81%E5%8F%AF%E8%83%BD%E6%84%8F%E5%9C%A8%E6%8A%A2%E5%8D%A0%E9%9B%86%E4%B8%AD%E7%A4%BE%E5%AA%92%E8%AE%A8%E8%AE%BA%E5%A3%B0%E9%87%8F%EF%BC%8C%E7%9B%B8%E6%AF%94%E6%8B%86%E5%88%86%E6%8E%92%E6%92%AD%E6%9B%B4%E8%83%BD%E9%81%BF%E5%85%8D%E8%A7%82%E4%BC%97%E6%B5%81%E5%A4%B1%E4%B8%8E%E7%AD%89%E5%BE%85%E6%9C%9F%E5%8F%A3%E7%A2%91%E7%96%B2%E5%8A%B3%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.whats-on-netflix.com%2Fnews%2Fbridgerton-season-5-netflix-release-date-binge-model%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">Robert Eggers 新片 Werwulf 创烂番茄观众纪录，票房报收 230 万美元</h3>
+      <div class="metric-pill">📊 RT 观众纪录 · 票房 $2.3M</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>IMDb 与 ScreenRant 于 12 月 25 日报道，Robert Eggers 执导、Aaron Taylor-Johnson 主演的恐怖片 Werwulf 创下烂番茄观众评分纪录（具体百分比素材暂未公布）；IndieWire 报道称该片报收 230 万美元（$2.3M）票房。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">类型片在头部大片环伺下凭观众高口碑突围或将延长其长尾票房周期，验证垂直受众黏性在拥挤档期仍具变现价值。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.imdb.com/news/ni66167735/?ref_=ttnw_art_perm" target="_blank" rel="noopener noreferrer">IMDb ↗</a><a class="src-link" href="https://screenrant.com/aaron-taylor-johnson-werwulf-movie-rotten-tomatoes-audience-score-robert-eggers-record/" target="_blank" rel="noopener noreferrer">ScreenRant ↗</a><a class="src-link" href="https://www.indiewire.com/news/box-office/box-office-jumanji-open-world-previews-robert-eggers-werwulf-1235239430/" target="_blank" rel="noopener noreferrer">IndieWire ↗</a><a class="share-link" href="dailybriefing://share?title=Robert%20Eggers%20%E6%96%B0%E7%89%87%20Werwulf%20%E5%88%9B%E7%83%82%E7%95%AA%E8%8C%84%E8%A7%82%E4%BC%97%E7%BA%AA%E5%BD%95%EF%BC%8C%E7%A5%A8%E6%88%BF%E6%8A%A5%E6%94%B6%20230%20%E4%B8%87%E7%BE%8E%E5%85%83&amp;text=IMDb%20%E4%B8%8E%20ScreenRant%20%E4%BA%8E%2012%20%E6%9C%88%2025%20%E6%97%A5%E6%8A%A5%E9%81%93%EF%BC%8CRobert%20Eggers%20%E6%89%A7%E5%AF%BC%E3%80%81Aaron%20Taylor-Johnson%20%E4%B8%BB%E6%BC%94%E7%9A%84%E6%81%90%E6%80%96%E7%89%87%20Werwulf%20%E5%88%9B%E4%B8%8B%E7%83%82%E7%95%AA%E8%8C%84%E8%A7%82%E4%BC%97%E8%AF%84%E5%88%86%E7%BA%AA%E5%BD%95%EF%BC%88%E5%85%B7%E4%BD%93%E7%99%BE%E5%88%86%E6%AF%94%E7%B4%A0%E6%9D%90%E6%9A%82%E6%9C%AA%E5%85%AC%E5%B8%83%EF%BC%89%EF%BC%9BIndieWire%20%E6%8A%A5%E9%81%93%E7%A7%B0%E8%AF%A5%E7%89%87%E6%8A%A5%E6%94%B6%20230%20%E4%B8%87%E7%BE%8E%E5%85%83%EF%BC%88%242.3M%EF%BC%89%E7%A5%A8%E6%88%BF%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E7%B1%BB%E5%9E%8B%E7%89%87%E5%9C%A8%E5%A4%B4%E9%83%A8%E5%A4%A7%E7%89%87%E7%8E%AF%E4%BC%BA%E4%B8%8B%E5%87%AD%E8%A7%82%E4%BC%97%E9%AB%98%E5%8F%A3%E7%A2%91%E7%AA%81%E5%9B%B4%E6%88%96%E5%B0%86%E5%BB%B6%E9%95%BF%E5%85%B6%E9%95%BF%E5%B0%BE%E7%A5%A8%E6%88%BF%E5%91%A8%E6%9C%9F%EF%BC%8C%E9%AA%8C%E8%AF%81%E5%9E%82%E7%9B%B4%E5%8F%97%E4%BC%97%E9%BB%8F%E6%80%A7%E5%9C%A8%E6%8B%A5%E6%8C%A4%E6%A1%A3%E6%9C%9F%E4%BB%8D%E5%85%B7%E5%8F%98%E7%8E%B0%E4%BB%B7%E5%80%BC%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.imdb.com%2Fnews%2Fni66167735%2F%3Fref_%3Dttnw_art_perm">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">HBO 新版 Harry Potter 剧集评价分化：罗琳称家人打满分，遭 IndieWire 批评</h3>
+      <div class="metric-pill">📊 罗琳家人 10/10 · 影评分化</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Variety 于 12 月 25 日报道，原著作者 J.K. Rowling 称家人给 HBO 新版 Harry Potter 剧集打出 10/10 满分并评价「这次做对了」；Comic Book Resources 称其影评人评级高于 2001 年电影版（具体数值暂未公布），而 IndieWire 则批评前两集节奏拖沓、几乎没有改进。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">经典 IP 翻拍的口碑两极分化可能推高初期猎奇收视，但若缺乏明确差异化创新则恐难支撑后续长季度的订阅留存。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://variety.com/2026/tv/news/j-k-rowling-harry-potter-series-this-time-we-did-it-right-1236984474/" target="_blank" rel="noopener noreferrer">Variety ↗</a><a class="src-link" href="https://www.cbr.com/hbo-harry-potter-season-1-rotten-tomatoes-score/" target="_blank" rel="noopener noreferrer">Comic Book Resources ↗</a><a class="src-link" href="https://www.indiewire.com/criticism/shows/harry-potter-review-hbo-series-d-rating-1235238722/" target="_blank" rel="noopener noreferrer">IndieWire ↗</a><a class="share-link" href="dailybriefing://share?title=HBO%20%E6%96%B0%E7%89%88%20Harry%20Potter%20%E5%89%A7%E9%9B%86%E8%AF%84%E4%BB%B7%E5%88%86%E5%8C%96%EF%BC%9A%E7%BD%97%E7%90%B3%E7%A7%B0%E5%AE%B6%E4%BA%BA%E6%89%93%E6%BB%A1%E5%88%86%EF%BC%8C%E9%81%AD%20IndieWire%20%E6%89%B9%E8%AF%84&amp;text=Variety%20%E4%BA%8E%2012%20%E6%9C%88%2025%20%E6%97%A5%E6%8A%A5%E9%81%93%EF%BC%8C%E5%8E%9F%E8%91%97%E4%BD%9C%E8%80%85%20J.K.%20Rowling%20%E7%A7%B0%E5%AE%B6%E4%BA%BA%E7%BB%99%20HBO%20%E6%96%B0%E7%89%88%20Harry%20Potter%20%E5%89%A7%E9%9B%86%E6%89%93%E5%87%BA%2010%2F10%20%E6%BB%A1%E5%88%86%E5%B9%B6%E8%AF%84%E4%BB%B7%E3%80%8C%E8%BF%99%E6%AC%A1%E5%81%9A%E5%AF%B9%E4%BA%86%E3%80%8D%EF%BC%9BComic%20Book%20Resources%20%E7%A7%B0%E5%85%B6%E5%BD%B1%E8%AF%84%E4%BA%BA%E8%AF%84%E7%BA%A7%E9%AB%98%E4%BA%8E%202001%20%E5%B9%B4%E7%94%B5%E5%BD%B1%E7%89%88%EF%BC%88%E5%85%B7%E4%BD%93%E6%95%B0%E5%80%BC%E6%9A%82%E6%9C%AA%E5%85%AC%E5%B8%83%EF%BC%89%EF%BC%8C%E8%80%8C%20IndieWire%20%E5%88%99%E6%89%B9%E8%AF%84%E5%89%8D%E4%B8%A4%E9%9B%86%E8%8A%82%E5%A5%8F%E6%8B%96%E6%B2%93%E3%80%81%E5%87%A0%E4%B9%8E%E6%B2%A1%E6%9C%89%E6%94%B9%E8%BF%9B%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E7%BB%8F%E5%85%B8%20IP%20%E7%BF%BB%E6%8B%8D%E7%9A%84%E5%8F%A3%E7%A2%91%E4%B8%A4%E6%9E%81%E5%88%86%E5%8C%96%E5%8F%AF%E8%83%BD%E6%8E%A8%E9%AB%98%E5%88%9D%E6%9C%9F%E7%8C%8E%E5%A5%87%E6%94%B6%E8%A7%86%EF%BC%8C%E4%BD%86%E8%8B%A5%E7%BC%BA%E4%B9%8F%E6%98%8E%E7%A1%AE%E5%B7%AE%E5%BC%82%E5%8C%96%E5%88%9B%E6%96%B0%E5%88%99%E6%81%90%E9%9A%BE%E6%94%AF%E6%92%91%E5%90%8E%E7%BB%AD%E9%95%BF%E5%AD%A3%E5%BA%A6%E7%9A%84%E8%AE%A2%E9%98%85%E7%95%99%E5%AD%98%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fvariety.com%2F2026%2Ftv%2Fnews%2Fj-k-rowling-harry-potter-series-this-time-we-did-it-right-1236984474%2F">分享</a></div>
+    </article>
+      
+    <div class="card bar-card">
+      <div class="bar-header">
+        <span class="bar-title">北美日票房 Top3 · 12-24</span>
+        <span class="bar-source">The Numbers · 北美日榜</span>
+      </div>
+      <table class="bar-table" cellspacing="0" cellpadding="0">
+        <tbody>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">Avengers: Doomsday</div>
+            <div class="bar-sub">-37% · 第7天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:100%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$24.70M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">Dune: Part Three</div>
+            <div class="bar-sub">-32% · 第7天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:29%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$7.10M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">The Angry Birds Movie 3</div>
+            <div class="bar-sub">-64% · 第2天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:8%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$1.90M</td>
+        </tr></tbody>
+      </table>
+    </div>
+    </section>
+
+    <footer class="footer">
+      期号 2026-12-26-morning · 2.2 移动端精排 · 多源实抓（28 个信源） 实抓 139 条
+    </footer>
+  </div>
+</body>
+</html>

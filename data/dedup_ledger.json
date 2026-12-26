@@ -3,36 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-18-morning",
-      "date": "2026-12-18",
-      "edition_key": "morning",
-      "topics": [
-        "OpenAI 发布 2026 全球选举后评估报告并披露大模型防护成效",
-        "Thinking Machines 推出限量预览版实时 AI 模型",
-        "Anthropic Claude 桌面端新增快速听写与实时翻译功能",
-        "三星 Galaxy S27 系列全系 4 款机型通过印尼 TKDN 认证",
-        "Apple 与 Micron 达成 85 亿美元美国本土内存供应协议",
-        "Netflix 斩获 2030 和 2034 年世界杯美国地区独家广播权",
-        "科幻史诗大片 HOPE 确认将于 2027 年 1 月 22 日上线 Hulu",
-        "2027 圣丹斯电影节宣布闭幕影片为 Greg Kwedar 执导的 Saturn Return"
-      ]
-    },
-    {
-      "id": "2026-12-18-evening",
-      "date": "2026-12-18",
-      "edition_key": "evening",
-      "topics": [
-        "开发者开源工程师 Agent 技能库 skills 单日获1347星",
-        "论文 AASIST4 登顶 HF 榜发布语音 Deepfake 评测基准",
-        "OpenAI 发布 2026 影响力报告披露周活超 12 亿",
-        "谷歌推送 Android 18 Beta 2 开发者预览版",
-        "欧盟认定成瘾性设计对 TikTok 处以巨额罚款",
-        "电影《暮光之城》全系列内地定档 2027 年 1 月重映",
-        "罗伯特·帕丁森联手马特·里夫斯重拍科幻惊悚片 The Hidden",
-        "Gower Street 预测 2027 年全球票房 349 亿美元"
-      ]
-    },
-    {
       "id": "2026-12-19-morning",
       "date": "2026-12-19",
       "edition_key": "morning",
@@ -264,6 +234,25 @@
         "系列新片《Jumanji: Open World》烂番茄评分 44% 创系列历史最低纪录",
         "香港足球电影《绿茵追梦者》定档 2027 年 1 月 9 日",
         "《Aakasamlo Oka Tara》五语版上线 Netflix 及 Netflix 取消《XO, Kitty》第 4 季或电影"
+      ]
+    },
+    {
+      "id": "2026-12-26-morning",
+      "date": "2026-12-26",
+      "edition_key": "morning",
+      "topics": [
+        "ccch1mneyyy/dsh-Go 登 GitHub 趋势榜（总 77,615 Stars，日增 2,375）",
+        "HN 热帖称 Anthropic 员工证实 Opus 5.6 对规则与护栏过度警惕",
+        "Qwen/Qwen4-35B-A3B 在 Hugging Face 获 11,724 赞与 53.6 万下载",
+        "google-gemini/demolab 登 GitHub 趋势榜（日增 870 Stars）",
+        "苹果 iPhone 20 Pro 疑似四曲面正面玻璃新图曝光",
+        "vivo 预热新款 Pro Max 机型（外媒推测或属 Y600 系列）",
+        "TechCrunch 统计 2026 年欧洲新诞生 57 家独角兽企业",
+        "大众汽车录得 65 亿美元单季亏损（在华电动化危机引警示）",
+        "Avengers: Doomsday 平安夜收 2,470 万美元北美累计破 5.19 亿",
+        "Bridgerton 第 5 季定档 5 月上线 Netflix 并回归 8 集一次全发",
+        "Robert Eggers 新片 Werwulf 创烂番茄观众纪录且票房报收 230 万美元",
+        "HBO 新版 Harry Potter 剧集引发罗琳称家人打满分与影评两极评价"
       ]
     }
   ]

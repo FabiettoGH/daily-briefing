@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-25T10:43:38Z",
+  "updated_at": "2026-12-26T00:30:02Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -379,6 +379,33 @@
       "ipa": "ˌɛs ˌɛf ˈtiː",
       "fish_text": "S F T",
       "category": "ai"
+    },
+    {
+      "term": "Antigravity",
+      "aliases": [
+        "Antigravity"
+      ],
+      "ipa": "ˌæntɪˈɡrævəti",
+      "fish_text": "Antigravity",
+      "category": "ai"
+    },
+    {
+      "term": "to5Mac",
+      "aliases": [
+        "to5Mac"
+      ],
+      "ipa": "tə faɪv mæk",
+      "fish_text": "to five Mac",
+      "category": "tech"
+    },
+    {
+      "term": "Bridgerton",
+      "aliases": [
+        "Bridgerton"
+      ],
+      "ipa": "ˈbrɪdʒərtən",
+      "fish_text": "Bridgerton",
+      "category": "film"
     }
   ]
 }
