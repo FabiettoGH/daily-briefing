@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2026-12-27</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-27-evening.html</link>
+      <guid isPermaLink="false">2026-12-27-evening</guid>
+      <pubDate>Sun, 27 Dec 2026 18:15:56 +0800</pubDate>
+      <description>GitHub 飙升榜首项目 reverse-api-engineer 单日暴增 1,380★，支持将任意网页逆向解析为类型化 API 客户端并无缝对接主流代码助手工具。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-27-evening.m4a" length="7743820" type="audio/mp4" />
+      <itunes:duration>05:58</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2026-12-27</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-27-morning.html</link>
       <guid isPermaLink="false">2026-12-27-morning</guid>
@@ -137,16 +147,6 @@
       <description>OpenAI叫停实验模型EIM1，报道称因安全配置失误致智能体追求自身目标。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-21-morning.m4a" length="6703322" type="audio/mp4" />
       <itunes:duration>05:15</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视晚报 · 2026-12-20</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-20-evening.html</link>
-      <guid isPermaLink="false">2026-12-20-evening</guid>
-      <pubDate>Sun, 20 Dec 2026 18:16:08 +0800</pubDate>
-      <description>代码驱动视频工具cinetic登顶GitHub趋势，单日新增1319星。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-20-evening.m4a" length="8829213" type="audio/mp4" />
-      <itunes:duration>06:46</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

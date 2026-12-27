@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-27-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-27-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-27",
-  "updated_at": "2026-12-27T08:21:02+08:00",
-  "title": "每日科技与影视早报 · 2026-12-27",
+  "updated_at": "2026-12-27T18:15:56+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-27",
   "kpis": [
     {
+      "label": "创业板指",
+      "value": "-2.18%",
+      "sub": "2,189.33 · 显著异动"
+    },
+    {
+      "label": "GitHub 今日飙升",
+      "value": "+1,380★",
+      "sub": "reverse-api-en"
+    },
+    {
       "label": "HF 开源榜首",
-      "value": "2,033赞",
+      "value": "2,084赞",
       "sub": "Muse-Glimmer-1"
-    },
-    {
-      "label": "特别票房异动",
-      "value": "$38.60M",
-      "sub": "累计$557.78M"
-    },
-    {
-      "label": "奖季与十佳风向",
-      "value": "21条新讯",
-      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "据外媒报道，OpenAI 正向精选合作伙伴测试全新 Sol 模型，具体参数、定价与开放时间暂未公布。",
-    "据外媒报道，新加坡方面拟就英伟达芯片走私丑闻指控Megaspeed公司，目前涉案金额与细节暂未公布。",
-    "《Avengers: Doomsday》上映第8天于圣诞单日收3,860万美元，较前日环比大涨60%，北美累计总票房达5.5778亿美元。"
+    "GitHub 飙升榜首项目 reverse-api-engineer 单日暴增 1,380★，支持将任意网页逆向解析为类型化 API 客户端并无缝对接主流代码助手工具。",
+    "华为官方确认 nova 17 系列定档 2027 年 1 月 5 日发布，海外渠道爆料其 nova 17 SE 电池容量将创下该系列的历史新高记录。",
+    "张子枫与马嘉祺主演的科幻剧《我们生活在南京》正式定档 12 月 31 日跨年上映，此前剧组在南京完成了高强度拍摄。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-27-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-27-morning.m4a",
-  "audio_duration_sec": 359,
-  "audio_size_bytes": 7793728,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-27-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-27-evening.m4a",
+  "audio_duration_sec": 358,
+  "audio_size_bytes": 7743820,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 112
+      "start_sec": 130
     },
     {
       "title": "科技商业",
-      "start_sec": 142
+      "start_sec": 205
     },
     {
       "title": "影视文娱",
-      "start_sec": 225
+      "start_sec": 244
     }
   ]
 }
