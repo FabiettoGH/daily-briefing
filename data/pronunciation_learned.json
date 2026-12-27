@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-26T10:44:05Z",
+  "updated_at": "2026-12-27T00:28:48Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -415,6 +415,69 @@
       "ipa": "ˌiːˌjuːˈviː",
       "fish_text": "EUV",
       "category": "tech"
+    },
+    {
+      "term": "TestingCatalog",
+      "aliases": [
+        "TestingCatalog"
+      ],
+      "ipa": "ˈtɛstɪŋ ˈkætəlɔːɡ",
+      "fish_text": "Testing Catalog",
+      "category": "tech"
+    },
+    {
+      "term": "Sol",
+      "aliases": [
+        "Sol"
+      ],
+      "ipa": "sɑːl",
+      "fish_text": "Sol",
+      "category": "ai"
+    },
+    {
+      "term": "Epoch",
+      "aliases": [
+        "Epoch"
+      ],
+      "ipa": "ˈɛpək",
+      "fish_text": "Epoch",
+      "category": "ai"
+    },
+    {
+      "term": "Megaspeed",
+      "aliases": [
+        "Megaspeed"
+      ],
+      "ipa": "ˈmɛɡəˌspiːd",
+      "fish_text": "Megaspeed",
+      "category": "tech"
+    },
+    {
+      "term": "Jumanji",
+      "aliases": [
+        "Jumanji"
+      ],
+      "ipa": "dʒuːˈmɑːndʒi",
+      "fish_text": "Jumanji",
+      "category": "film"
+    },
+    {
+      "term": "THR",
+      "aliases": [
+        "THR"
+      ],
+      "ipa": "ˌtiːˌeɪtʃˈɑːr",
+      "fish_text": "T-H-R",
+      "category": "film"
+    },
+    {
+      "term": "AwardsWatch",
+      "aliases": [
+        "AwardsWatch"
+      ],
+      "ipa": "əˈwɔːrdzˌwɑːtʃ",
+      "fish_text": "Awards Watch",
+      "category": "film"
     }
   ]
 }

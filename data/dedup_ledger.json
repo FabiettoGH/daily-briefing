@@ -3,32 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-19-morning",
-      "date": "2026-12-19",
-      "edition_key": "morning",
-      "topics": [
-        "OpenAI 发布全双工音视频模型 GPT-Live-1.2 并上线 API",
-        "OpenAI 披露 ChatGPT 智能 UI 编译器与原生渲染架构",
-        "苹果 iPhone Air 2 及 18 系列机模曝光外观设计改动",
-        "美 FTC 与司法部将 AI 反向人才收购纳入反垄断审查",
-        "2026 佛罗里达与都柏林影评人协会奖公布年度获奖名单"
-      ]
-    },
-    {
-      "id": "2026-12-19-evening",
-      "date": "2026-12-19",
-      "edition_key": "evening",
-      "topics": [
-        "谷歌发布高吞吐轻量模型 Gemini Helium 替代 Hydrogen",
-        "月之暗面 Kimi K3.2 Flash 曝光保留 1M 上下文",
-        "国产旗舰探索 12000mAh 单电芯配 100W 快充方案",
-        "三星 Galaxy S27 传暂缓采用最新存储与内存芯片标准",
-        "阿斯麦 High-NA EUV 光刻机获台积电与三星承诺",
-        "科幻大片《沙丘3》北京中国首映礼与内地提前点映取消",
-        "索尼与任天堂《塞尔达传说》真人电影定于 12 月 22 日首曝预告"
-      ]
-    },
-    {
       "id": "2026-12-20-morning",
       "date": "2026-12-20",
       "edition_key": "morning",
@@ -265,6 +239,25 @@
         "荣耀平板Tablet X10 Note公布首销日期并开启国内预售",
         "阿斯麦获得台积电与三星新一代EUV光刻机采购与应用承诺",
         "追光动画《林冲风雪山神庙》定档12月31日跨年档公映"
+      ]
+    },
+    {
+      "id": "2026-12-27-morning",
+      "date": "2026-12-27",
+      "edition_key": "morning",
+      "topics": [
+        "OpenAI 被曝向精选合作伙伴测试全新 Sol 模型",
+        "生成式 UI 项目 thesysdev/openui 登 GitHub 趋势榜",
+        "Epoch AI 研究称笔记本级开源模型滞后前沿约 11 个月",
+        "《Science》研究称大模型遇用户反驳易放弃安全医疗建议",
+        "荣耀 800 系列传将含宽屏新机（另传荣耀测试 6.39 英寸配 8,000 mAh 电池宽屏机型）",
+        "三星 Galaxy A58 再获认证并预计明年春季发布",
+        "新加坡拟就英伟达芯片走私丑闻指控 Megaspeed 公司",
+        "报道称 AI 与社工驱动朝鲜加密攻击并提及 63 亿美元攻击致币安暂停提现",
+        "Avengers: Doomsday 圣诞单日大涨 60% 收 3,860 万美元累计 5.5778 亿美元",
+        "2026 明尼苏达影评人协会奖（MNFCA）揭晓《La Bola Negra》获最佳影片",
+        "Disney+ 剧集《Oswald》发布官方预告",
+        "Robert Pattinson 主演《Primetime》确认上线 HBO Max"
       ]
     }
   ]

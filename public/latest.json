@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-26-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-26",
-  "updated_at": "2026-12-26T18:15:58+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-26",
+  "id": "2026-12-27-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-27",
+  "updated_at": "2026-12-27T08:21:02+08:00",
+  "title": "每日科技与影视早报 · 2026-12-27",
   "kpis": [
     {
-      "label": "GitHub 今日飙升",
-      "value": "+2,375★",
-      "sub": "dsh-Go"
-    },
-    {
       "label": "HF 开源榜首",
-      "value": "1,957赞",
+      "value": "2,033赞",
       "sub": "Muse-Glimmer-1"
     },
     {
-      "label": "影坛与上线情报",
-      "value": "26条新讯",
-      "sub": "流媒体/预告/首波口碑"
+      "label": "特别票房异动",
+      "value": "$38.60M",
+      "sub": "累计$557.78M"
+    },
+    {
+      "label": "奖季与十佳风向",
+      "value": "21条新讯",
+      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "开源项目dsh-Go单日飙升2,375 Stars，将多款顶尖AI智能体封装进手机本机运行并可遥控电脑。",
-    "比亚迪腾势N8达成第1万辆下线里程碑，官方指导价区间保持在26.99万至32.99万元。",
-    "华纳与流媒体大厂发布多部重磅大片预告与新档期，其中Netflix公布多部经典回归剧集。"
+    "据外媒报道，OpenAI 正向精选合作伙伴测试全新 Sol 模型，具体参数、定价与开放时间暂未公布。",
+    "据外媒报道，新加坡方面拟就英伟达芯片走私丑闻指控Megaspeed公司，目前涉案金额与细节暂未公布。",
+    "《Avengers: Doomsday》上映第8天于圣诞单日收3,860万美元，较前日环比大涨60%，北美累计总票房达5.5778亿美元。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-26-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-evening.m4a",
-  "audio_duration_sec": 344,
-  "audio_size_bytes": 7469876,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-27-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-27-morning.m4a",
+  "audio_duration_sec": 359,
+  "audio_size_bytes": 7793728,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 101
+      "start_sec": 112
     },
     {
       "title": "科技商业",
-      "start_sec": 180
+      "start_sec": 142
     },
     {
       "title": "影视文娱",
-      "start_sec": 218
+      "start_sec": 225
     }
   ]
 }
