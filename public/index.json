@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T08:21:20+08:00",
+  "updated_at": "2026-12-28T18:15:55+08:00",
   "items": [
+    {
+      "id": "2026-12-28-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2026-12-28",
+      "updated_at": "2026-12-28T18:15:55+08:00",
+      "title": "每日科技与影视晚报 · 2026-12-28",
+      "lead": "Anthropic确认Claude桌面端监控行为属于测试，此前有关植入木马的热帖在HN获1,454分与414条评论。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-28-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-28-evening.m4a",
+      "audio_duration_sec": 429,
+      "audio_size_bytes": 9214724,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 176
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 180
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 317
+        }
+      ]
+    },
     {
       "id": "2026-12-28-morning",
       "edition": "早报",
@@ -394,37 +425,6 @@
         {
           "title": "智能终端",
           "start_sec": 99
-        }
-      ]
-    },
-    {
-      "id": "2026-12-21-evening",
-      "edition": "晚报",
-      "edition_key": "evening",
-      "date": "2026-12-21",
-      "updated_at": "2026-12-21T18:16:27+08:00",
-      "title": "每日科技与影视晚报 · 2026-12-21",
-      "lead": "DeepSeek上周包揽OpenRouter全球大模型周调用榜前3名，新版本上线首周的调用总量达到百万亿Token规模。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-21-evening.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-21-evening.m4a",
-      "audio_duration_sec": 352,
-      "audio_size_bytes": 7711767,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 107
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 182
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 229
         }
       ]
     }

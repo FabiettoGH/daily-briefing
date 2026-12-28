@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-28-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-28-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-28",
-  "updated_at": "2026-12-28T08:21:20+08:00",
-  "title": "每日科技与影视早报 · 2026-12-28",
+  "updated_at": "2026-12-28T18:15:55+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-28",
   "kpis": [
     {
-      "label": "GitHub 今日飙升",
-      "value": "+1,913★",
-      "sub": "Agent-Reach"
+      "label": "恒生科技指数",
+      "value": "-3.48%",
+      "sub": "3,495.72 · 显著异动"
     },
     {
       "label": "HF 开源榜首",
-      "value": "1,063赞",
+      "value": "1,121赞",
       "sub": "GLM-5.4"
     },
     {
-      "label": "周末北美冠军",
-      "value": "$118.00M",
-      "sub": "累计$637.18M"
+      "label": "影坛与上线情报",
+      "value": "29条新讯",
+      "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "Google宣布为Gemini Neon与Carbon新增密码分析安全护栏，涉及2项后量子密码学相关更新，称可防止削弱加密。",
-    "特朗普称拒签AI芯片出口限制法案，据报代其发出的消息警告新管制或令对台攻击“不可避免”。",
-    "《复仇者联盟：毁灭日》圣诞周末北美收1.18亿美元蝉联冠军，上映10天北美累计约6.37亿美元。"
+    "Anthropic确认Claude桌面端监控行为属于测试，此前有关植入木马的热帖在HN获1,454分与414条评论。",
+    "恒生科技指数截至今日16:08下跌126.06点，跌幅达3.48%并报3,495.72点，触发腾讯行情显著波动阈值。",
+    "据外媒报道，HBO新版《Harry Potter》剧集登顶HBO Max榜单，其烂番茄录得83%评分且IMDb获8.1分，已超越4部原版电影。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-28-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-28-morning.m4a",
-  "audio_duration_sec": 334,
-  "audio_size_bytes": 7210179,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-28-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-28-evening.m4a",
+  "audio_duration_sec": 429,
+  "audio_size_bytes": 9214724,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 116
+      "start_sec": 176
     },
     {
       "title": "科技商业",
-      "start_sec": 141
+      "start_sec": 180
     },
     {
       "title": "影视文娱",
-      "start_sec": 195
+      "start_sec": 317
     }
   ]
 }
