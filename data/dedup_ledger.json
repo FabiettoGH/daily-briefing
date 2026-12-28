@@ -3,30 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-20-morning",
-      "date": "2026-12-20",
-      "edition_key": "morning",
-      "topics": [
-        "OpenAI 发布支持全双工视频与实时屏幕共享的 GPT-Live-1.2 模型",
-        "谷歌发布主打高吞吐与轻量高效的 Gemini Helium AI 模型",
-        "三星 Galaxy S26 Ultra 在海外电商平台价格跌破 1000 美元",
-        "克里斯托弗·诺兰执导全新电影《The Odyssey》首支预告片发布",
-        "漫威新片《Avengers: Doomsday》北美首日开画斩获 1.8 亿美元票房"
-      ]
-    },
-    {
-      "id": "2026-12-20-evening",
-      "date": "2026-12-20",
-      "edition_key": "evening",
-      "topics": [
-        "Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜",
-        "HF 论文 ARC-AGI-3D 提出空间抽象目标基准与 ESPA 端侧助理架构",
-        "优必选发布 Thinker-RSI 人形机器人全身控制自进化框架",
-        "任天堂公布神经网络无损压缩专利以降低存储介质成本",
-        "Omdia 预测 2027 年 7 英寸以上机型出货增长 37%"
-      ]
-    },
-    {
       "id": "2026-12-21-morning",
       "date": "2026-12-21",
       "edition_key": "morning",
@@ -270,6 +246,24 @@
         "华为 nova 17 系列定档 2027 年 1 月 5 日并披露续航纪录",
         "SK 海力士正式启动 8-Hi HBM4E 芯片批量生产",
         "科幻剧《我们生活在南京》定档 12 月 31 日跨年上映"
+      ]
+    },
+    {
+      "id": "2026-12-28-morning",
+      "date": "2026-12-28",
+      "edition_key": "morning",
+      "topics": [
+        "Google 为 Gemini Neon 与 Carbon 新增密码分析安全护栏",
+        "Python 开源联网工具 Panniantong/Agent-Reach 登 GitHub 今日飙升榜（+1,913 Stars）",
+        "zai-org/GLM-5.4 登上 Hugging Face 热门榜首（1,063 赞）",
+        "AI 双语新闻雷达 Thysrael/Horizon 登 GitHub 趋势榜（+1,579 Stars）",
+        "三星 Galaxy S27 Ultra 配色与潜在 2 月发布窗口遭爆料",
+        "特朗普表态拒签 AI 芯片出口严格限制法案并据报警告对台攻击风险",
+        "美国新墨西哥州总检察长在针对 Meta 的诉讼中赢得 260 亿美元",
+        "迪士尼 2026 年全球票房率先破 60 亿美元且《复仇者联盟：毁灭日》圣诞周末北美收 1.18 亿美元",
+        "Luca Guadagnino 执导《Artificial》限定开画创 2026 年第三高单银幕成绩",
+        "硬 R 级恐怖片《Werwulf》圣诞周末开画 2,000 万美元及仿早期默片摄影工艺",
+        "The Film Stage 陆续发布撰稿人 2026 年度个人十佳榜单"
       ]
     }
   ]

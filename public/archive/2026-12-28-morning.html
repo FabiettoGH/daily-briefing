@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>每日科技与影视早报 · 2026-12-28</title>
+  <style>
+    /* 2.2 现代移动端全宽精排版：无最外层硬边框，板块与卡片统一 14px 内边距，纯浅色高对比 */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: #F8FAFC;
+      color: #334155;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      word-break: break-word;
+    }
+    .page-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: none;
+    }
+    .masthead {
+      background: #FFFFFF;
+      padding: 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .edition-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+    .issue-date {
+      font-size: 12px;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .masthead-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+    }
+    .section {
+      padding: 14px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    /* 1. 首屏 3 列横向数字看板 table */
+    .kpi-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px 12px -8px;
+      width: calc(100% + 16px);
+    }
+    .kpi-cell {
+      width: 33.33%;
+      vertical-align: top;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #64748B;
+    }
+    .hl-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .hl-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .hl-item:first-child { padding-top: 0; }
+    .hl-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .hl-num {
+      flex: 0 0 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .hl-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #0F172A;
+      font-weight: 500;
+    }
+    /* 通用资讯卡片 */
+    .card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .card:last-child { margin-bottom: 0; }
+    .headline-card {
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 55%);
+      border-left: 4px solid #2563EB;
+    }
+    .headline-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2563EB;
+      margin-bottom: 6px;
+    }
+    .item-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .metric-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .fact-p {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .fact-label {
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .lens-box {
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .lens-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: baseline;
+    }
+    .lens-text {
+      color: #334155;
+    }
+    .src-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .src-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563EB;
+      text-decoration: none;
+      background: #EFF6FF;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .share-link {
+      display: inline-block;
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      background: #F1F5F9;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    /* 3. ColorOS 竞品对标与 OS 规划启示 */
+    .insight-card {
+      background: #F0FDF4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      border-left: 4px solid #16A34A;
+    }
+    .insight-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #14532D;
+      margin-bottom: 10px;
+    }
+    .insight-row {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .insight-row:last-child { margin-bottom: 0; }
+    .insight-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .tag-action { background: #DBEAFE; color: #1E40AF; }
+    .tag-pain { background: #FEE2E2; color: #991B1B; }
+    .tag-reuse { background: #DCFCE7; color: #166534; }
+    /* 5. 影视徽章与进度条对比表 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .film-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar-card {
+      margin-top: 10px;
+    }
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .bar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .bar-source {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .bar-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .bar-table td {
+      padding: 7px 0;
+      border-top: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+    .bar-table tr:first-child td { border-top: none; }
+    .bar-name-col {
+      width: 38%;
+      padding-right: 8px !important;
+    }
+    .bar-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .bar-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .bar-track-col {
+      width: 39%;
+      padding-right: 8px !important;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);
+      border-radius: 999px;
+    }
+    .bar-val-col {
+      width: 23%;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .footer {
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body data-issue-id="2026-12-28-morning" data-layout-version="2.2">
+  <div class="page-wrap">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="edition-pill">🌅 早报</span>
+        <span class="issue-date">2026-12-28 · 更新 08:21 BJT</span>
+      </div>
+      <h1 class="masthead-title">每日科技与影视早报</h1>
+    </header>
+
+    <section class="section" id="sec-dashboard">
+      <h2 class="section-head">⚡ 首屏数字看板 &amp; 核心速读</h2>
+      
+    <table class="kpi-table" role="presentation" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="kpi-cell">
+          <div class="kpi-label">GitHub 今日飙升</div>
+          <div class="kpi-value">+1,913★</div>
+          <div class="kpi-sub">Agent-Reach</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">HF 开源榜首</div>
+          <div class="kpi-value">1,063赞</div>
+          <div class="kpi-sub">GLM-5.4</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">周末北美冠军</div>
+          <div class="kpi-value">$118.00M</div>
+          <div class="kpi-sub">累计$637.18M</div>
+        </td></tr>
+    </table>
+      <div class="hl-card">
+        <ol class="hl-list">
+        <li class="hl-item">
+          <span class="hl-num">1</span>
+          <span class="hl-text">Google宣布为Gemini Neon与Carbon新增密码分析安全护栏，涉及2项后量子密码学相关更新，称可防止削弱加密。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">2</span>
+          <span class="hl-text">特朗普称拒签AI芯片出口限制法案，据报代其发出的消息警告新管制或令对台攻击“不可避免”。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">3</span>
+          <span class="hl-text">《复仇者联盟：毁灭日》圣诞周末北美收1.18亿美元蝉联冠军，上映10天北美累计约6.37亿美元。</span>
+        </li></ol>
+      </div>
+    </section>
+
+    <section class="section" id="sec-ai">
+      <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
+      
+    <article class="card headline-card">
+      <div class="headline-kicker">🌟 AI 头条主卡</div>
+      <h3 class="item-title">Google 为 Gemini Neon 与 Carbon 新增密码分析安全护栏</h3>
+      <div class="metric-pill">📊 密码分析安全护栏</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Google DeepMind 于 12 月 27 日发布博客宣布为 Gemini 推出专属密码分析安全护栏；9to5Google 报道，Google 当日（太平洋时间周日上午）宣布进行 2 项涉及后量子密码学（PQC）的更新，并向 Gemini Neon 与 Carbon 新增该护栏。Google 称此举旨在防止 Gemini 削弱加密，TechCrunch 指出出于安全考量限制模型能力对科技公司是一道棘手决策。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">前沿厂商或将加速在加密安全等高危领域前置安全护栏，以降低滥用风险及后续合规压力，但可能部分影响正常安全测试与研究体验。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/" target="_blank" rel="noopener noreferrer">Google DeepMind Blog ↗</a><a class="src-link" href="https://9to5google.com/2026/12/27/gemini-neon-carbon-safeguards/" target="_blank" rel="noopener noreferrer">9to5Google ↗</a><a class="src-link" href="https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/" target="_blank" rel="noopener noreferrer">TechCrunch ↗</a><a class="share-link" href="dailybriefing://share?title=Google%20%E4%B8%BA%20Gemini%20Neon%20%E4%B8%8E%20Carbon%20%E6%96%B0%E5%A2%9E%E5%AF%86%E7%A0%81%E5%88%86%E6%9E%90%E5%AE%89%E5%85%A8%E6%8A%A4%E6%A0%8F&amp;text=Google%20DeepMind%20%E4%BA%8E%2012%20%E6%9C%88%2027%20%E6%97%A5%E5%8F%91%E5%B8%83%E5%8D%9A%E5%AE%A2%E5%AE%A3%E5%B8%83%E4%B8%BA%20Gemini%20%E6%8E%A8%E5%87%BA%E4%B8%93%E5%B1%9E%E5%AF%86%E7%A0%81%E5%88%86%E6%9E%90%E5%AE%89%E5%85%A8%E6%8A%A4%E6%A0%8F%EF%BC%9B9to5Google%20%E6%8A%A5%E9%81%93%EF%BC%8CGoogle%20%E5%BD%93%E6%97%A5%EF%BC%88%E5%A4%AA%E5%B9%B3%E6%B4%8B%E6%97%B6%E9%97%B4%E5%91%A8%E6%97%A5%E4%B8%8A%E5%8D%88%EF%BC%89%E5%AE%A3%E5%B8%83%E8%BF%9B%E8%A1%8C%202%20%E9%A1%B9%E6%B6%89%E5%8F%8A%E5%90%8E%E9%87%8F%E5%AD%90%E5%AF%86%E7%A0%81%E5%AD%A6%EF%BC%88PQC%EF%BC%89%E7%9A%84%E6%9B%B4%E6%96%B0%EF%BC%8C%E5%B9%B6%E5%90%91%20Gemini%20Neon%20%E4%B8%8E%20Carbon%20%E6%96%B0%E5%A2%9E%E8%AF%A5%E6%8A%A4%E6%A0%8F%E3%80%82Google%20%E7%A7%B0%E6%AD%A4%E4%B8%BE%E6%97%A8%E5%9C%A8%E9%98%B2%E6%AD%A2%20Gemini%20%E5%89%8A%E5%BC%B1%E5%8A%A0%E5%AF%86%EF%BC%8CTechCrunch%20%E6%8C%87%E5%87%BA%E5%87%BA%E4%BA%8E%E5%AE%89%E5%85%A8%E8%80%83%E9%87%8F%E9%99%90%E5%88%B6%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%E5%AF%B9%E7%A7%91%E6%8A%80%E5%85%AC%E5%8F%B8%E6%98%AF%E4%B8%80%E9%81%93%E6%A3%98%E6%89%8B%E5%86%B3%E7%AD%96%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E5%89%8D%E6%B2%BF%E5%8E%82%E5%95%86%E6%88%96%E5%B0%86%E5%8A%A0%E9%80%9F%E5%9C%A8%E5%8A%A0%E5%AF%86%E5%AE%89%E5%85%A8%E7%AD%89%E9%AB%98%E5%8D%B1%E9%A2%86%E5%9F%9F%E5%89%8D%E7%BD%AE%E5%AE%89%E5%85%A8%E6%8A%A4%E6%A0%8F%EF%BC%8C%E4%BB%A5%E9%99%8D%E4%BD%8E%E6%BB%A5%E7%94%A8%E9%A3%8E%E9%99%A9%E5%8F%8A%E5%90%8E%E7%BB%AD%E5%90%88%E8%A7%84%E5%8E%8B%E5%8A%9B%EF%BC%8C%E4%BD%86%E5%8F%AF%E8%83%BD%E9%83%A8%E5%88%86%E5%BD%B1%E5%93%8D%E6%AD%A3%E5%B8%B8%E5%AE%89%E5%85%A8%E6%B5%8B%E8%AF%95%E4%B8%8E%E7%A0%94%E7%A9%B6%E4%BD%93%E9%AA%8C%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fdeepmind.google%2Fblog%2Fdedicated-cryptanalysis-safeguards-for-gemini%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">开源智能体联网工具 Agent-Reach 登 GitHub 飙升榜，日增 1,913 Stars</h3>
+      <div class="metric-pill">📊 GitHub +1,913★ · 总126,659★</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>GitHub Trending 显示，Python 项目 Panniantong/Agent-Reach 今日新增 1,913 Stars，总 Stars 达 126,659。项目称通过单一 CLI 让智能体读取搜索 Twitter、Reddit、YouTube、GitHub、Bilibili 与小红书，并宣称零 API 费用。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">这类宣称零 API 费用的聚合检索工具或将降低多平台智能体的接入成本，但长期稳定性可能受制于各大平台的风控策略与访问限制。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://github.com/Panniantong/Agent-Reach" target="_blank" rel="noopener noreferrer">GitHub Trending ↗</a><a class="share-link" href="dailybriefing://share?title=%E5%BC%80%E6%BA%90%E6%99%BA%E8%83%BD%E4%BD%93%E8%81%94%E7%BD%91%E5%B7%A5%E5%85%B7%20Agent-Reach%20%E7%99%BB%20GitHub%20%E9%A3%99%E5%8D%87%E6%A6%9C%EF%BC%8C%E6%97%A5%E5%A2%9E%201%2C913%20Stars&amp;text=GitHub%20Trending%20%E6%98%BE%E7%A4%BA%EF%BC%8CPython%20%E9%A1%B9%E7%9B%AE%20Panniantong%2FAgent-Reach%20%E4%BB%8A%E6%97%A5%E6%96%B0%E5%A2%9E%201%2C913%20Stars%EF%BC%8C%E6%80%BB%20Stars%20%E8%BE%BE%20126%2C659%E3%80%82%E9%A1%B9%E7%9B%AE%E7%A7%B0%E9%80%9A%E8%BF%87%E5%8D%95%E4%B8%80%20CLI%20%E8%AE%A9%E6%99%BA%E8%83%BD%E4%BD%93%E8%AF%BB%E5%8F%96%E6%90%9C%E7%B4%A2%20Twitter%E3%80%81Reddit%E3%80%81YouTube%E3%80%81GitHub%E3%80%81Bilibili%20%E4%B8%8E%E5%B0%8F%E7%BA%A2%E4%B9%A6%EF%BC%8C%E5%B9%B6%E5%AE%A3%E7%A7%B0%E9%9B%B6%20API%20%E8%B4%B9%E7%94%A8%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E8%BF%99%E7%B1%BB%E5%AE%A3%E7%A7%B0%E9%9B%B6%20API%20%E8%B4%B9%E7%94%A8%E7%9A%84%E8%81%9A%E5%90%88%E6%A3%80%E7%B4%A2%E5%B7%A5%E5%85%B7%E6%88%96%E5%B0%86%E9%99%8D%E4%BD%8E%E5%A4%9A%E5%B9%B3%E5%8F%B0%E6%99%BA%E8%83%BD%E4%BD%93%E7%9A%84%E6%8E%A5%E5%85%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E4%BD%86%E9%95%BF%E6%9C%9F%E7%A8%B3%E5%AE%9A%E6%80%A7%E5%8F%AF%E8%83%BD%E5%8F%97%E5%88%B6%E4%BA%8E%E5%90%84%E5%A4%A7%E5%B9%B3%E5%8F%B0%E7%9A%84%E9%A3%8E%E6%8E%A7%E7%AD%96%E7%95%A5%E4%B8%8E%E8%AE%BF%E9%97%AE%E9%99%90%E5%88%B6%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fgithub.com%2FPanniantong%2FAgent-Reach">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">zai-org/GLM-5.4 居 Hugging Face 热门榜首，获 1,063 赞</h3>
+      <div class="metric-pill">📊 HF #1 · 1,063赞 · 14,124下载</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Hugging Face 热门榜显示，由 zai-org 发布的文本生成模型 GLM-5.4 位居本期榜首，累计获得 1,063 个点赞与 14,124 次下载。与同榜多款图文多模态（image-text-to-text）模型不同，该模型标注的任务类型为文本生成（text-generation）。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">文本生成模型仍居热门首位，或反映开发者对文本基座尚存关注，但其下载量明显低于同榜多款模型，后续转化仍取决于实际表现。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/zai-org/GLM-5.4" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a><a class="share-link" href="dailybriefing://share?title=zai-org%2FGLM-5.4%20%E5%B1%85%20Hugging%20Face%20%E7%83%AD%E9%97%A8%E6%A6%9C%E9%A6%96%EF%BC%8C%E8%8E%B7%201%2C063%20%E8%B5%9E&amp;text=Hugging%20Face%20%E7%83%AD%E9%97%A8%E6%A6%9C%E6%98%BE%E7%A4%BA%EF%BC%8C%E7%94%B1%20zai-org%20%E5%8F%91%E5%B8%83%E7%9A%84%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90%E6%A8%A1%E5%9E%8B%20GLM-5.4%20%E4%BD%8D%E5%B1%85%E6%9C%AC%E6%9C%9F%E6%A6%9C%E9%A6%96%EF%BC%8C%E7%B4%AF%E8%AE%A1%E8%8E%B7%E5%BE%97%201%2C063%20%E4%B8%AA%E7%82%B9%E8%B5%9E%E4%B8%8E%2014%2C124%20%E6%AC%A1%E4%B8%8B%E8%BD%BD%E3%80%82%E4%B8%8E%E5%90%8C%E6%A6%9C%E5%A4%9A%E6%AC%BE%E5%9B%BE%E6%96%87%E5%A4%9A%E6%A8%A1%E6%80%81%EF%BC%88image-text-to-text%EF%BC%89%E6%A8%A1%E5%9E%8B%E4%B8%8D%E5%90%8C%EF%BC%8C%E8%AF%A5%E6%A8%A1%E5%9E%8B%E6%A0%87%E6%B3%A8%E7%9A%84%E4%BB%BB%E5%8A%A1%E7%B1%BB%E5%9E%8B%E4%B8%BA%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90%EF%BC%88text-generation%EF%BC%89%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90%E6%A8%A1%E5%9E%8B%E4%BB%8D%E5%B1%85%E7%83%AD%E9%97%A8%E9%A6%96%E4%BD%8D%EF%BC%8C%E6%88%96%E5%8F%8D%E6%98%A0%E5%BC%80%E5%8F%91%E8%80%85%E5%AF%B9%E6%96%87%E6%9C%AC%E5%9F%BA%E5%BA%A7%E5%B0%9A%E5%AD%98%E5%85%B3%E6%B3%A8%EF%BC%8C%E4%BD%86%E5%85%B6%E4%B8%8B%E8%BD%BD%E9%87%8F%E6%98%8E%E6%98%BE%E4%BD%8E%E4%BA%8E%E5%90%8C%E6%A6%9C%E5%A4%9A%E6%AC%BE%E6%A8%A1%E5%9E%8B%EF%BC%8C%E5%90%8E%E7%BB%AD%E8%BD%AC%E5%8C%96%E4%BB%8D%E5%8F%96%E5%86%B3%E4%BA%8E%E5%AE%9E%E9%99%85%E8%A1%A8%E7%8E%B0%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fhuggingface.co%2Fzai-org%2FGLM-5.4">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">AI 新闻雷达 Horizon 日增 1,579 Stars，可生成中英文每日简报</h3>
+      <div class="metric-pill">📊 GitHub +1,579★ · 总21,006★</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>GitHub Trending 榜单显示，开源 Python 项目 Thysrael/Horizon 位居热门前列，今日新增 1,579 Stars，总 Stars 达 21,006。项目介绍称，它可作为用户专属的 AI 驱动新闻雷达，生成中英文每日简报。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">高频信息消费或加速向个人定制化简报迁移，此类工具可望提升跨语种追踪效率，但摘要可靠性仍取决于信源筛选与核验机制。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://github.com/Thysrael/Horizon" target="_blank" rel="noopener noreferrer">GitHub Trending ↗</a><a class="share-link" href="dailybriefing://share?title=AI%20%E6%96%B0%E9%97%BB%E9%9B%B7%E8%BE%BE%20Horizon%20%E6%97%A5%E5%A2%9E%201%2C579%20Stars%EF%BC%8C%E5%8F%AF%E7%94%9F%E6%88%90%E4%B8%AD%E8%8B%B1%E6%96%87%E6%AF%8F%E6%97%A5%E7%AE%80%E6%8A%A5&amp;text=GitHub%20Trending%20%E6%A6%9C%E5%8D%95%E6%98%BE%E7%A4%BA%EF%BC%8C%E5%BC%80%E6%BA%90%20Python%20%E9%A1%B9%E7%9B%AE%20Thysrael%2FHorizon%20%E4%BD%8D%E5%B1%85%E7%83%AD%E9%97%A8%E5%89%8D%E5%88%97%EF%BC%8C%E4%BB%8A%E6%97%A5%E6%96%B0%E5%A2%9E%201%2C579%20Stars%EF%BC%8C%E6%80%BB%20Stars%20%E8%BE%BE%2021%2C006%E3%80%82%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D%E7%A7%B0%EF%BC%8C%E5%AE%83%E5%8F%AF%E4%BD%9C%E4%B8%BA%E7%94%A8%E6%88%B7%E4%B8%93%E5%B1%9E%E7%9A%84%20AI%20%E9%A9%B1%E5%8A%A8%E6%96%B0%E9%97%BB%E9%9B%B7%E8%BE%BE%EF%BC%8C%E7%94%9F%E6%88%90%E4%B8%AD%E8%8B%B1%E6%96%87%E6%AF%8F%E6%97%A5%E7%AE%80%E6%8A%A5%E3%80%82%EF%BC%88%5B%E4%BA%A4%E4%BA%92%E8%8C%83%E5%BC%8F%5D%20%E9%AB%98%E9%A2%91%E4%BF%A1%E6%81%AF%E6%B6%88%E8%B4%B9%E6%88%96%E5%8A%A0%E9%80%9F%E5%90%91%E4%B8%AA%E4%BA%BA%E5%AE%9A%E5%88%B6%E5%8C%96%E7%AE%80%E6%8A%A5%E8%BF%81%E7%A7%BB%EF%BC%8C%E6%AD%A4%E7%B1%BB%E5%B7%A5%E5%85%B7%E5%8F%AF%E6%9C%9B%E6%8F%90%E5%8D%87%E8%B7%A8%E8%AF%AD%E7%A7%8D%E8%BF%BD%E8%B8%AA%E6%95%88%E7%8E%87%EF%BC%8C%E4%BD%86%E6%91%98%E8%A6%81%E5%8F%AF%E9%9D%A0%E6%80%A7%E4%BB%8D%E5%8F%96%E5%86%B3%E4%BA%8E%E4%BF%A1%E6%BA%90%E7%AD%9B%E9%80%89%E4%B8%8E%E6%A0%B8%E9%AA%8C%E6%9C%BA%E5%88%B6%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fgithub.com%2FThysrael%2FHorizon">分享</a></div>
+    </article>
+      
+    </section>
+
+    <section class="section" id="sec-terminal">
+      <h2 class="section-head">📱 智能终端与竞品情报</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">三星 Galaxy S27 Ultra 配色方案与潜在 2 月发布窗口遭爆料</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>9to5Google 报道称，最新爆料揭示了三星即将推出的 Galaxy S27 Ultra 机身配色选择，其风格接近 iPhone 18 Pro，同时暗示三星可能延续 2 月的旗舰发布窗口；当前报道摘要未披露具体配色名称、配置、定价及正式发布日期。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">旗舰配色若向苹果靠拢可能削弱安卓阵营的视觉区隔，若延续 2 月窗口虽有助抢占开年声量，但缺乏实质差异化仍难拉动观望用户换机。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://9to5google.com/2026/12/26/samsung-galaxy-s27-ultra-colors-leak/" target="_blank" rel="noopener noreferrer">9to5Google ↗</a><a class="share-link" href="dailybriefing://share?title=%E4%B8%89%E6%98%9F%20Galaxy%20S27%20Ultra%20%E9%85%8D%E8%89%B2%E6%96%B9%E6%A1%88%E4%B8%8E%E6%BD%9C%E5%9C%A8%202%20%E6%9C%88%E5%8F%91%E5%B8%83%E7%AA%97%E5%8F%A3%E9%81%AD%E7%88%86%E6%96%99&amp;text=9to5Google%20%E6%8A%A5%E9%81%93%E7%A7%B0%EF%BC%8C%E6%9C%80%E6%96%B0%E7%88%86%E6%96%99%E6%8F%AD%E7%A4%BA%E4%BA%86%E4%B8%89%E6%98%9F%E5%8D%B3%E5%B0%86%E6%8E%A8%E5%87%BA%E7%9A%84%20Galaxy%20S27%20Ultra%20%E6%9C%BA%E8%BA%AB%E9%85%8D%E8%89%B2%E9%80%89%E6%8B%A9%EF%BC%8C%E5%85%B6%E9%A3%8E%E6%A0%BC%E6%8E%A5%E8%BF%91%20iPhone%2018%20Pro%EF%BC%8C%E5%90%8C%E6%97%B6%E6%9A%97%E7%A4%BA%E4%B8%89%E6%98%9F%E5%8F%AF%E8%83%BD%E5%BB%B6%E7%BB%AD%202%20%E6%9C%88%E7%9A%84%E6%97%97%E8%88%B0%E5%8F%91%E5%B8%83%E7%AA%97%E5%8F%A3%EF%BC%9B%E5%BD%93%E5%89%8D%E6%8A%A5%E9%81%93%E6%91%98%E8%A6%81%E6%9C%AA%E6%8A%AB%E9%9C%B2%E5%85%B7%E4%BD%93%E9%85%8D%E8%89%B2%E5%90%8D%E7%A7%B0%E3%80%81%E9%85%8D%E7%BD%AE%E3%80%81%E5%AE%9A%E4%BB%B7%E5%8F%8A%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83%E6%97%A5%E6%9C%9F%E3%80%82%EF%BC%88%5B%E7%BB%88%E7%AB%AF%E5%8D%A1%E4%BD%8D%5D%20%E6%97%97%E8%88%B0%E9%85%8D%E8%89%B2%E8%8B%A5%E5%90%91%E8%8B%B9%E6%9E%9C%E9%9D%A0%E6%8B%A2%E5%8F%AF%E8%83%BD%E5%89%8A%E5%BC%B1%E5%AE%89%E5%8D%93%E9%98%B5%E8%90%A5%E7%9A%84%E8%A7%86%E8%A7%89%E5%8C%BA%E9%9A%94%EF%BC%8C%E8%8B%A5%E5%BB%B6%E7%BB%AD%202%20%E6%9C%88%E7%AA%97%E5%8F%A3%E8%99%BD%E6%9C%89%E5%8A%A9%E6%8A%A2%E5%8D%A0%E5%BC%80%E5%B9%B4%E5%A3%B0%E9%87%8F%EF%BC%8C%E4%BD%86%E7%BC%BA%E4%B9%8F%E5%AE%9E%E8%B4%A8%E5%B7%AE%E5%BC%82%E5%8C%96%E4%BB%8D%E9%9A%BE%E6%8B%89%E5%8A%A8%E8%A7%82%E6%9C%9B%E7%94%A8%E6%88%B7%E6%8D%A2%E6%9C%BA%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2F9to5google.com%2F2026%2F12%2F26%2Fsamsung-galaxy-s27-ultra-colors-leak%2F">分享</a></div>
+    </article>
+      
+    <div class="insight-card">
+      <div class="insight-title">📱 竞品对标与 OS 规划启示</div>
+      <div class="insight-row">
+        <span class="insight-tag tag-action">竞品动作</span>
+        <span class="insight-body">三星 Galaxy S27 Ultra 爆料指向接近 iPhone 18 Pro 风格的机身配色，并可能延续 2 月旗舰发布窗口。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-pain">海外痛点</span>
+        <span class="insight-body">若安卓旗舰配色进一步向苹果趋同，海外消费者面对年度迭代机型时可能缺少直观辨识度，削弱换机升级的视觉动力。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-reuse">ColorOS 可复用</span>
+        <span class="insight-body">ColorOS 可围绕 2 月竞品节点筹备与机身风格呼应的锁屏、主题及动效定制方案，借软件视觉辨识度弥补硬件外观趋同。</span>
+      </div>
+    </div>
+    </section>
+
+    <section class="section" id="sec-business">
+      <h2 class="section-head">🌐 科技商业与跨国合规</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">特朗普称拒签 AI 芯片出口限制法案，据报警告新管制或致台海风险</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>BBC 与 CBC 报道称，特朗普表示不会签署对 AI 芯片出口施加严格限制的法案，并指该法案仍可能成为法律。TechCrunch 报道称，一条据报代表特朗普发出的消息警告国会共和党人，新出口管制或令对台攻击变得“不可避免”，甚至可能演变为“第三次世界大战”。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">总统拒签与国会立法博弈可能拉长芯片管制落地的不确定期，算力供应链企业短期内或将持续面临跨境出口策略与合规预案反复调整的风险。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/" target="_blank" rel="noopener noreferrer">TechCrunch ↗</a><a class="src-link" href="https://www.bbc.com/news/articles/cr4ggw79p2qvo" target="_blank" rel="noopener noreferrer">BBC ↗</a><a class="src-link" href="https://www.cbc.ca/news/world/trump-export-control-bill-signature-9.7475394" target="_blank" rel="noopener noreferrer">CBC ↗</a><a class="share-link" href="dailybriefing://share?title=%E7%89%B9%E6%9C%97%E6%99%AE%E7%A7%B0%E6%8B%92%E7%AD%BE%20AI%20%E8%8A%AF%E7%89%87%E5%87%BA%E5%8F%A3%E9%99%90%E5%88%B6%E6%B3%95%E6%A1%88%EF%BC%8C%E6%8D%AE%E6%8A%A5%E8%AD%A6%E5%91%8A%E6%96%B0%E7%AE%A1%E5%88%B6%E6%88%96%E8%87%B4%E5%8F%B0%E6%B5%B7%E9%A3%8E%E9%99%A9&amp;text=BBC%20%E4%B8%8E%20CBC%20%E6%8A%A5%E9%81%93%E7%A7%B0%EF%BC%8C%E7%89%B9%E6%9C%97%E6%99%AE%E8%A1%A8%E7%A4%BA%E4%B8%8D%E4%BC%9A%E7%AD%BE%E7%BD%B2%E5%AF%B9%20AI%20%E8%8A%AF%E7%89%87%E5%87%BA%E5%8F%A3%E6%96%BD%E5%8A%A0%E4%B8%A5%E6%A0%BC%E9%99%90%E5%88%B6%E7%9A%84%E6%B3%95%E6%A1%88%EF%BC%8C%E5%B9%B6%E6%8C%87%E8%AF%A5%E6%B3%95%E6%A1%88%E4%BB%8D%E5%8F%AF%E8%83%BD%E6%88%90%E4%B8%BA%E6%B3%95%E5%BE%8B%E3%80%82TechCrunch%20%E6%8A%A5%E9%81%93%E7%A7%B0%EF%BC%8C%E4%B8%80%E6%9D%A1%E6%8D%AE%E6%8A%A5%E4%BB%A3%E8%A1%A8%E7%89%B9%E6%9C%97%E6%99%AE%E5%8F%91%E5%87%BA%E7%9A%84%E6%B6%88%E6%81%AF%E8%AD%A6%E5%91%8A%E5%9B%BD%E4%BC%9A%E5%85%B1%E5%92%8C%E5%85%9A%E4%BA%BA%EF%BC%8C%E6%96%B0%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E6%88%96%E4%BB%A4%E5%AF%B9%E5%8F%B0%E6%94%BB%E5%87%BB%E5%8F%98%E5%BE%97%E2%80%9C%E4%B8%8D%E5%8F%AF%E9%81%BF%E5%85%8D%E2%80%9D%EF%BC%8C%E7%94%9A%E8%87%B3%E5%8F%AF%E8%83%BD%E6%BC%94%E5%8F%98%E4%B8%BA%E2%80%9C%E7%AC%AC%E4%B8%89%E6%AC%A1%E4%B8%96%E7%95%8C%E5%A4%A7%E6%88%98%E2%80%9D%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E6%80%BB%E7%BB%9F%E6%8B%92%E7%AD%BE%E4%B8%8E%E5%9B%BD%E4%BC%9A%E7%AB%8B%E6%B3%95%E5%8D%9A%E5%BC%88%E5%8F%AF%E8%83%BD%E6%8B%89%E9%95%BF%E8%8A%AF%E7%89%87%E7%AE%A1%E5%88%B6%E8%90%BD%E5%9C%B0%E7%9A%84%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%9C%9F%EF%BC%8C%E7%AE%97%E5%8A%9B%E4%BE%9B%E5%BA%94%E9%93%BE%E4%BC%81%E4%B8%9A%E7%9F%AD%E6%9C%9F%E5%86%85%E6%88%96%E5%B0%86%E6%8C%81%E7%BB%AD%E9%9D%A2%E4%B8%B4%E8%B7%A8%E5%A2%83%E5%87%BA%E5%8F%A3%E7%AD%96%E7%95%A5%E4%B8%8E%E5%90%88%E8%A7%84%E9%A2%84%E6%A1%88%E5%8F%8D%E5%A4%8D%E8%B0%83%E6%95%B4%E7%9A%84%E9%A3%8E%E9%99%A9%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Ftechcrunch.com%2F2026%2F12%2F27%2Ftrump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">美新墨西哥州总检察长在 Meta 诉讼中赢得 260 亿美元</h3>
+      <div class="metric-pill">📊 $26B 州级诉讼</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>据 Seoul Economic Daily 12 月 27 日报道，美国新墨西哥州总检察长在针对 Meta 的诉讼中赢得 260 亿美元，引发大型科技行业震动。当前报道摘要未披露具体案由、裁决性质及后续上诉进展。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">州级检方撬动 260 亿美元级诉讼结果可能抬高大型科技巨头的本土合规敞口，行业平台后续或将面对更密集的州级执法压力。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://en.sedaily.com/world/2026/12/28/new-mexico-attorney-general-wins-26-billion-from-meta" target="_blank" rel="noopener noreferrer">Seoul Economic Daily ↗</a><a class="share-link" href="dailybriefing://share?title=%E7%BE%8E%E6%96%B0%E5%A2%A8%E8%A5%BF%E5%93%A5%E5%B7%9E%E6%80%BB%E6%A3%80%E5%AF%9F%E9%95%BF%E5%9C%A8%20Meta%20%E8%AF%89%E8%AE%BC%E4%B8%AD%E8%B5%A2%E5%BE%97%20260%20%E4%BA%BF%E7%BE%8E%E5%85%83&amp;text=%E6%8D%AE%20Seoul%20Economic%20Daily%2012%20%E6%9C%88%2027%20%E6%97%A5%E6%8A%A5%E9%81%93%EF%BC%8C%E7%BE%8E%E5%9B%BD%E6%96%B0%E5%A2%A8%E8%A5%BF%E5%93%A5%E5%B7%9E%E6%80%BB%E6%A3%80%E5%AF%9F%E9%95%BF%E5%9C%A8%E9%92%88%E5%AF%B9%20Meta%20%E7%9A%84%E8%AF%89%E8%AE%BC%E4%B8%AD%E8%B5%A2%E5%BE%97%20260%20%E4%BA%BF%E7%BE%8E%E5%85%83%EF%BC%8C%E5%BC%95%E5%8F%91%E5%A4%A7%E5%9E%8B%E7%A7%91%E6%8A%80%E8%A1%8C%E4%B8%9A%E9%9C%87%E5%8A%A8%E3%80%82%E5%BD%93%E5%89%8D%E6%8A%A5%E9%81%93%E6%91%98%E8%A6%81%E6%9C%AA%E6%8A%AB%E9%9C%B2%E5%85%B7%E4%BD%93%E6%A1%88%E7%94%B1%E3%80%81%E8%A3%81%E5%86%B3%E6%80%A7%E8%B4%A8%E5%8F%8A%E5%90%8E%E7%BB%AD%E4%B8%8A%E8%AF%89%E8%BF%9B%E5%B1%95%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E5%B7%9E%E7%BA%A7%E6%A3%80%E6%96%B9%E6%92%AC%E5%8A%A8%20260%20%E4%BA%BF%E7%BE%8E%E5%85%83%E7%BA%A7%E8%AF%89%E8%AE%BC%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%83%BD%E6%8A%AC%E9%AB%98%E5%A4%A7%E5%9E%8B%E7%A7%91%E6%8A%80%E5%B7%A8%E5%A4%B4%E7%9A%84%E6%9C%AC%E5%9C%9F%E5%90%88%E8%A7%84%E6%95%9E%E5%8F%A3%EF%BC%8C%E8%A1%8C%E4%B8%9A%E5%B9%B3%E5%8F%B0%E5%90%8E%E7%BB%AD%E6%88%96%E5%B0%86%E9%9D%A2%E5%AF%B9%E6%9B%B4%E5%AF%86%E9%9B%86%E7%9A%84%E5%B7%9E%E7%BA%A7%E6%89%A7%E6%B3%95%E5%8E%8B%E5%8A%9B%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fen.sedaily.com%2Fworld%2F2026%2F12%2F28%2Fnew-mexico-attorney-general-wins-26-billion-from-meta">分享</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-film">
+      <h2 class="section-head">🎬 影视与文娱工业全景</h2>
+      <div class="badge-row"><span class="film-badge" style="background:#FEE2E2;color:#991B1B;">周末票房</span><span class="film-badge" style="background:#DBEAFE;color:#1E40AF;">限定/口碑</span><span class="film-badge" style="background:#FEF3C7;color:#92400E;">颁奖/影展</span></div>
+      
+    <article class="card">
+      
+      <h3 class="item-title">迪士尼 2026 全球票房率先破 60 亿美元，《复仇者联盟：毁灭日》周末收 1.18 亿美元居首</h3>
+      <div class="metric-pill">📊 迪士尼年度破 $6B</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>The Numbers 显示，《复仇者联盟：毁灭日》圣诞周末在 4,020 家北美影院收 1.18 亿美元（变动 -68%），上映 10 天北美累计约 6.37 亿美元；THR 报道其全球累计达 15 亿美元，助力迪士尼携手 Toy Story 5 等影片率先突破 2026 年度全球票房 60 亿美元。同期 The Numbers 显示，Jumanji: Open World 以 5,600 万美元居亚，Dune: Part Three 收 3,930 万美元列第三。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">超级 IP 次周末虽明显回落仍主导圣诞大盘，片厂年度破 60 亿美元依然高度依赖续集矩阵，中小体量新片的排片空间可能继续受压。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.the-numbers.com/weekend-box-office-chart" target="_blank" rel="noopener noreferrer">The Numbers ↗</a><a class="src-link" href="https://www.hollywoodreporter.com/movies/movie-news/disney-grosses-6-billion-2026-global-box-office-doomsday-1236786123/" target="_blank" rel="noopener noreferrer">The Hollywood Reporter ↗</a><a class="src-link" href="https://variety.com/2026/film/box-office/christmas-box-office-avengers-doomsday-dominates-jumanji-3-starts-strong-1236984730/" target="_blank" rel="noopener noreferrer">Variety ↗</a><a class="share-link" href="dailybriefing://share?title=%E8%BF%AA%E5%A3%AB%E5%B0%BC%202026%20%E5%85%A8%E7%90%83%E7%A5%A8%E6%88%BF%E7%8E%87%E5%85%88%E7%A0%B4%2060%20%E4%BA%BF%E7%BE%8E%E5%85%83%EF%BC%8C%E3%80%8A%E5%A4%8D%E4%BB%87%E8%80%85%E8%81%94%E7%9B%9F%EF%BC%9A%E6%AF%81%E7%81%AD%E6%97%A5%E3%80%8B%E5%91%A8%E6%9C%AB%E6%94%B6%201.18%20%E4%BA%BF%E7%BE%8E%E5%85%83%E5%B1%85%E9%A6%96&amp;text=The%20Numbers%20%E6%98%BE%E7%A4%BA%EF%BC%8C%E3%80%8A%E5%A4%8D%E4%BB%87%E8%80%85%E8%81%94%E7%9B%9F%EF%BC%9A%E6%AF%81%E7%81%AD%E6%97%A5%E3%80%8B%E5%9C%A3%E8%AF%9E%E5%91%A8%E6%9C%AB%E5%9C%A8%204%2C020%20%E5%AE%B6%E5%8C%97%E7%BE%8E%E5%BD%B1%E9%99%A2%E6%94%B6%201.18%20%E4%BA%BF%E7%BE%8E%E5%85%83%EF%BC%88%E5%8F%98%E5%8A%A8%20-68%25%EF%BC%89%EF%BC%8C%E4%B8%8A%E6%98%A0%2010%20%E5%A4%A9%E5%8C%97%E7%BE%8E%E7%B4%AF%E8%AE%A1%E7%BA%A6%206.37%20%E4%BA%BF%E7%BE%8E%E5%85%83%EF%BC%9BTHR%20%E6%8A%A5%E9%81%93%E5%85%B6%E5%85%A8%E7%90%83%E7%B4%AF%E8%AE%A1%E8%BE%BE%2015%20%E4%BA%BF%E7%BE%8E%E5%85%83%EF%BC%8C%E5%8A%A9%E5%8A%9B%E8%BF%AA%E5%A3%AB%E5%B0%BC%E6%90%BA%E6%89%8B%20Toy%20Story%205%20%E7%AD%89%E5%BD%B1%E7%89%87%E7%8E%87%E5%85%88%E7%AA%81%E7%A0%B4%202026%20%E5%B9%B4%E5%BA%A6%E5%85%A8%E7%90%83%E7%A5%A8%E6%88%BF%2060%20%E4%BA%BF%E7%BE%8E%E5%85%83%E3%80%82%E5%90%8C%E6%9C%9F%20The%20Numbers%20%E6%98%BE%E7%A4%BA%EF%BC%8CJumanji%3A%20Open%20World%20%E4%BB%A5%205%2C600%20%E4%B8%87%E7%BE%8E%E5%85%83%E5%B1%85%E4%BA%9A%EF%BC%8CDune%3A%20Part%20Three%20%E6%94%B6%203%2C930%20%E4%B8%87%E7%BE%8E%E5%85%83%E5%88%97%E7%AC%AC%E4%B8%89%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E8%B6%85%E7%BA%A7%20IP%20%E6%AC%A1%E5%91%A8%E6%9C%AB%E8%99%BD%E6%98%8E%E6%98%BE%E5%9B%9E%E8%90%BD%E4%BB%8D%E4%B8%BB%E5%AF%BC%E5%9C%A3%E8%AF%9E%E5%A4%A7%E7%9B%98%EF%BC%8C%E7%89%87%E5%8E%82%E5%B9%B4%E5%BA%A6%E7%A0%B4%2060%20%E4%BA%BF%E7%BE%8E%E5%85%83%E4%BE%9D%E7%84%B6%E9%AB%98%E5%BA%A6%E4%BE%9D%E8%B5%96%E7%BB%AD%E9%9B%86%E7%9F%A9%E9%98%B5%EF%BC%8C%E4%B8%AD%E5%B0%8F%E4%BD%93%E9%87%8F%E6%96%B0%E7%89%87%E7%9A%84%E6%8E%92%E7%89%87%E7%A9%BA%E9%97%B4%E5%8F%AF%E8%83%BD%E7%BB%A7%E7%BB%AD%E5%8F%97%E5%8E%8B%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.the-numbers.com%2Fweekend-box-office-chart">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">OpenAI 起源题材片《Artificial》限定开画创 2026 单银幕第三高</h3>
+      <div class="metric-pill">📊 5 银幕限定 · 2026 单银幕 #3</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>IndieWire 与 Deadline 报道，由 Luca Guadagnino 执导、Neon 发行的 OpenAI 起源题材片 Artificial 在纽约与洛杉矶 5 块银幕限定开画并出现场次售罄，创下 2026 年第三高单银幕平均票房。同场独立片汇总显示，The Debut 扩映至 1,230 家影院后周末飙升 3,012% 至约 803.83 万美元（累计约 920.39 万美元）。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">AI 起源题材在纽约与洛杉矶限定放映显出较强号召力，或将为独立剧情片拓宽选题，但小范围热度能否延续至主流扩映市场仍待观察。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.indiewire.com/news/box-office/box-office-artificial-scores-per-screen-average-2026-1235239489/" target="_blank" rel="noopener noreferrer">IndieWire ↗</a><a class="src-link" href="https://deadline.com/2026/12/indie-film-box-office-strong-with-artificial-the-debut-1237258979/" target="_blank" rel="noopener noreferrer">Deadline ↗</a><a class="src-link" href="https://www.the-numbers.com/weekend-box-office-chart" target="_blank" rel="noopener noreferrer">The Numbers ↗</a><a class="share-link" href="dailybriefing://share?title=OpenAI%20%E8%B5%B7%E6%BA%90%E9%A2%98%E6%9D%90%E7%89%87%E3%80%8AArtificial%E3%80%8B%E9%99%90%E5%AE%9A%E5%BC%80%E7%94%BB%E5%88%9B%202026%20%E5%8D%95%E9%93%B6%E5%B9%95%E7%AC%AC%E4%B8%89%E9%AB%98&amp;text=IndieWire%20%E4%B8%8E%20Deadline%20%E6%8A%A5%E9%81%93%EF%BC%8C%E7%94%B1%20Luca%20Guadagnino%20%E6%89%A7%E5%AF%BC%E3%80%81Neon%20%E5%8F%91%E8%A1%8C%E7%9A%84%20OpenAI%20%E8%B5%B7%E6%BA%90%E9%A2%98%E6%9D%90%E7%89%87%20Artificial%20%E5%9C%A8%E7%BA%BD%E7%BA%A6%E4%B8%8E%E6%B4%9B%E6%9D%89%E7%9F%B6%205%20%E5%9D%97%E9%93%B6%E5%B9%95%E9%99%90%E5%AE%9A%E5%BC%80%E7%94%BB%E5%B9%B6%E5%87%BA%E7%8E%B0%E5%9C%BA%E6%AC%A1%E5%94%AE%E7%BD%84%EF%BC%8C%E5%88%9B%E4%B8%8B%202026%20%E5%B9%B4%E7%AC%AC%E4%B8%89%E9%AB%98%E5%8D%95%E9%93%B6%E5%B9%95%E5%B9%B3%E5%9D%87%E7%A5%A8%E6%88%BF%E3%80%82%E5%90%8C%E5%9C%BA%E7%8B%AC%E7%AB%8B%E7%89%87%E6%B1%87%E6%80%BB%E6%98%BE%E7%A4%BA%EF%BC%8CThe%20Debut%20%E6%89%A9%E6%98%A0%E8%87%B3%201%2C230%20%E5%AE%B6%E5%BD%B1%E9%99%A2%E5%90%8E%E5%91%A8%E6%9C%AB%E9%A3%99%E5%8D%87%203%2C012%25%20%E8%87%B3%E7%BA%A6%20803.83%20%E4%B8%87%E7%BE%8E%E5%85%83%EF%BC%88%E7%B4%AF%E8%AE%A1%E7%BA%A6%20920.39%20%E4%B8%87%E7%BE%8E%E5%85%83%EF%BC%89%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20AI%20%E8%B5%B7%E6%BA%90%E9%A2%98%E6%9D%90%E5%9C%A8%E7%BA%BD%E7%BA%A6%E4%B8%8E%E6%B4%9B%E6%9D%89%E7%9F%B6%E9%99%90%E5%AE%9A%E6%94%BE%E6%98%A0%E6%98%BE%E5%87%BA%E8%BE%83%E5%BC%BA%E5%8F%B7%E5%8F%AC%E5%8A%9B%EF%BC%8C%E6%88%96%E5%B0%86%E4%B8%BA%E7%8B%AC%E7%AB%8B%E5%89%A7%E6%83%85%E7%89%87%E6%8B%93%E5%AE%BD%E9%80%89%E9%A2%98%EF%BC%8C%E4%BD%86%E5%B0%8F%E8%8C%83%E5%9B%B4%E7%83%AD%E5%BA%A6%E8%83%BD%E5%90%A6%E5%BB%B6%E7%BB%AD%E8%87%B3%E4%B8%BB%E6%B5%81%E6%89%A9%E6%98%A0%E5%B8%82%E5%9C%BA%E4%BB%8D%E5%BE%85%E8%A7%82%E5%AF%9F%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.indiewire.com%2Fnews%2Fbox-office%2Fbox-office-artificial-scores-per-screen-average-2026-1235239489%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">硬 R 级恐怖片 Werwulf 圣诞开画 2,000 万美元，导演揭秘仿默片摄影</h3>
+      <div class="metric-pill">📊 开画 $20.00M · 第 4 名</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>IndieWire 与 The Numbers 显示，Focus Features 发行的硬 R 级恐怖片 Werwulf 圣诞周末在 2,658 家影院收 2,000 万美元列第四，延续其 2024 年 Nosferatu 的反类型档期策略。导演 Robert Eggers 透露该片彩色拍摄后印制为黑白，并仿早期正色默片调色。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">硬 R 级作者恐怖片在合家欢扎堆的圣诞档站稳前列，说明差异化反类型排片有望在巨头夹缝中切走稳定成年客群，强化导演个人厂牌的溢价能力。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.indiewire.com/news/box-office/werwulf-box-office-werwulf-robert-eggers-earns-20-million-1235239486/" target="_blank" rel="noopener noreferrer">IndieWire ↗</a><a class="src-link" href="https://www.indiewire.com/features/podcast/werwulf-cinematography-black-and-white-explained-1235239381/" target="_blank" rel="noopener noreferrer">IndieWire ↗</a><a class="src-link" href="https://www.the-numbers.com/weekend-box-office-chart" target="_blank" rel="noopener noreferrer">The Numbers ↗</a><a class="share-link" href="dailybriefing://share?title=%E7%A1%AC%20R%20%E7%BA%A7%E6%81%90%E6%80%96%E7%89%87%20Werwulf%20%E5%9C%A3%E8%AF%9E%E5%BC%80%E7%94%BB%202%2C000%20%E4%B8%87%E7%BE%8E%E5%85%83%EF%BC%8C%E5%AF%BC%E6%BC%94%E6%8F%AD%E7%A7%98%E4%BB%BF%E9%BB%98%E7%89%87%E6%91%84%E5%BD%B1&amp;text=IndieWire%20%E4%B8%8E%20The%20Numbers%20%E6%98%BE%E7%A4%BA%EF%BC%8CFocus%20Features%20%E5%8F%91%E8%A1%8C%E7%9A%84%E7%A1%AC%20R%20%E7%BA%A7%E6%81%90%E6%80%96%E7%89%87%20Werwulf%20%E5%9C%A3%E8%AF%9E%E5%91%A8%E6%9C%AB%E5%9C%A8%202%2C658%20%E5%AE%B6%E5%BD%B1%E9%99%A2%E6%94%B6%202%2C000%20%E4%B8%87%E7%BE%8E%E5%85%83%E5%88%97%E7%AC%AC%E5%9B%9B%EF%BC%8C%E5%BB%B6%E7%BB%AD%E5%85%B6%202024%20%E5%B9%B4%20Nosferatu%20%E7%9A%84%E5%8F%8D%E7%B1%BB%E5%9E%8B%E6%A1%A3%E6%9C%9F%E7%AD%96%E7%95%A5%E3%80%82%E5%AF%BC%E6%BC%94%20Robert%20Eggers%20%E9%80%8F%E9%9C%B2%E8%AF%A5%E7%89%87%E5%BD%A9%E8%89%B2%E6%8B%8D%E6%91%84%E5%90%8E%E5%8D%B0%E5%88%B6%E4%B8%BA%E9%BB%91%E7%99%BD%EF%BC%8C%E5%B9%B6%E4%BB%BF%E6%97%A9%E6%9C%9F%E6%AD%A3%E8%89%B2%E9%BB%98%E7%89%87%E8%B0%83%E8%89%B2%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E7%A1%AC%20R%20%E7%BA%A7%E4%BD%9C%E8%80%85%E6%81%90%E6%80%96%E7%89%87%E5%9C%A8%E5%90%88%E5%AE%B6%E6%AC%A2%E6%89%8E%E5%A0%86%E7%9A%84%E5%9C%A3%E8%AF%9E%E6%A1%A3%E7%AB%99%E7%A8%B3%E5%89%8D%E5%88%97%EF%BC%8C%E8%AF%B4%E6%98%8E%E5%B7%AE%E5%BC%82%E5%8C%96%E5%8F%8D%E7%B1%BB%E5%9E%8B%E6%8E%92%E7%89%87%E6%9C%89%E6%9C%9B%E5%9C%A8%E5%B7%A8%E5%A4%B4%E5%A4%B9%E7%BC%9D%E4%B8%AD%E5%88%87%E8%B5%B0%E7%A8%B3%E5%AE%9A%E6%88%90%E5%B9%B4%E5%AE%A2%E7%BE%A4%EF%BC%8C%E5%BC%BA%E5%8C%96%E5%AF%BC%E6%BC%94%E4%B8%AA%E4%BA%BA%E5%8E%82%E7%89%8C%E7%9A%84%E6%BA%A2%E4%BB%B7%E8%83%BD%E5%8A%9B%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.indiewire.com%2Fnews%2Fbox-office%2Fwerwulf-box-office-werwulf-robert-eggers-earns-20-million-1235239486%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">The Film Stage 撰稿人陆续发布 2026 年度个人十佳电影榜单</h3>
+      <div class="metric-pill">📊 年终十佳片单</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>电影媒体 The Film Stage 继公布 2026 年度集体前 50 佳片单后，于 12 月 26 日至 27 日陆续释出撰稿人 Oliver Weir 与 Christopher Schobert 的个人年度十佳榜单，作为年终回顾系列内容。目前报道摘要未列出具体入围片名。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF9C3;color:#A16207;">[颁奖影展]</span>
+        <span class="lens-text">垂直电影媒体在年终密集释出个人十佳榜单，或将在商业续集霸屏的年末窗口为小众作者电影保留长尾讨论度，并辅助影迷提前梳理奖季风向。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://thefilmstage.com/christopher-schoberts-top-10-films-of-2026/" target="_blank" rel="noopener noreferrer">The Film Stage ↗</a><a class="src-link" href="https://thefilmstage.com/oliver-weirs-top-10-films-of-2026/" target="_blank" rel="noopener noreferrer">The Film Stage ↗</a><a class="share-link" href="dailybriefing://share?title=The%20Film%20Stage%20%E6%92%B0%E7%A8%BF%E4%BA%BA%E9%99%86%E7%BB%AD%E5%8F%91%E5%B8%83%202026%20%E5%B9%B4%E5%BA%A6%E4%B8%AA%E4%BA%BA%E5%8D%81%E4%BD%B3%E7%94%B5%E5%BD%B1%E6%A6%9C%E5%8D%95&amp;text=%E7%94%B5%E5%BD%B1%E5%AA%92%E4%BD%93%20The%20Film%20Stage%20%E7%BB%A7%E5%85%AC%E5%B8%83%202026%20%E5%B9%B4%E5%BA%A6%E9%9B%86%E4%BD%93%E5%89%8D%2050%20%E4%BD%B3%E7%89%87%E5%8D%95%E5%90%8E%EF%BC%8C%E4%BA%8E%2012%20%E6%9C%88%2026%20%E6%97%A5%E8%87%B3%2027%20%E6%97%A5%E9%99%86%E7%BB%AD%E9%87%8A%E5%87%BA%E6%92%B0%E7%A8%BF%E4%BA%BA%20Oliver%20Weir%20%E4%B8%8E%20Christopher%20Schobert%20%E7%9A%84%E4%B8%AA%E4%BA%BA%E5%B9%B4%E5%BA%A6%E5%8D%81%E4%BD%B3%E6%A6%9C%E5%8D%95%EF%BC%8C%E4%BD%9C%E4%B8%BA%E5%B9%B4%E7%BB%88%E5%9B%9E%E9%A1%BE%E7%B3%BB%E5%88%97%E5%86%85%E5%AE%B9%E3%80%82%E7%9B%AE%E5%89%8D%E6%8A%A5%E9%81%93%E6%91%98%E8%A6%81%E6%9C%AA%E5%88%97%E5%87%BA%E5%85%B7%E4%BD%93%E5%85%A5%E5%9B%B4%E7%89%87%E5%90%8D%E3%80%82%EF%BC%88%5B%E9%A2%81%E5%A5%96%E5%BD%B1%E5%B1%95%5D%20%E5%9E%82%E7%9B%B4%E7%94%B5%E5%BD%B1%E5%AA%92%E4%BD%93%E5%9C%A8%E5%B9%B4%E7%BB%88%E5%AF%86%E9%9B%86%E9%87%8A%E5%87%BA%E4%B8%AA%E4%BA%BA%E5%8D%81%E4%BD%B3%E6%A6%9C%E5%8D%95%EF%BC%8C%E6%88%96%E5%B0%86%E5%9C%A8%E5%95%86%E4%B8%9A%E7%BB%AD%E9%9B%86%E9%9C%B8%E5%B1%8F%E7%9A%84%E5%B9%B4%E6%9C%AB%E7%AA%97%E5%8F%A3%E4%B8%BA%E5%B0%8F%E4%BC%97%E4%BD%9C%E8%80%85%E7%94%B5%E5%BD%B1%E4%BF%9D%E7%95%99%E9%95%BF%E5%B0%BE%E8%AE%A8%E8%AE%BA%E5%BA%A6%EF%BC%8C%E5%B9%B6%E8%BE%85%E5%8A%A9%E5%BD%B1%E8%BF%B7%E6%8F%90%E5%89%8D%E6%A2%B3%E7%90%86%E5%A5%96%E5%AD%A3%E9%A3%8E%E5%90%91%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fthefilmstage.com%2Fchristopher-schoberts-top-10-films-of-2026%2F">分享</a></div>
+    </article>
+      
+    <div class="card bar-card">
+      <div class="bar-header">
+        <span class="bar-title">北美周末票房 Top5 · 12-25周末</span>
+        <span class="bar-source">The Numbers · 北美周末榜</span>
+      </div>
+      <table class="bar-table" cellspacing="0" cellpadding="0">
+        <tbody>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">Avengers: Doomsday</div>
+            <div class="bar-sub">-68% · 第10天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:100%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$118.00M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">Jumanji: Open World</div>
+            <div class="bar-sub">- · 第3天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:47%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$56.00M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">Dune: Part Three</div>
+            <div class="bar-sub">-50% · 第10天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:33%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$39.30M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">Werwulf</div>
+            <div class="bar-sub">- · 第3天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:17%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$20.00M</td>
+        </tr>
+        <tr>
+          <td class="bar-name-col">
+            <div class="bar-name">The Angry Birds Movie 3</div>
+            <div class="bar-sub">- · 第5天</div>
+          </td>
+          <td class="bar-track-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="width:8%;"></div>
+            </div>
+          </td>
+          <td class="bar-val-col">$9.65M</td>
+        </tr></tbody>
+      </table>
+    </div>
+    </section>
+
+    <footer class="footer">
+      期号 2026-12-28-morning · 2.2 移动端精排 · 多源实抓（27 个信源） 实抓 124 条
+    </footer>
+  </div>
+</body>
+</html>

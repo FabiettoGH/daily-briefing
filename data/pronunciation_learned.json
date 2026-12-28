@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-27T00:28:48Z",
+  "updated_at": "2026-12-28T00:27:53Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -478,6 +478,42 @@
       "ipa": "əˈwɔːrdzˌwɑːtʃ",
       "fish_text": "Awards Watch",
       "category": "film"
+    },
+    {
+      "term": "Thysrael",
+      "aliases": [
+        "Thysrael"
+      ],
+      "ipa": "ˈθaɪzreɪəl",
+      "fish_text": "Thysrael",
+      "category": "tech"
+    },
+    {
+      "term": "GLM",
+      "aliases": [
+        "GLM"
+      ],
+      "ipa": "ˌdʒiː ˌɛl ˈɛm",
+      "fish_text": "GLM",
+      "category": "ai"
+    },
+    {
+      "term": "Bilibili",
+      "aliases": [
+        "Bilibili"
+      ],
+      "ipa": "ˌbɪliˈbɪli",
+      "fish_text": "Bilibili",
+      "category": "tech"
+    },
+    {
+      "term": "Seoul",
+      "aliases": [
+        "Seoul"
+      ],
+      "ipa": "soʊl",
+      "fish_text": "Seoul",
+      "category": "tech"
     }
   ]
 }

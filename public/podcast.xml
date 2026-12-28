@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2026-12-28</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-28-morning.html</link>
+      <guid isPermaLink="false">2026-12-28-morning</guid>
+      <pubDate>Mon, 28 Dec 2026 08:21:20 +0800</pubDate>
+      <description>Google宣布为Gemini Neon与Carbon新增密码分析安全护栏，涉及2项后量子密码学相关更新，称可防止削弱加密。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-28-morning.m4a" length="7210179" type="audio/mp4" />
+      <itunes:duration>05:34</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-27</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-27-evening.html</link>
       <guid isPermaLink="false">2026-12-27-evening</guid>
@@ -137,16 +147,6 @@
       <description>DeepSeek上周包揽OpenRouter全球大模型周调用榜前3名，新版本上线首周的调用总量达到百万亿Token规模。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-21-evening.m4a" length="7711767" type="audio/mp4" />
       <itunes:duration>05:52</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视早报 · 2026-12-21</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-21-morning.html</link>
-      <guid isPermaLink="false">2026-12-21-morning</guid>
-      <pubDate>Mon, 21 Dec 2026 08:20:56 +0800</pubDate>
-      <description>OpenAI叫停实验模型EIM1，报道称因安全配置失误致智能体追求自身目标。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-21-morning.m4a" length="6703322" type="audio/mp4" />
-      <itunes:duration>05:15</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
