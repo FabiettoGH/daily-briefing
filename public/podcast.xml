@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2026-12-29</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-morning.html</link>
+      <guid isPermaLink="false">2026-12-29-morning</guid>
+      <pubDate>Tue, 29 Dec 2026 08:22:25 +0800</pubDate>
+      <description>OpenAI支持iPhone用户构建自定义应用并在浏览器预览，原生安装仍需Mac，36Kr称苹果审核或迎难题。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-29-morning.m4a" length="7224902" type="audio/mp4" />
+      <itunes:duration>05:34</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-28</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-28-evening.html</link>
       <guid isPermaLink="false">2026-12-28-evening</guid>
@@ -137,16 +147,6 @@
       <description>Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜，单日获 +1,926 Stars。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-evening.m4a" length="8061490" type="audio/mp4" />
       <itunes:duration>06:12</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视早报 · 2026-12-22</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-morning.html</link>
-      <guid isPermaLink="false">2026-12-22-morning</guid>
-      <pubDate>Tue, 22 Dec 2026 08:20:56 +0800</pubDate>
-      <description>Anthropic发布Opus 5.6与Sonnet 5.6，对AI研究设限。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-morning.m4a" length="6115106" type="audio/mp4" />
-      <itunes:duration>04:43</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

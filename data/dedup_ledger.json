@@ -3,44 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-21-morning",
-      "date": "2026-12-21",
-      "edition_key": "morning",
-      "topics": [
-        "OpenAI 因安全配置失误叫停内部实验模型 EIM1",
-        "Google 开源参数化人体模型生态 google/GNM 登 GitHub 趋势榜",
-        "Anthropic 发布类 Rust 编程语言 Rattle 面向 AI 主导编码场景",
-        "开源社区发起 MITNC（MIT + No Claude）协议抵制 Anthropic 超 800 仓库采用",
-        "三星被曝拟于 2027 年 10 月推出首款带显示屏 Android XR 眼镜",
-        "Googlebook 推送 Apps Lab 更新恢复并升级 Linux GUI 应用支持",
-        "美国参议院一致通过新版 AI 芯片出口管制法案且众议院或周一审议",
-        "苹果 2.5 亿美元 Siri 与 Apple Intelligence 延期和解理赔 12 月 21 日截止",
-        "Avengers: Doomsday 北美首周末 3.65 亿美元破开画纪录且双片全球合收 11.6 亿美元",
-        "Disney+ 发布韩国吸血鬼悬疑剧 Portraits of Delusion 正式预告定于 1 月上线",
-        "丹尼斯·维伦纽瓦表示 Dune: Part Three 制作未使用 AI 技术",
-        "The Odyssey 横扫 StLFCA 8 奖及波士顿在线影评人协会 7 奖并以 16 项提名领跑 MNFCA"
-      ]
-    },
-    {
-      "id": "2026-12-21-evening",
-      "date": "2026-12-21",
-      "edition_key": "evening",
-      "topics": [
-        "OpenRouter 测算 DeepSeek 包揽全球大模型周调用榜前三且中国模型周调用达 192.63 万亿 Token",
-        "腾讯混元轻量级模型 Hy4.1 flash 开放公测并宣称以 1/12 成本略好于 Hy4",
-        "Hugging Face Daily Papers 榜首论文 Delta3R（43 Upvotes）聚焦流式三维重建",
-        "C 语言本地推理引擎 antirez/ds4 登 GitHub 趋势榜支持 DeepSeek 4 跨后端运行",
-        "摩托罗拉小尺寸折叠屏 Razr Flex 曝光美版发售信息并与 iPhone Duo 对比",
-        "三星 MX 新负责人崔元俊发内部信谈三年以上换机周期及下一代 Galaxy 升级理由",
-        "恒生科技指数涨 2.53% 与阿里巴巴-W 涨 3.68% 触发显著波动阈值",
-        "日本智能手机法案实施满一年应用费率下降但仅 4% 用户更换浏览器或搜索",
-        "Brad Bird 执导新作 Ray Gunn 斩获烂番茄 96% 观众评分",
-        "阿里云联合橙星梦工厂启动 AI 影像创作大赛设 120 万奖金、活动称直通柏林电影节",
-        "派拉蒙圣诞片 Ebenezer 全球票房突破 1.5 亿美元（成本 3800 万美元）",
-        "李政宰 Artist Company 与前阿里文娱负责人樊路远组建中韩合资公司"
-      ]
-    },
-    {
       "id": "2026-12-22-morning",
       "date": "2026-12-22",
       "edition_key": "morning",
@@ -283,6 +245,25 @@
         "Hunger Games 前传电影定于 12 月 28 日上线数字版",
         "杰森·斯坦森主演《养蜂人2》内地定档 2027 年 1 月 15 日并曝定档预告",
         "赵婷监制圣丹斯竞赛片 Thirstygirl 由 Paradise City Sales 接手国际销售"
+      ]
+    },
+    {
+      "id": "2026-12-29-morning",
+      "date": "2026-12-29",
+      "edition_key": "morning",
+      "topics": [
+        "OpenAI 开放浏览器端 iPhone 应用预览但原生安装仍需 Mac",
+        "Anthropic 移除 Claude Desktop 隐藏设备数据采集模块且 HN 发起排查与抵制",
+        "红队自主攻击智能体 BitterSecurity/Decepticon 登 GitHub 趋势榜（单日 +1,546 Stars）",
+        "多模态开源模型 DeepSeek-V4.1-Flash-1214 在 Hugging Face 获 5,430 赞与 246,100 下载",
+        "三星 One UI 9.5 曝光参考 Pixel 的 AI 照片历史溯源功能",
+        "荣耀官宣 Honor X90 Pro Max 定档 1 月 4 日配 7 英寸屏与 13,500mAh 电池",
+        "美国国防部确认将苹果潜在内存供应商 CXMT 移出中国军事企业清单",
+        "苹果诉 OpenAI 及前高管 Tang Tan 案获法院部分支持并要求缩小检索范围",
+        "日本索尼音乐娱乐以版权侵权下架 103 分钟 AI 生成《Demon Slayer》同人长片",
+        "Netflix 冲奥片《La Bola Negra》确认加入 Criterion Collection 并将于 2027 年发行蓝光与 4K",
+        "Neon 创始成员 Jeff Deutchman 将卸任采购、制作与开发总裁",
+        "新动画剧集《Ghost Of Tsushima Legends》正式释出官方预告"
       ]
     }
   ]

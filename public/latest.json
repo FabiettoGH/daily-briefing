@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-28-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-28",
-  "updated_at": "2026-12-28T18:15:55+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-28",
+  "id": "2026-12-29-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-29",
+  "updated_at": "2026-12-29T08:22:25+08:00",
+  "title": "每日科技与影视早报 · 2026-12-29",
   "kpis": [
     {
-      "label": "恒生科技指数",
-      "value": "-3.48%",
-      "sub": "3,495.72 · 显著异动"
+      "label": "GitHub 今日飙升",
+      "value": "+1,853★",
+      "sub": "Horizon"
     },
     {
       "label": "HF 开源榜首",
-      "value": "1,121赞",
+      "value": "1,202赞",
       "sub": "GLM-5.4"
     },
     {
       "label": "影坛与上线情报",
-      "value": "29条新讯",
+      "value": "32条新讯",
       "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "Anthropic确认Claude桌面端监控行为属于测试，此前有关植入木马的热帖在HN获1,454分与414条评论。",
-    "恒生科技指数截至今日16:08下跌126.06点，跌幅达3.48%并报3,495.72点，触发腾讯行情显著波动阈值。",
-    "据外媒报道，HBO新版《Harry Potter》剧集登顶HBO Max榜单，其烂番茄录得83%评分且IMDb获8.1分，已超越4部原版电影。"
+    "OpenAI支持iPhone用户构建自定义应用并在浏览器预览，原生安装仍需Mac，36Kr称苹果审核或迎难题。",
+    "美国国防部确认将中国存储厂商CXMT移出中国军事企业清单，此举或影响苹果内存供应。",
+    "日本索尼音乐娱乐因版权侵权下架103分钟AI生成《Demon Slayer》同人片，创作者称耗时5天消耗约2,000美元积分。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-28-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-28-evening.m4a",
-  "audio_duration_sec": 429,
-  "audio_size_bytes": 9214724,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-29-morning.m4a",
+  "audio_duration_sec": 334,
+  "audio_size_bytes": 7224902,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 176
+      "start_sec": 101
     },
     {
       "title": "科技商业",
-      "start_sec": 180
+      "start_sec": 179
     },
     {
       "title": "影视文娱",
-      "start_sec": 317
+      "start_sec": 226
     }
   ]
 }
