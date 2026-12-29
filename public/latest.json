@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "id": "2026-12-29-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-29-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-29",
-  "updated_at": "2026-12-29T08:22:25+08:00",
-  "title": "每日科技与影视早报 · 2026-12-29",
+  "updated_at": "2026-12-29T18:15:59+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-29",
   "kpis": [
     {
       "label": "GitHub 今日飙升",
@@ -14,24 +14,24 @@
     },
     {
       "label": "HF 开源榜首",
-      "value": "1,202赞",
-      "sub": "GLM-5.4"
+      "value": "1,340赞",
+      "sub": "TinyASR"
     },
     {
       "label": "影坛与上线情报",
-      "value": "32条新讯",
+      "value": "31条新讯",
       "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "OpenAI支持iPhone用户构建自定义应用并在浏览器预览，原生安装仍需Mac，36Kr称苹果审核或迎难题。",
-    "美国国防部确认将中国存储厂商CXMT移出中国军事企业清单，此举或影响苹果内存供应。",
-    "日本索尼音乐娱乐因版权侵权下架103分钟AI生成《Demon Slayer》同人片，创作者称耗时5天消耗约2,000美元积分。"
+    "TelegramMessenger发布的开源语音识别模型TinyASR位居HF热门模型榜首，获1,340次点赞，当前显示下载量为0。",
+    "据报三星推出新款200MP影像传感器ISOCELL HPU，尺寸达1/1.1英寸并支持360FPS视频录制，较Galaxy S26 Ultra所用型号大40%。",
+    "流媒体平台Netflix购入改编自获奖小说的华语末世科幻剧We Live in Nanjing，将以12集周更形式扩充片单。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-29-morning.m4a",
-  "audio_duration_sec": 334,
-  "audio_size_bytes": 7224902,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-29-evening.m4a",
+  "audio_duration_sec": 326,
+  "audio_size_bytes": 7002798,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 101
+      "start_sec": 108
     },
     {
       "title": "科技商业",
-      "start_sec": 179
+      "start_sec": 163
     },
     {
       "title": "影视文娱",
-      "start_sec": 226
+      "start_sec": 211
     }
   ]
 }

@@ -265,6 +265,25 @@
         "Neon 创始成员 Jeff Deutchman 将卸任采购、制作与开发总裁",
         "新动画剧集《Ghost Of Tsushima Legends》正式释出官方预告"
       ]
+    },
+    {
+      "id": "2026-12-29-evening",
+      "date": "2026-12-29",
+      "edition_key": "evening",
+      "topics": [
+        "TelegramMessenger/TinyASR 位居 Hugging Face 热门模型榜首（1,340 赞）",
+        "HF 今日论文榜首 LLaDA3.0-Live 聚焦实时全双工听、说与任务委派（37 Upvotes）",
+        "0x0funky/agent-sprite-forge 登 GitHub 趋势榜（+1,492 Stars）",
+        "云端真机智能体项目 lusor-ai/lusor 登 GitHub 趋势榜（+920 Stars）",
+        "三星新款 200MP 传感器 ISOCELL HPU（1/1.1 英寸，360FPS，较 S26 Ultra 所用型号大 40%）",
+        "vivo Pad FE 现身 Google Play Console 释放平板出海信号",
+        "SK 海力士筹备 100 亿美元投资基金",
+        "韩国呼叫中心服务商 Matrix Cloud 遭 SQL 注入入侵致 10 家客户约 2.4 万条号码泄露",
+        "Netflix 购入华语末世科幻剧 We Live in Nanjing（12 集周更）",
+        "汤姆·克鲁斯电影 Digger 正式上线数字流媒体",
+        "电影《寒战1995：终章》定档 2027 年 4 月 3 日并释出 15 周年预告",
+        "2026 佐治亚影评人协会奖 GAFCA 揭晓，《The Odyssey》斩获 6 项大奖"
+      ]
     }
   ]
 }

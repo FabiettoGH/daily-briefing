@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2026-12-29</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-evening.html</link>
+      <guid isPermaLink="false">2026-12-29-evening</guid>
+      <pubDate>Tue, 29 Dec 2026 18:15:59 +0800</pubDate>
+      <description>TelegramMessenger发布的开源语音识别模型TinyASR位居HF热门模型榜首，获1,340次点赞，当前显示下载量为0。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-29-evening.m4a" length="7002798" type="audio/mp4" />
+      <itunes:duration>05:26</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2026-12-29</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-morning.html</link>
       <guid isPermaLink="false">2026-12-29-morning</guid>
@@ -137,16 +147,6 @@
       <description>OpenAI 升级金融服务版 ChatGPT 并搭载 GPT-6.3 Astra，官方称强化了金融推理、检索、公司筛选与扩展数据能力。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-morning.m4a" length="7851123" type="audio/mp4" />
       <itunes:duration>06:00</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视晚报 · 2026-12-22</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-evening.html</link>
-      <guid isPermaLink="false">2026-12-22-evening</guid>
-      <pubDate>Tue, 22 Dec 2026 18:16:04 +0800</pubDate>
-      <description>Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜，单日获 +1,926 Stars。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-evening.m4a" length="8061490" type="audio/mp4" />
-      <itunes:duration>06:12</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

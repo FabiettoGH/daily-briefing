@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T08:22:25+08:00",
+  "updated_at": "2026-12-29T18:15:59+08:00",
   "items": [
+    {
+      "id": "2026-12-29-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2026-12-29",
+      "updated_at": "2026-12-29T18:15:59+08:00",
+      "title": "每日科技与影视晚报 · 2026-12-29",
+      "lead": "TelegramMessenger发布的开源语音识别模型TinyASR位居HF热门模型榜首，获1,340次点赞，当前显示下载量为0。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-29-evening.m4a",
+      "audio_duration_sec": 326,
+      "audio_size_bytes": 7002798,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 108
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 163
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 211
+        }
+      ]
+    },
     {
       "id": "2026-12-29-morning",
       "edition": "早报",
@@ -402,37 +433,6 @@
         {
           "title": "影视文娱",
           "start_sec": 252
-        }
-      ]
-    },
-    {
-      "id": "2026-12-22-evening",
-      "edition": "晚报",
-      "edition_key": "evening",
-      "date": "2026-12-22",
-      "updated_at": "2026-12-22T18:16:04+08:00",
-      "title": "每日科技与影视晚报 · 2026-12-22",
-      "lead": "Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜，单日获 +1,926 Stars。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-22-evening.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-22-evening.m4a",
-      "audio_duration_sec": 372,
-      "audio_size_bytes": 8061490,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 116
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 199
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 242
         }
       ]
     }
