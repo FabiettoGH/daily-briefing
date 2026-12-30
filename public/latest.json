@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "id": "2026-12-30-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2026-12-30-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2026-12-30",
-  "updated_at": "2026-12-30T08:20:56+08:00",
-  "title": "每日科技与影视早报 · 2026-12-30",
+  "updated_at": "2026-12-30T18:16:07+08:00",
+  "title": "每日科技与影视晚报 · 2026-12-30",
   "kpis": [
     {
       "label": "GitHub 今日飙升",
@@ -14,24 +14,24 @@
     },
     {
       "label": "HF 开源榜首",
-      "value": "1,929赞",
+      "value": "2,361赞",
       "sub": "TinyASR"
     },
     {
       "label": "影坛与上线情报",
-      "value": "30条新讯",
+      "value": "31条新讯",
       "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "攻击者从谷歌测试环境复制了Gemini 4代码，引发对模型失窃风险与安全检查的关注。",
-    "美国新一届民主党主导国会拟传唤5位AI掌门人，围绕行业安全与监管议题作证。",
-    "新版剧集《Harry Potter》圣诞首播跨平台吸引46.8M观众，表现远超既有热剧并打破HBO Max平台收视纪录。"
+    "Alphabet就圣诞节Gemini代码失窃定性为重大事件，同时不愿说明相关模型权重是否已一并被盗。",
+    "国家发改委和财政部明确，2027年手机与平板等数码产品不再列入全国统一补贴范围。",
+    "《Dune: Part Three》已获官方通知确认将按原定计划于12月31日在中国内地上映，结束近2周的不确定性。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-30-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-30-morning.m4a",
-  "audio_duration_sec": 335,
-  "audio_size_bytes": 7288072,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-30-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-30-evening.m4a",
+  "audio_duration_sec": 347,
+  "audio_size_bytes": 7618975,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 130
+      "start_sec": 120
     },
     {
       "title": "科技商业",
-      "start_sec": 180
+      "start_sec": 173
     },
     {
       "title": "影视文娱",
-      "start_sec": 228
+      "start_sec": 238
     }
   ]
 }

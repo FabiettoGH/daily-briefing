@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-30T08:20:56+08:00",
+  "updated_at": "2026-12-30T18:16:07+08:00",
   "items": [
+    {
+      "id": "2026-12-30-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2026-12-30",
+      "updated_at": "2026-12-30T18:16:07+08:00",
+      "title": "每日科技与影视晚报 · 2026-12-30",
+      "lead": "Alphabet就圣诞节Gemini代码失窃定性为重大事件，同时不愿说明相关模型权重是否已一并被盗。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-30-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-30-evening.m4a",
+      "audio_duration_sec": 347,
+      "audio_size_bytes": 7618975,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 120
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 173
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 238
+        }
+      ]
+    },
     {
       "id": "2026-12-30-morning",
       "edition": "早报",
@@ -402,37 +433,6 @@
         {
           "title": "影视文娱",
           "start_sec": 240
-        }
-      ]
-    },
-    {
-      "id": "2026-12-23-evening",
-      "edition": "晚报",
-      "edition_key": "evening",
-      "date": "2026-12-23",
-      "updated_at": "2026-12-23T18:16:00+08:00",
-      "title": "每日科技与影视晚报 · 2026-12-23",
-      "lead": "面壁智能发布原生全双工全模态智能体 MiniCPM-o 5.5，总参数350亿并激活约30亿，计划后续开源。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-evening.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-evening.m4a",
-      "audio_duration_sec": 372,
-      "audio_size_bytes": 8152962,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 126
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 180
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 248
         }
       ]
     }

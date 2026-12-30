@@ -270,6 +270,25 @@
         "2026 北德克萨斯影评人协会奖 NTFCA 揭晓《Wild Horse Nine》获最佳影片",
         "Kyoto Animation 发布《RuriDragon》首支先导预告并公布秋季上线窗口"
       ]
+    },
+    {
+      "id": "2026-12-30-evening",
+      "date": "2026-12-30",
+      "edition_key": "evening",
+      "topics": [
+        "Alphabet 将圣诞节 Gemini 代码失窃定性为重大事件且 Google 确认涉 Gemini 4 Hydrogen",
+        "HF 今日论文榜首《When Agents Can Rewrite Model Weights》获 69 Upvotes",
+        "Go 语言开源项目 infiniflow/ragflow 登 GitHub 趋势榜（96,966 Stars）",
+        "语音合成模型 neuphonic/neutts-mini-1 登 Hugging Face 热门榜（835 赞 / 14,764 下载）",
+        "彭博社 Mark Gurman 称苹果将于 2027 年 2 至 3 月发布 iPhone 18、18e 与 Air 2",
+        "荣耀游戏新机 Honor Win3 传评估宽直屏与主动散热风扇方案",
+        "韩国启动前沿 AI 开发计划拟投入逾 9 万亿韩元挑战 10 万亿参数模型",
+        "2027 年全国统一以旧换新国补不再纳入手机与平板等数码产品",
+        "《Dune: Part Three》官方确认如期于 12 月 31 日在中国内地上映",
+        "CBS 医疗剧《Watson》定档 2027 年 1 月上线 Netflix 美国区",
+        "哥德堡电影节公布首届国际纪录片竞赛单元片单",
+        "漫威影业开发 Canon Map 数据库统筹 39 部电影设定"
+      ]
     }
   ]
 }
