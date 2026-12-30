@@ -3,39 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-22-morning",
-      "date": "2026-12-22",
-      "edition_key": "morning",
-      "topics": [
-        "Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6 并附带 AI 研究限制",
-        "OpenAI 启动 Voyager 计划并向精选伙伴开放受限模型 GPT-Ada",
-        "OpenAI 发布面向防御方的网络安全模型 GPT-6.2 Cyber",
-        "Mistral 开源多模态模型 NemoChonk-Nano 登顶 Hugging Face 热门榜",
-        "Xiaomi 18 Pro 与 18 Pro Max 在英国正式开售（£1,199 起）",
-        "Google 发布 2026 年 12 月 Google System 更新提及 Transitive Pairing",
-        "美国国会通过 3 项芯片出口管制法案并呈交总统特朗普",
-        "美国国会正式通过《涉外情报监视法》（FISA）第 702 条款续期",
-        "Netflix 圣诞周（12 月 21–27 日）上新超 30 项内容，大卫·芬奇新作领衔",
-        "环球发布恐怖续作《The Exorcist: Martyrs》第二支官方预告",
-        "2026 在线女性影评人协会奖（OAFFC）揭晓《You Can See Everything》夺最佳影片",
-        "环球与 Taika Waititi 启动《Dungeon Crawler Carl》电影开发联动剧集"
-      ]
-    },
-    {
-      "id": "2026-12-22-evening",
-      "date": "2026-12-22",
-      "edition_key": "evening",
-      "topics": [
-        "Leonxlnx 开源代码视频工具 cinetic 登顶 GitHub 趋势榜",
-        "Mistral 开源多模态模型 NemoChonk-Nano 登顶 Hugging Face 热门榜",
-        "华为 nova 系列阔直板手机曝光",
-        "创业板指与恒生科技指数大幅下跌",
-        "美国国会通过芯片出口管制法案",
-        "Netflix 圣诞周上新超 30 项内容",
-        "环球发布恐怖续作《The Exorcist: Martyrs》第二支官方预告"
-      ]
-    },
-    {
       "id": "2026-12-23-morning",
       "date": "2026-12-23",
       "edition_key": "morning",
@@ -283,6 +250,25 @@
         "汤姆·克鲁斯电影 Digger 正式上线数字流媒体",
         "电影《寒战1995：终章》定档 2027 年 4 月 3 日并释出 15 周年预告",
         "2026 佐治亚影评人协会奖 GAFCA 揭晓，《The Odyssey》斩获 6 项大奖"
+      ]
+    },
+    {
+      "id": "2026-12-30-morning",
+      "date": "2026-12-30",
+      "edition_key": "morning",
+      "topics": [
+        "攻击者从谷歌测试环境复制 Gemini 4 代码引发模型安全警示",
+        "轻量化模型 Marlin-4B（2.6 GB）登 Hacker News 热榜",
+        "开源微信客户端替代工具 thisnick/agent-wechat 登 GitHub 趋势榜",
+        "Mistral 多模态模型 NemoChonk-Nano-95B-A7B-Preview 登 Hugging Face 热门榜",
+        "Google 将于 2027 年 1 月移除 Pixel 10/11 的 Camera Coach 功能",
+        "三星 One UI 9.5 曝光构图建议 Suggest framing 与照片文字多选提取",
+        "客户评估谷歌 TPU 与 AMD 致英伟达面临芯片竞争升温及 Meta 转向租赁",
+        "美国新一届民主党主导国会拟传唤 5 位 AI 掌门人就安全监管作证",
+        "HBO Max 新版《Harry Potter》圣诞首播吸引 46.8M 跨平台观众破纪录",
+        "Netflix 圣诞周 Top 10：《Cliff Booth》续作 20.9M 观看量及《Emily in Paris》登顶收官",
+        "2026 北德克萨斯影评人协会奖 NTFCA 揭晓《Wild Horse Nine》获最佳影片",
+        "Kyoto Animation 发布《RuriDragon》首支先导预告并公布秋季上线窗口"
       ]
     }
   ]

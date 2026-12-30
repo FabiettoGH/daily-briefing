@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-29-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-29",
-  "updated_at": "2026-12-29T18:15:59+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-29",
+  "id": "2026-12-30-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-30",
+  "updated_at": "2026-12-30T08:20:56+08:00",
+  "title": "每日科技与影视早报 · 2026-12-30",
   "kpis": [
     {
       "label": "GitHub 今日飙升",
-      "value": "+1,853★",
-      "sub": "Horizon"
+      "value": "+2,508★",
+      "sub": "Decepticon"
     },
     {
       "label": "HF 开源榜首",
-      "value": "1,340赞",
+      "value": "1,929赞",
       "sub": "TinyASR"
     },
     {
       "label": "影坛与上线情报",
-      "value": "31条新讯",
+      "value": "30条新讯",
       "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "TelegramMessenger发布的开源语音识别模型TinyASR位居HF热门模型榜首，获1,340次点赞，当前显示下载量为0。",
-    "据报三星推出新款200MP影像传感器ISOCELL HPU，尺寸达1/1.1英寸并支持360FPS视频录制，较Galaxy S26 Ultra所用型号大40%。",
-    "流媒体平台Netflix购入改编自获奖小说的华语末世科幻剧We Live in Nanjing，将以12集周更形式扩充片单。"
+    "攻击者从谷歌测试环境复制了Gemini 4代码，引发对模型失窃风险与安全检查的关注。",
+    "美国新一届民主党主导国会拟传唤5位AI掌门人，围绕行业安全与监管议题作证。",
+    "新版剧集《Harry Potter》圣诞首播跨平台吸引46.8M观众，表现远超既有热剧并打破HBO Max平台收视纪录。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-29-evening.m4a",
-  "audio_duration_sec": 326,
-  "audio_size_bytes": 7002798,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-30-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-30-morning.m4a",
+  "audio_duration_sec": 335,
+  "audio_size_bytes": 7288072,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 108
+      "start_sec": 130
     },
     {
       "title": "科技商业",
-      "start_sec": 163
+      "start_sec": 180
     },
     {
       "title": "影视文娱",
-      "start_sec": 211
+      "start_sec": 228
     }
   ]
 }

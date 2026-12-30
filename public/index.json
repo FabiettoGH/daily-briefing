@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T18:15:59+08:00",
+  "updated_at": "2026-12-30T08:20:56+08:00",
   "items": [
+    {
+      "id": "2026-12-30-morning",
+      "edition": "早报",
+      "edition_key": "morning",
+      "date": "2026-12-30",
+      "updated_at": "2026-12-30T08:20:56+08:00",
+      "title": "每日科技与影视早报 · 2026-12-30",
+      "lead": "攻击者从谷歌测试环境复制了Gemini 4代码，引发对模型失窃风险与安全检查的关注。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-30-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-30-morning.m4a",
+      "audio_duration_sec": 335,
+      "audio_size_bytes": 7288072,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 130
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 180
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 228
+        }
+      ]
+    },
     {
       "id": "2026-12-29-evening",
       "edition": "晚报",
@@ -402,37 +433,6 @@
         {
           "title": "影视文娱",
           "start_sec": 248
-        }
-      ]
-    },
-    {
-      "id": "2026-12-23-morning",
-      "edition": "早报",
-      "edition_key": "morning",
-      "date": "2026-12-23",
-      "updated_at": "2026-12-23T08:20:53+08:00",
-      "title": "每日科技与影视早报 · 2026-12-23",
-      "lead": "OpenAI 升级金融服务版 ChatGPT 并搭载 GPT-6.3 Astra，官方称强化了金融推理、检索、公司筛选与扩展数据能力。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-morning.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-morning.m4a",
-      "audio_duration_sec": 360,
-      "audio_size_bytes": 7851123,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 126
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 185
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 252
         }
       ]
     }

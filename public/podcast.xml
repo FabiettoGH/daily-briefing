@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2026-12-30</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-30-morning.html</link>
+      <guid isPermaLink="false">2026-12-30-morning</guid>
+      <pubDate>Wed, 30 Dec 2026 08:20:56 +0800</pubDate>
+      <description>攻击者从谷歌测试环境复制了Gemini 4代码，引发对模型失窃风险与安全检查的关注。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-30-morning.m4a" length="7288072" type="audio/mp4" />
+      <itunes:duration>05:35</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-29</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-29-evening.html</link>
       <guid isPermaLink="false">2026-12-29-evening</guid>
@@ -137,16 +147,6 @@
       <description>面壁智能发布原生全双工全模态智能体 MiniCPM-o 5.5，总参数350亿并激活约30亿，计划后续开源。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-evening.m4a" length="8152962" type="audio/mp4" />
       <itunes:duration>06:12</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视早报 · 2026-12-23</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-23-morning.html</link>
-      <guid isPermaLink="false">2026-12-23-morning</guid>
-      <pubDate>Wed, 23 Dec 2026 08:20:53 +0800</pubDate>
-      <description>OpenAI 升级金融服务版 ChatGPT 并搭载 GPT-6.3 Astra，官方称强化了金融推理、检索、公司筛选与扩展数据能力。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-23-morning.m4a" length="7851123" type="audio/mp4" />
-      <itunes:duration>06:00</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

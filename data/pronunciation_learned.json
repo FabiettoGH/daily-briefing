@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-28T00:27:53Z",
+  "updated_at": "2026-12-30T00:27:29Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -513,6 +513,69 @@
       ],
       "ipa": "soʊl",
       "fish_text": "Seoul",
+      "category": "tech"
+    },
+    {
+      "term": "Gemma",
+      "aliases": [
+        "Gemma"
+      ],
+      "ipa": "ˈdʒɛmə",
+      "fish_text": "Gemma",
+      "category": "ai"
+    },
+    {
+      "term": "Nemo",
+      "aliases": [
+        "Nemo"
+      ],
+      "ipa": "ˈniːmoʊ",
+      "fish_text": "Nemo",
+      "category": "ai"
+    },
+    {
+      "term": "Nacionale",
+      "aliases": [
+        "Nacionale"
+      ],
+      "ipa": "ˌnɑːsioʊˈnɑːleɪ",
+      "fish_text": "Nacionale",
+      "category": "tech"
+    },
+    {
+      "term": "Simeron",
+      "aliases": [
+        "Simeron"
+      ],
+      "ipa": "ˈsɪmərən",
+      "fish_text": "Simeron",
+      "category": "tech"
+    },
+    {
+      "term": "Thisnick",
+      "aliases": [
+        "Thisnick"
+      ],
+      "ipa": "ˈðɪsnɪk",
+      "fish_text": "Thisnick",
+      "category": "tech"
+    },
+    {
+      "term": "9to5Google",
+      "aliases": [
+        "to5Google"
+      ],
+      "ipa": "ˈnaɪn tə ˈfaɪv ˈɡuːɡəl",
+      "fish_text": "9to5Google",
+      "category": "tech"
+    },
+    {
+      "term": "VentureBeat",
+      "aliases": [
+        "VentureBeat"
+      ],
+      "ipa": "ˈvɛntʃərbiːt",
+      "fish_text": "VentureBeat",
       "category": "tech"
     }
   ]
