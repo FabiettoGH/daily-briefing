@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-31T00:26:23Z",
+  "updated_at": "2026-12-31T10:22:44Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -632,6 +632,60 @@
       "ipa": "ˌeɪtʃ ɑːr ˈviː",
       "fish_text": "HRV",
       "category": "tech"
+    },
+    {
+      "term": "WoRV",
+      "aliases": [
+        "WoRV"
+      ],
+      "ipa": "wɜːrv",
+      "fish_text": "",
+      "category": "ai"
+    },
+    {
+      "term": "Youtu",
+      "aliases": [
+        "Youtu"
+      ],
+      "ipa": "ˈjuːtuː",
+      "fish_text": "优图",
+      "category": "ai"
+    },
+    {
+      "term": "VoxCPM",
+      "aliases": [
+        "VoxCPM"
+      ],
+      "ipa": "ˈvɑːks ˌsiː piː ˈɛm",
+      "fish_text": "",
+      "category": "ai"
+    },
+    {
+      "term": "Woolworths",
+      "aliases": [
+        "Woolworths"
+      ],
+      "ipa": "ˈwʊlwərθs",
+      "fish_text": "",
+      "category": "tech"
+    },
+    {
+      "term": "Shah",
+      "aliases": [
+        "Shah"
+      ],
+      "ipa": "ʃɑː",
+      "fish_text": "",
+      "category": "film"
+    },
+    {
+      "term": "Rukh",
+      "aliases": [
+        "Rukh"
+      ],
+      "ipa": "rʊk",
+      "fish_text": "",
+      "category": "film"
     }
   ]
 }

@@ -270,6 +270,24 @@
         "GKids 发行是枝裕和执导真人版《Look Back》定档 2027 年 1 月 1 日北美独立档期上映",
         "《Wallace & Gromit》主创 Nick Park 入选英国 2027 新年授勋名单获封爵士"
       ]
+    },
+    {
+      "id": "2026-12-31-evening",
+      "date": "2026-12-31",
+      "edition_key": "evening",
+      "topics": [
+        "Rust 开源项目 pbakaus/impeccable 登 GitHub 趋势榜（总 134,408 Stars，日增 1,065）",
+        "HF 今日论文榜首 WoRV-0 聚焦基于仿真演示的记忆与推理机器人控制（92 Upvotes）",
+        "HF 今日论文榜第 6 名 Youtu-VL-GUI 聚焦紧凑型纯 GUI 计算机操控智能体（31 Upvotes）",
+        "OpenBMB/VoxCPM 登 GitHub 趋势榜（总 47,053 Stars，VoxCPM2 无分词器多语种 TTS）",
+        "Google 应用 17.88 版拆包显示 Gemini Live 或将支持语音控屏代操作 Android 应用",
+        "华为 nova 17 SE 预热确认配备 12,100 mAh 电池并公布外观设计（1 月 5 日发布）",
+        "长江存储控股科创板 IPO 因财务报告更新程序性中止审核（拟募资 330 亿元）",
+        "澳大利亚超市巨头 Woolworths 披露本月网络攻击损失达 $647m",
+        "2026 波特兰影评人协会 PCA 提名揭晓，《The Odyssey》获 15 项提名领跑",
+        "Robert Eggers 恐怖片《Werwulf》遭印度 CBFC 拒发许可致 1 月 1 日档期受阻",
+        "Shah Rukh Khan 动作片《King》制片方就已删减杜尔加女神节打斗戏公开致歉"
+      ]
     }
   ]
 }
