@@ -3,44 +3,6 @@
   "retention_days": 7,
   "entries": [
     {
-      "id": "2026-12-23-morning",
-      "date": "2026-12-23",
-      "edition_key": "morning",
-      "topics": [
-        "OpenAI 升级 ChatGPT 金融服务版并搭载 GPT-6.3 Astra",
-        "英伟达开源电脑操作智能体 NVIDIA/NOCA 登 GitHub 趋势榜",
-        "Google DeepMind 发布 AI 智能体实时安全监督早期评估",
-        "Cognition 将编程智能体 Devin 拓展至 iPhone 与 iPad",
-        "三星发布 Exynos 2700 芯片及 Exynos Modem 2700 基带",
-        "苹果借 iOS 27.3 将 Enhanced Safety Alerts 扩展至加拿大",
-        "英伟达股价跌 4.60% 及特朗普对芯片出口管制法案未置可否",
-        "Grammarly 母公司 Superhuman 以 300 万至 350 万美元和解 AI 诉讼",
-        "2026 黑人影评人协会奖 BFCC 揭晓《The Odyssey》夺 5 项大奖",
-        "索尼影业发布《The Legend of Zelda》电影首支先导预告",
-        "Netflix 续订巴西诈骗剧《Grifters》第二季",
-        "狮门影业使用 AI 重配《Michael》第三幕移除虐待指控内容"
-      ]
-    },
-    {
-      "id": "2026-12-23-evening",
-      "date": "2026-12-23",
-      "edition_key": "evening",
-      "topics": [
-        "面壁智能发布原生全双工全模态智能体 MiniCPM-o 5.5（35B MoE/约3B激活）",
-        "GitHub 开源智能体技能库 sickn33/agentic-awesome-skills 单日新增 828 Stars",
-        "HF Daily Papers 榜首论文《WorkX》获 85 Upvotes 聚焦隐私与成本优化助手",
-        "Cloudflare 调整 Responsible AI 页面移除不训练 LLM 数据表述引 HN 热议",
-        "小米官宣 2027 年 1 月 5 日印度发布 Redmi Note 17 Aura Edition 与 Watch 6 Lite",
-        "Google 在 Android 端推送 Gemini 与 Google Messages 深度集成",
-        "传三星电子与 SK 海力士签署 7 年期存储芯片长协延长规划至 2033 年",
-        "深港和粤澳跨境数据验证平台正式接通并覆盖大湾区 9+2 城市",
-        "传奇导演兼演员克林特·伊斯特伍德逝世享年 96 岁",
-        "北美年度总票房自 2019 年以来首次突破 100 亿美元",
-        "《Avengers: Doomsday》宣发创纪录",
-        "Netflix 12 月 14–20 日周榜《JonBenét Ramsey》登顶且《Unaccustomed Earth》落榜"
-      ]
-    },
-    {
       "id": "2026-12-24-morning",
       "date": "2026-12-24",
       "edition_key": "morning",
@@ -288,6 +250,25 @@
         "CBS 医疗剧《Watson》定档 2027 年 1 月上线 Netflix 美国区",
         "哥德堡电影节公布首届国际纪录片竞赛单元片单",
         "漫威影业开发 Canon Map 数据库统筹 39 部电影设定"
+      ]
+    },
+    {
+      "id": "2026-12-31-morning",
+      "date": "2026-12-31",
+      "edition_key": "morning",
+      "topics": [
+        "cursor/plugins 登 GitHub 趋势榜（+2,574 Stars，总 32,640 Stars）",
+        "SpaceX 据报因 AI 蒸馏争议一度暂停员工访问 Anthropic 模型后纠纷已解决",
+        "FBI 据报介入调查 Google 两款近期发布 Gemini AI 模型代码失窃事件",
+        "开源全模态模型 openbmb/MiniCPM-o-5_5 登 Hugging Face 热门榜（724 赞 / 702 下载）",
+        "摩托罗拉宽折屏 Razr Flex 27 配件泄露显示偏低 Qi2 磁吸环且定档 1 月 6 日 CES 2027",
+        "三星确认 Galaxy Watch 升级 One UI 9 后 HRV 等心率指标异常骤降待修复",
+        "Snap 与美国 38 州总检察长等达成 3.5 亿美元和解并新增青少年每日 90 分钟上限",
+        "Mozilla CEO 称欧盟 DMA 法案助 Firefox 新增逾 800 万用户",
+        "《Spider-Man: Brand New Day》加长版上线 Netflix",
+        "2026 英国影评人协会奖 FCA UK 揭晓，《The Odyssey》与《You Can See Everything》获主要大奖",
+        "GKids 发行是枝裕和执导真人版《Look Back》定档 2027 年 1 月 1 日北美独立档期上映",
+        "《Wallace & Gromit》主创 Nick Park 入选英国 2027 新年授勋名单获封爵士"
       ]
     }
   ]

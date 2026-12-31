@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>每日科技与影视早报 · 2026-12-31</title>
+  <style>
+    /* 2.2 现代移动端全宽精排版：无最外层硬边框，板块与卡片统一 14px 内边距，纯浅色高对比 */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: #F8FAFC;
+      color: #334155;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      word-break: break-word;
+    }
+    .page-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: none;
+    }
+    .masthead {
+      background: #FFFFFF;
+      padding: 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .edition-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+    .issue-date {
+      font-size: 12px;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .masthead-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+    }
+    .section {
+      padding: 14px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    /* 1. 首屏 3 列横向数字看板 table */
+    .kpi-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px 12px -8px;
+      width: calc(100% + 16px);
+    }
+    .kpi-cell {
+      width: 33.33%;
+      vertical-align: top;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #64748B;
+    }
+    .hl-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .hl-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .hl-item:first-child { padding-top: 0; }
+    .hl-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .hl-num {
+      flex: 0 0 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .hl-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #0F172A;
+      font-weight: 500;
+    }
+    /* 通用资讯卡片 */
+    .card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .card:last-child { margin-bottom: 0; }
+    .headline-card {
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 55%);
+      border-left: 4px solid #2563EB;
+    }
+    .headline-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2563EB;
+      margin-bottom: 6px;
+    }
+    .item-title {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .metric-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .fact-p {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .fact-label {
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .lens-box {
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .lens-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      vertical-align: baseline;
+    }
+    .lens-text {
+      color: #334155;
+    }
+    .src-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .src-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563EB;
+      text-decoration: none;
+      background: #EFF6FF;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .share-link {
+      display: inline-block;
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      background: #F1F5F9;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    /* 3. ColorOS 竞品对标与 OS 规划启示 */
+    .insight-card {
+      background: #F0FDF4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      border-left: 4px solid #16A34A;
+    }
+    .insight-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #14532D;
+      margin-bottom: 10px;
+    }
+    .insight-row {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .insight-row:last-child { margin-bottom: 0; }
+    .insight-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .tag-action { background: #DBEAFE; color: #1E40AF; }
+    .tag-pain { background: #FEE2E2; color: #991B1B; }
+    .tag-reuse { background: #DCFCE7; color: #166534; }
+    /* 5. 影视徽章与进度条对比表 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .film-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar-card {
+      margin-top: 10px;
+    }
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .bar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .bar-source {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .bar-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .bar-table td {
+      padding: 7px 0;
+      border-top: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+    .bar-table tr:first-child td { border-top: none; }
+    .bar-name-col {
+      width: 38%;
+      padding-right: 8px !important;
+    }
+    .bar-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .bar-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .bar-track-col {
+      width: 39%;
+      padding-right: 8px !important;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);
+      border-radius: 999px;
+    }
+    .bar-val-col {
+      width: 23%;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .footer {
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body data-issue-id="2026-12-31-morning" data-layout-version="2.2">
+  <div class="page-wrap">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="edition-pill">🌅 早报</span>
+        <span class="issue-date">2026-12-31 · 更新 08:21 BJT</span>
+      </div>
+      <h1 class="masthead-title">每日科技与影视早报</h1>
+    </header>
+
+    <section class="section" id="sec-dashboard">
+      <h2 class="section-head">⚡ 首屏数字看板 &amp; 核心速读</h2>
+      
+    <table class="kpi-table" role="presentation" cellspacing="0" cellpadding="0">
+      <tr>
+        <td class="kpi-cell">
+          <div class="kpi-label">GitHub 今日飙升</div>
+          <div class="kpi-value">+2,574★</div>
+          <div class="kpi-sub">plugins</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">HF 开源榜首</div>
+          <div class="kpi-value">3,066赞</div>
+          <div class="kpi-sub">TinyASR</div>
+        </td>
+        <td class="kpi-cell">
+          <div class="kpi-label">奖季与十佳风向</div>
+          <div class="kpi-value">23条新讯</div>
+          <div class="kpi-sub">影评协会/电影节榜单</div>
+        </td></tr>
+    </table>
+      <div class="hl-card">
+        <ol class="hl-list">
+        <li class="hl-item">
+          <span class="hl-num">1</span>
+          <span class="hl-text">基于 TypeScript 的 Cursor 插件规范与官方插件仓库 cursor/plugins 今日在 GitHub 趋势榜新增 2,574 个星标，累计总量达到 32,640 个。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">2</span>
+          <span class="hl-text">Snapchat 就儿童安全诉讼达成 3.5 亿美元和解，同意为青少年新增每日 90 分钟使用上限与夜间限制。</span>
+        </li>
+        <li class="hl-item">
+          <span class="hl-num">3</span>
+          <span class="hl-text">2026 年英国影评人协会奖公布结果，《The Odyssey》与《You Can See Everything》斩获主要大奖，最佳影片评选出现分票决定。</span>
+        </li></ol>
+      </div>
+    </section>
+
+    <section class="section" id="sec-ai">
+      <h2 class="section-head">🤖 AI 前沿与开发者生态</h2>
+      
+    <article class="card headline-card">
+      <div class="headline-kicker">🌟 AI 头条主卡</div>
+      <h3 class="item-title">Cursor 插件规范与官方插件仓库 cursor/plugins 单日新增 2,574 Stars</h3>
+      <div class="metric-pill">📊 GitHub +2,574★ · 总 32,640★</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>GitHub 趋势榜项目 cursor/plugins 今日新增 2,574 Stars，总 Stars 达 32,640。该仓库语言为 TypeScript，收录 Cursor 插件规范与官方插件，在今日榜单项目中单日增星居首。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DBEAFE;color:#1D4ED8;">[工作流重塑]</span>
+        <span class="lens-text">插件规范的走红有望推动 AI 编程助手从封闭单点走向可扩展平台，因为开发者可借助统一标准复用官方与社区工具，降低跨团队迁移与维护成本。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://github.com/cursor/plugins" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="share-link" href="dailybriefing://share?title=Cursor%20%E6%8F%92%E4%BB%B6%E8%A7%84%E8%8C%83%E4%B8%8E%E5%AE%98%E6%96%B9%E6%8F%92%E4%BB%B6%E4%BB%93%E5%BA%93%20cursor%2Fplugins%20%E5%8D%95%E6%97%A5%E6%96%B0%E5%A2%9E%202%2C574%20Stars&amp;text=GitHub%20%E8%B6%8B%E5%8A%BF%E6%A6%9C%E9%A1%B9%E7%9B%AE%20cursor%2Fplugins%20%E4%BB%8A%E6%97%A5%E6%96%B0%E5%A2%9E%202%2C574%20Stars%EF%BC%8C%E6%80%BB%20Stars%20%E8%BE%BE%2032%2C640%E3%80%82%E8%AF%A5%E4%BB%93%E5%BA%93%E8%AF%AD%E8%A8%80%E4%B8%BA%20TypeScript%EF%BC%8C%E6%94%B6%E5%BD%95%20Cursor%20%E6%8F%92%E4%BB%B6%E8%A7%84%E8%8C%83%E4%B8%8E%E5%AE%98%E6%96%B9%E6%8F%92%E4%BB%B6%EF%BC%8C%E5%9C%A8%E4%BB%8A%E6%97%A5%E6%A6%9C%E5%8D%95%E9%A1%B9%E7%9B%AE%E4%B8%AD%E5%8D%95%E6%97%A5%E5%A2%9E%E6%98%9F%E5%B1%85%E9%A6%96%E3%80%82%EF%BC%88%5B%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8D%E5%A1%91%5D%20%E6%8F%92%E4%BB%B6%E8%A7%84%E8%8C%83%E7%9A%84%E8%B5%B0%E7%BA%A2%E6%9C%89%E6%9C%9B%E6%8E%A8%E5%8A%A8%20AI%20%E7%BC%96%E7%A8%8B%E5%8A%A9%E6%89%8B%E4%BB%8E%E5%B0%81%E9%97%AD%E5%8D%95%E7%82%B9%E8%B5%B0%E5%90%91%E5%8F%AF%E6%89%A9%E5%B1%95%E5%B9%B3%E5%8F%B0%EF%BC%8C%E5%9B%A0%E4%B8%BA%E5%BC%80%E5%8F%91%E8%80%85%E5%8F%AF%E5%80%9F%E5%8A%A9%E7%BB%9F%E4%B8%80%E6%A0%87%E5%87%86%E5%A4%8D%E7%94%A8%E5%AE%98%E6%96%B9%E4%B8%8E%E7%A4%BE%E5%8C%BA%E5%B7%A5%E5%85%B7%EF%BC%8C%E9%99%8D%E4%BD%8E%E8%B7%A8%E5%9B%A2%E9%98%9F%E8%BF%81%E7%A7%BB%E4%B8%8E%E7%BB%B4%E6%8A%A4%E6%88%90%E6%9C%AC%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fgithub.com%2Fcursor%2Fplugins">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">SpaceX 据报因 AI 蒸馏争议一度暂停访问 Anthropic 模型，马斯克称纠纷已解决</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>据 SiliconANGLE 报道，SpaceX 因 AI 蒸馏争议暂停员工访问 Anthropic 模型；The Hill 随后报道，马斯克表示双方在切断访问后纠纷已解决。36Kr 引述马斯克回应称，“那点数据不算什么”。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">此番风波暴露出大模型供应商与企业客户间的信任风险正在升温，围绕数据蒸馏的争议一旦引发访问切断，企业核心工作流便面临中断隐患。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://siliconangle.com/2026/12/30/report-spacex-suspended-employees-access-to-anthropic-models-over-ai-distillation/" target="_blank" rel="noopener noreferrer">SiliconANGLE ↗</a><a class="src-link" href="https://thehill.com/business/6309133-musk-says-spacex-anthropic-dispute-resolved-after-cut-off/" target="_blank" rel="noopener noreferrer">The Hill ↗</a><a class="src-link" href="https://eu.36kr.com/en/p/4135338285884931" target="_blank" rel="noopener noreferrer">36Kr ↗</a><a class="share-link" href="dailybriefing://share?title=SpaceX%20%E6%8D%AE%E6%8A%A5%E5%9B%A0%20AI%20%E8%92%B8%E9%A6%8F%E4%BA%89%E8%AE%AE%E4%B8%80%E5%BA%A6%E6%9A%82%E5%81%9C%E8%AE%BF%E9%97%AE%20Anthropic%20%E6%A8%A1%E5%9E%8B%EF%BC%8C%E9%A9%AC%E6%96%AF%E5%85%8B%E7%A7%B0%E7%BA%A0%E7%BA%B7%E5%B7%B2%E8%A7%A3%E5%86%B3&amp;text=%E6%8D%AE%20SiliconANGLE%20%E6%8A%A5%E9%81%93%EF%BC%8CSpaceX%20%E5%9B%A0%20AI%20%E8%92%B8%E9%A6%8F%E4%BA%89%E8%AE%AE%E6%9A%82%E5%81%9C%E5%91%98%E5%B7%A5%E8%AE%BF%E9%97%AE%20Anthropic%20%E6%A8%A1%E5%9E%8B%EF%BC%9BThe%20Hill%20%E9%9A%8F%E5%90%8E%E6%8A%A5%E9%81%93%EF%BC%8C%E9%A9%AC%E6%96%AF%E5%85%8B%E8%A1%A8%E7%A4%BA%E5%8F%8C%E6%96%B9%E5%9C%A8%E5%88%87%E6%96%AD%E8%AE%BF%E9%97%AE%E5%90%8E%E7%BA%A0%E7%BA%B7%E5%B7%B2%E8%A7%A3%E5%86%B3%E3%80%8236Kr%20%E5%BC%95%E8%BF%B0%E9%A9%AC%E6%96%AF%E5%85%8B%E5%9B%9E%E5%BA%94%E7%A7%B0%EF%BC%8C%E2%80%9C%E9%82%A3%E7%82%B9%E6%95%B0%E6%8D%AE%E4%B8%8D%E7%AE%97%E4%BB%80%E4%B9%88%E2%80%9D%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E6%AD%A4%E7%95%AA%E9%A3%8E%E6%B3%A2%E6%9A%B4%E9%9C%B2%E5%87%BA%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%BE%9B%E5%BA%94%E5%95%86%E4%B8%8E%E4%BC%81%E4%B8%9A%E5%AE%A2%E6%88%B7%E9%97%B4%E7%9A%84%E4%BF%A1%E4%BB%BB%E9%A3%8E%E9%99%A9%E6%AD%A3%E5%9C%A8%E5%8D%87%E6%B8%A9%EF%BC%8C%E5%9B%B4%E7%BB%95%E6%95%B0%E6%8D%AE%E8%92%B8%E9%A6%8F%E7%9A%84%E4%BA%89%E8%AE%AE%E4%B8%80%E6%97%A6%E5%BC%95%E5%8F%91%E8%AE%BF%E9%97%AE%E5%88%87%E6%96%AD%EF%BC%8C%E4%BC%81%E4%B8%9A%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E6%B5%81%E4%BE%BF%E9%9D%A2%E4%B8%B4%E4%B8%AD%E6%96%AD%E9%9A%90%E6%82%A3%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fsiliconangle.com%2F2026%2F12%2F30%2Freport-spacex-suspended-employees-access-to-anthropic-models-over-ai-distillation%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">FBI 据报介入调查 Google 两款 Gemini 模型代码失窃事件</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>据 The Verge 援引知情人士报道，美国联邦调查局（FBI）正在调查针对 Google 的网络攻击事件，黑客此前在该次攻击中窃取了两款近期发布的 Gemini AI 模型相关代码。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">联邦执法介入或将推高前沿 AI 厂商的研发安全成本，一旦代码失窃进入调查程序，研发环境隔离与访问审计将面临更严格检验。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi" target="_blank" rel="noopener noreferrer">The Verge ↗</a><a class="share-link" href="dailybriefing://share?title=FBI%20%E6%8D%AE%E6%8A%A5%E4%BB%8B%E5%85%A5%E8%B0%83%E6%9F%A5%20Google%20%E4%B8%A4%E6%AC%BE%20Gemini%20%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%A0%81%E5%A4%B1%E7%AA%83%E4%BA%8B%E4%BB%B6&amp;text=%E6%8D%AE%20The%20Verge%20%E6%8F%B4%E5%BC%95%E7%9F%A5%E6%83%85%E4%BA%BA%E5%A3%AB%E6%8A%A5%E9%81%93%EF%BC%8C%E7%BE%8E%E5%9B%BD%E8%81%94%E9%82%A6%E8%B0%83%E6%9F%A5%E5%B1%80%EF%BC%88FBI%EF%BC%89%E6%AD%A3%E5%9C%A8%E8%B0%83%E6%9F%A5%E9%92%88%E5%AF%B9%20Google%20%E7%9A%84%E7%BD%91%E7%BB%9C%E6%94%BB%E5%87%BB%E4%BA%8B%E4%BB%B6%EF%BC%8C%E9%BB%91%E5%AE%A2%E6%AD%A4%E5%89%8D%E5%9C%A8%E8%AF%A5%E6%AC%A1%E6%94%BB%E5%87%BB%E4%B8%AD%E7%AA%83%E5%8F%96%E4%BA%86%E4%B8%A4%E6%AC%BE%E8%BF%91%E6%9C%9F%E5%8F%91%E5%B8%83%E7%9A%84%20Gemini%20AI%20%E6%A8%A1%E5%9E%8B%E7%9B%B8%E5%85%B3%E4%BB%A3%E7%A0%81%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E8%81%94%E9%82%A6%E6%89%A7%E6%B3%95%E4%BB%8B%E5%85%A5%E6%88%96%E5%B0%86%E6%8E%A8%E9%AB%98%E5%89%8D%E6%B2%BF%20AI%20%E5%8E%82%E5%95%86%E7%9A%84%E7%A0%94%E5%8F%91%E5%AE%89%E5%85%A8%E6%88%90%E6%9C%AC%EF%BC%8C%E4%B8%80%E6%97%A6%E4%BB%A3%E7%A0%81%E5%A4%B1%E7%AA%83%E8%BF%9B%E5%85%A5%E8%B0%83%E6%9F%A5%E7%A8%8B%E5%BA%8F%EF%BC%8C%E7%A0%94%E5%8F%91%E7%8E%AF%E5%A2%83%E9%9A%94%E7%A6%BB%E4%B8%8E%E8%AE%BF%E9%97%AE%E5%AE%A1%E8%AE%A1%E5%B0%86%E9%9D%A2%E4%B8%B4%E6%9B%B4%E4%B8%A5%E6%A0%BC%E6%A3%80%E9%AA%8C%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.theverge.com%2Ftech%2F1063534%2Fgoogle-gemini-hydrogen-carbon-ai-code-theft-fbi">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">开源全模态模型 openbmb/MiniCPM-o-5_5 登上 Hugging Face 热门榜</h3>
+      <div class="metric-pill">📊 HF 724赞 · 702下载</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>开源模型 openbmb/MiniCPM-o-5_5 现已登上 Hugging Face 热门模型榜单，其标注任务类型为 any-to-any。截至数据抓取时，该模型在平台已收获 724 个 Likes 与 702 次下载。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">点赞量高于下载量反映开发者仍在观望全模态开源路线，待生态成熟后，统一多模态交互或将迎来更低门槛的部署尝试。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://huggingface.co/openbmb/MiniCPM-o-5_5" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a><a class="share-link" href="dailybriefing://share?title=%E5%BC%80%E6%BA%90%E5%85%A8%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B%20openbmb%2FMiniCPM-o-5_5%20%E7%99%BB%E4%B8%8A%20Hugging%20Face%20%E7%83%AD%E9%97%A8%E6%A6%9C&amp;text=%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B%20openbmb%2FMiniCPM-o-5_5%20%E7%8E%B0%E5%B7%B2%E7%99%BB%E4%B8%8A%20Hugging%20Face%20%E7%83%AD%E9%97%A8%E6%A8%A1%E5%9E%8B%E6%A6%9C%E5%8D%95%EF%BC%8C%E5%85%B6%E6%A0%87%E6%B3%A8%E4%BB%BB%E5%8A%A1%E7%B1%BB%E5%9E%8B%E4%B8%BA%20any-to-any%E3%80%82%E6%88%AA%E8%87%B3%E6%95%B0%E6%8D%AE%E6%8A%93%E5%8F%96%E6%97%B6%EF%BC%8C%E8%AF%A5%E6%A8%A1%E5%9E%8B%E5%9C%A8%E5%B9%B3%E5%8F%B0%E5%B7%B2%E6%94%B6%E8%8E%B7%20724%20%E4%B8%AA%20Likes%20%E4%B8%8E%20702%20%E6%AC%A1%E4%B8%8B%E8%BD%BD%E3%80%82%EF%BC%88%5B%E4%BA%A4%E4%BA%92%E8%8C%83%E5%BC%8F%5D%20%E7%82%B9%E8%B5%9E%E9%87%8F%E9%AB%98%E4%BA%8E%E4%B8%8B%E8%BD%BD%E9%87%8F%E5%8F%8D%E6%98%A0%E5%BC%80%E5%8F%91%E8%80%85%E4%BB%8D%E5%9C%A8%E8%A7%82%E6%9C%9B%E5%85%A8%E6%A8%A1%E6%80%81%E5%BC%80%E6%BA%90%E8%B7%AF%E7%BA%BF%EF%BC%8C%E5%BE%85%E7%94%9F%E6%80%81%E6%88%90%E7%86%9F%E5%90%8E%EF%BC%8C%E7%BB%9F%E4%B8%80%E5%A4%9A%E6%A8%A1%E6%80%81%E4%BA%A4%E4%BA%92%E6%88%96%E5%B0%86%E8%BF%8E%E6%9D%A5%E6%9B%B4%E4%BD%8E%E9%97%A8%E6%A7%9B%E7%9A%84%E9%83%A8%E7%BD%B2%E5%B0%9D%E8%AF%95%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fhuggingface.co%2Fopenbmb%2FMiniCPM-o-5_5">分享</a></div>
+    </article>
+      
+    </section>
+
+    <section class="section" id="sec-terminal">
+      <h2 class="section-head">📱 智能终端与竞品情报</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">摩托罗拉宽折屏 Razr Flex 27 配件泄露，Qi2 磁吸环位置异常偏低</h3>
+      <div class="metric-pill">📊 CES 2027 · 1月6日发布</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Evan Blass 泄露摩托罗拉 Razr Flex 27 配件图，显示其 Qi2 磁吸环位置异常偏低。该机为摩托罗拉首款宽折屏产品，将于 1 月 6 日 CES 2027 亮相，偏短机身引发配件适配疑问。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#DCFCE7;color:#15803D;">[终端卡位]</span>
+        <span class="lens-text">抢在年初展会切入宽折屏虽有助于差异化卡位，但异形短机身妥协磁吸布局可能反噬配件通用性，抬高海外用户转向磁吸生态的适配门槛。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.gsmarena.com/motorola_razr_flex_27_cases_leak_revealing_an_unusually_low_qi2_ring-news-76125.php" target="_blank" rel="noopener noreferrer">GSMArena ↗</a><a class="src-link" href="https://www.androidauthority.com/motorola-razr-flex-case-leak-3751127/" target="_blank" rel="noopener noreferrer">Android Authority ↗</a><a class="src-link" href="https://9to5google.com/2026/12/30/motorola-razr-flex-cases-qi2-leak/" target="_blank" rel="noopener noreferrer">9to5Google ↗</a><a class="share-link" href="dailybriefing://share?title=%E6%91%A9%E6%89%98%E7%BD%97%E6%8B%89%E5%AE%BD%E6%8A%98%E5%B1%8F%20Razr%20Flex%2027%20%E9%85%8D%E4%BB%B6%E6%B3%84%E9%9C%B2%EF%BC%8CQi2%20%E7%A3%81%E5%90%B8%E7%8E%AF%E4%BD%8D%E7%BD%AE%E5%BC%82%E5%B8%B8%E5%81%8F%E4%BD%8E&amp;text=Evan%20Blass%20%E6%B3%84%E9%9C%B2%E6%91%A9%E6%89%98%E7%BD%97%E6%8B%89%20Razr%20Flex%2027%20%E9%85%8D%E4%BB%B6%E5%9B%BE%EF%BC%8C%E6%98%BE%E7%A4%BA%E5%85%B6%20Qi2%20%E7%A3%81%E5%90%B8%E7%8E%AF%E4%BD%8D%E7%BD%AE%E5%BC%82%E5%B8%B8%E5%81%8F%E4%BD%8E%E3%80%82%E8%AF%A5%E6%9C%BA%E4%B8%BA%E6%91%A9%E6%89%98%E7%BD%97%E6%8B%89%E9%A6%96%E6%AC%BE%E5%AE%BD%E6%8A%98%E5%B1%8F%E4%BA%A7%E5%93%81%EF%BC%8C%E5%B0%86%E4%BA%8E%201%20%E6%9C%88%206%20%E6%97%A5%20CES%202027%20%E4%BA%AE%E7%9B%B8%EF%BC%8C%E5%81%8F%E7%9F%AD%E6%9C%BA%E8%BA%AB%E5%BC%95%E5%8F%91%E9%85%8D%E4%BB%B6%E9%80%82%E9%85%8D%E7%96%91%E9%97%AE%E3%80%82%EF%BC%88%5B%E7%BB%88%E7%AB%AF%E5%8D%A1%E4%BD%8D%5D%20%E6%8A%A2%E5%9C%A8%E5%B9%B4%E5%88%9D%E5%B1%95%E4%BC%9A%E5%88%87%E5%85%A5%E5%AE%BD%E6%8A%98%E5%B1%8F%E8%99%BD%E6%9C%89%E5%8A%A9%E4%BA%8E%E5%B7%AE%E5%BC%82%E5%8C%96%E5%8D%A1%E4%BD%8D%EF%BC%8C%E4%BD%86%E5%BC%82%E5%BD%A2%E7%9F%AD%E6%9C%BA%E8%BA%AB%E5%A6%A5%E5%8D%8F%E7%A3%81%E5%90%B8%E5%B8%83%E5%B1%80%E5%8F%AF%E8%83%BD%E5%8F%8D%E5%99%AC%E9%85%8D%E4%BB%B6%E9%80%9A%E7%94%A8%E6%80%A7%EF%BC%8C%E6%8A%AC%E9%AB%98%E6%B5%B7%E5%A4%96%E7%94%A8%E6%88%B7%E8%BD%AC%E5%90%91%E7%A3%81%E5%90%B8%E7%94%9F%E6%80%81%E7%9A%84%E9%80%82%E9%85%8D%E9%97%A8%E6%A7%9B%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.gsmarena.com%2Fmotorola_razr_flex_27_cases_leak_revealing_an_unusually_low_qi2_ring-news-76125.php">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">三星确认部分 Galaxy Watch 升级 One UI 9 后 HRV 读数失准</h3>
+      
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>部分升级 One UI 9 的 Galaxy Watch 用户反馈 HRV 等心率数据异常骤降。三星已确认该系统故障并称即将修复；Android Authority 指出，问题在测试版阶段已被记录但尚未解决。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#EDE9FE;color:#6D28D9;">[交互范式]</span>
+        <span class="lens-text">带着已知故障推送大版本更新恐将动摇用户对穿戴健康数据的信任，因为健康监测一旦失准，硬件卖点与系统口碑会同步受损。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://9to5google.com/2026/12/30/galaxy-watch-reading-incorrect-hrv-for-some-because-of-a-confirmed-bug-fix-coming/" target="_blank" rel="noopener noreferrer">9to5Google ↗</a><a class="src-link" href="https://www.androidauthority.com/galaxy-watch-hrv-drop-3751069/" target="_blank" rel="noopener noreferrer">Android Authority ↗</a><a class="share-link" href="dailybriefing://share?title=%E4%B8%89%E6%98%9F%E7%A1%AE%E8%AE%A4%E9%83%A8%E5%88%86%20Galaxy%20Watch%20%E5%8D%87%E7%BA%A7%20One%20UI%209%20%E5%90%8E%20HRV%20%E8%AF%BB%E6%95%B0%E5%A4%B1%E5%87%86&amp;text=%E9%83%A8%E5%88%86%E5%8D%87%E7%BA%A7%20One%20UI%209%20%E7%9A%84%20Galaxy%20Watch%20%E7%94%A8%E6%88%B7%E5%8F%8D%E9%A6%88%20HRV%20%E7%AD%89%E5%BF%83%E7%8E%87%E6%95%B0%E6%8D%AE%E5%BC%82%E5%B8%B8%E9%AA%A4%E9%99%8D%E3%80%82%E4%B8%89%E6%98%9F%E5%B7%B2%E7%A1%AE%E8%AE%A4%E8%AF%A5%E7%B3%BB%E7%BB%9F%E6%95%85%E9%9A%9C%E5%B9%B6%E7%A7%B0%E5%8D%B3%E5%B0%86%E4%BF%AE%E5%A4%8D%EF%BC%9BAndroid%20Authority%20%E6%8C%87%E5%87%BA%EF%BC%8C%E9%97%AE%E9%A2%98%E5%9C%A8%E6%B5%8B%E8%AF%95%E7%89%88%E9%98%B6%E6%AE%B5%E5%B7%B2%E8%A2%AB%E8%AE%B0%E5%BD%95%E4%BD%86%E5%B0%9A%E6%9C%AA%E8%A7%A3%E5%86%B3%E3%80%82%EF%BC%88%5B%E4%BA%A4%E4%BA%92%E8%8C%83%E5%BC%8F%5D%20%E5%B8%A6%E7%9D%80%E5%B7%B2%E7%9F%A5%E6%95%85%E9%9A%9C%E6%8E%A8%E9%80%81%E5%A4%A7%E7%89%88%E6%9C%AC%E6%9B%B4%E6%96%B0%E6%81%90%E5%B0%86%E5%8A%A8%E6%91%87%E7%94%A8%E6%88%B7%E5%AF%B9%E7%A9%BF%E6%88%B4%E5%81%A5%E5%BA%B7%E6%95%B0%E6%8D%AE%E7%9A%84%E4%BF%A1%E4%BB%BB%EF%BC%8C%E5%9B%A0%E4%B8%BA%E5%81%A5%E5%BA%B7%E7%9B%91%E6%B5%8B%E4%B8%80%E6%97%A6%E5%A4%B1%E5%87%86%EF%BC%8C%E7%A1%AC%E4%BB%B6%E5%8D%96%E7%82%B9%E4%B8%8E%E7%B3%BB%E7%BB%9F%E5%8F%A3%E7%A2%91%E4%BC%9A%E5%90%8C%E6%AD%A5%E5%8F%97%E6%8D%9F%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2F9to5google.com%2F2026%2F12%2F30%2Fgalaxy-watch-reading-incorrect-hrv-for-some-because-of-a-confirmed-bug-fix-coming%2F">分享</a></div>
+    </article>
+      
+    <div class="insight-card">
+      <div class="insight-title">📱 竞品对标与 OS 规划启示</div>
+      <div class="insight-row">
+        <span class="insight-tag tag-action">竞品动作</span>
+        <span class="insight-body">摩托罗拉将于1月6日发布首款宽折屏Razr Flex 27，配件图显Qi2磁吸环；三星Galaxy Watch推送One UI 9。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-pain">海外痛点</span>
+        <span class="insight-body">短机身宽折屏致Qi2环异常偏低，恐妨碍海外磁吸配件适配；One UI 9带病推送遗留HRV异常，损害穿戴健康信任。</span>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag tag-reuse">ColorOS 可复用</span>
+        <span class="insight-body">ColorOS正式版发版前宜增设Beta已知健康故障阻断门槛，联动硬件规划异形折叠机身时提前校验Qi2等磁吸配件兼容。</span>
+      </div>
+    </div>
+    </section>
+
+    <section class="section" id="sec-business">
+      <h2 class="section-head">🌐 科技商业与跨国合规</h2>
+      
+    <article class="card">
+      
+      <h3 class="item-title">Snapchat 达成 3.5 亿美元和解，为青少年增设每日 90 分钟时长上限</h3>
+      <div class="metric-pill">📊 $350M 和解 · 90分钟/日</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Snap 宣布与美国 38 位州总检察长、华盛顿特区及内华达州达成 3.5 亿美元和解，回应其产品设计损害儿童与青少年的指控。协议要求 Snapchat 为青少年新增每日 90 分钟使用上限、夜间限制，以及算法信息流新控制选项。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">高额和解金叠加强制时长锁可能压缩社交平台的青少年广告变现空间，因为州级监管正从经济追责转向直接约束算法分发与在线时长。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.gsmarena.com/snapchats_350_million_settlement_brings_teen_time_limits_and_nighttime_restrictions-news-76124.php" target="_blank" rel="noopener noreferrer">GSMArena ↗</a><a class="src-link" href="https://www.theverge.com/tech/1063552/snapchat-child-safety-lawsuit-settlement" target="_blank" rel="noopener noreferrer">The Verge ↗</a><a class="share-link" href="dailybriefing://share?title=Snapchat%20%E8%BE%BE%E6%88%90%203.5%20%E4%BA%BF%E7%BE%8E%E5%85%83%E5%92%8C%E8%A7%A3%EF%BC%8C%E4%B8%BA%E9%9D%92%E5%B0%91%E5%B9%B4%E5%A2%9E%E8%AE%BE%E6%AF%8F%E6%97%A5%2090%20%E5%88%86%E9%92%9F%E6%97%B6%E9%95%BF%E4%B8%8A%E9%99%90&amp;text=Snap%20%E5%AE%A3%E5%B8%83%E4%B8%8E%E7%BE%8E%E5%9B%BD%2038%20%E4%BD%8D%E5%B7%9E%E6%80%BB%E6%A3%80%E5%AF%9F%E9%95%BF%E3%80%81%E5%8D%8E%E7%9B%9B%E9%A1%BF%E7%89%B9%E5%8C%BA%E5%8F%8A%E5%86%85%E5%8D%8E%E8%BE%BE%E5%B7%9E%E8%BE%BE%E6%88%90%203.5%20%E4%BA%BF%E7%BE%8E%E5%85%83%E5%92%8C%E8%A7%A3%EF%BC%8C%E5%9B%9E%E5%BA%94%E5%85%B6%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E6%8D%9F%E5%AE%B3%E5%84%BF%E7%AB%A5%E4%B8%8E%E9%9D%92%E5%B0%91%E5%B9%B4%E7%9A%84%E6%8C%87%E6%8E%A7%E3%80%82%E5%8D%8F%E8%AE%AE%E8%A6%81%E6%B1%82%20Snapchat%20%E4%B8%BA%E9%9D%92%E5%B0%91%E5%B9%B4%E6%96%B0%E5%A2%9E%E6%AF%8F%E6%97%A5%2090%20%E5%88%86%E9%92%9F%E4%BD%BF%E7%94%A8%E4%B8%8A%E9%99%90%E3%80%81%E5%A4%9C%E9%97%B4%E9%99%90%E5%88%B6%EF%BC%8C%E4%BB%A5%E5%8F%8A%E7%AE%97%E6%B3%95%E4%BF%A1%E6%81%AF%E6%B5%81%E6%96%B0%E6%8E%A7%E5%88%B6%E9%80%89%E9%A1%B9%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E9%AB%98%E9%A2%9D%E5%92%8C%E8%A7%A3%E9%87%91%E5%8F%A0%E5%8A%A0%E5%BC%BA%E5%88%B6%E6%97%B6%E9%95%BF%E9%94%81%E5%8F%AF%E8%83%BD%E5%8E%8B%E7%BC%A9%E7%A4%BE%E4%BA%A4%E5%B9%B3%E5%8F%B0%E7%9A%84%E9%9D%92%E5%B0%91%E5%B9%B4%E5%B9%BF%E5%91%8A%E5%8F%98%E7%8E%B0%E7%A9%BA%E9%97%B4%EF%BC%8C%E5%9B%A0%E4%B8%BA%E5%B7%9E%E7%BA%A7%E7%9B%91%E7%AE%A1%E6%AD%A3%E4%BB%8E%E7%BB%8F%E6%B5%8E%E8%BF%BD%E8%B4%A3%E8%BD%AC%E5%90%91%E7%9B%B4%E6%8E%A5%E7%BA%A6%E6%9D%9F%E7%AE%97%E6%B3%95%E5%88%86%E5%8F%91%E4%B8%8E%E5%9C%A8%E7%BA%BF%E6%97%B6%E9%95%BF%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.gsmarena.com%2Fsnapchats_350_million_settlement_brings_teen_time_limits_and_nighttime_restrictions-news-76124.php">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">Mozilla CEO 称欧盟 DMA 法案助 Firefox 新增逾 800 万用户</h3>
+      <div class="metric-pill">📊 官方称 DMA 助增 800万+</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>据 9to5Mac 援引 Fortune 专访报道，Mozilla 首席执行官 Anthony Enzor-DeMeo 表示，欧盟《数字市场法》（DMA）已帮助 Firefox 浏览器获得超过 800 万名新增用户。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF3C7;color:#B45309;">[商业合规]</span>
+        <span class="lens-text">若该增量确由监管驱动，更多司法辖区或将跟进类似开放规则，从而削弱操作系统巨头借默认预装锁定浏览器流量的固有优势。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://9to5mac.com/2026/12/30/mozilla-says-europes-dma-helped-firefox-gain-8-million-users/" target="_blank" rel="noopener noreferrer">9to5Mac ↗</a><a class="share-link" href="dailybriefing://share?title=Mozilla%20CEO%20%E7%A7%B0%E6%AC%A7%E7%9B%9F%20DMA%20%E6%B3%95%E6%A1%88%E5%8A%A9%20Firefox%20%E6%96%B0%E5%A2%9E%E9%80%BE%20800%20%E4%B8%87%E7%94%A8%E6%88%B7&amp;text=%E6%8D%AE%209to5Mac%20%E6%8F%B4%E5%BC%95%20Fortune%20%E4%B8%93%E8%AE%BF%E6%8A%A5%E9%81%93%EF%BC%8CMozilla%20%E9%A6%96%E5%B8%AD%E6%89%A7%E8%A1%8C%E5%AE%98%20Anthony%20Enzor-DeMeo%20%E8%A1%A8%E7%A4%BA%EF%BC%8C%E6%AC%A7%E7%9B%9F%E3%80%8A%E6%95%B0%E5%AD%97%E5%B8%82%E5%9C%BA%E6%B3%95%E3%80%8B%EF%BC%88DMA%EF%BC%89%E5%B7%B2%E5%B8%AE%E5%8A%A9%20Firefox%20%E6%B5%8F%E8%A7%88%E5%99%A8%E8%8E%B7%E5%BE%97%E8%B6%85%E8%BF%87%20800%20%E4%B8%87%E5%90%8D%E6%96%B0%E5%A2%9E%E7%94%A8%E6%88%B7%E3%80%82%EF%BC%88%5B%E5%95%86%E4%B8%9A%E5%90%88%E8%A7%84%5D%20%E8%8B%A5%E8%AF%A5%E5%A2%9E%E9%87%8F%E7%A1%AE%E7%94%B1%E7%9B%91%E7%AE%A1%E9%A9%B1%E5%8A%A8%EF%BC%8C%E6%9B%B4%E5%A4%9A%E5%8F%B8%E6%B3%95%E8%BE%96%E5%8C%BA%E6%88%96%E5%B0%86%E8%B7%9F%E8%BF%9B%E7%B1%BB%E4%BC%BC%E5%BC%80%E6%94%BE%E8%A7%84%E5%88%99%EF%BC%8C%E4%BB%8E%E8%80%8C%E5%89%8A%E5%BC%B1%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%B7%A8%E5%A4%B4%E5%80%9F%E9%BB%98%E8%AE%A4%E9%A2%84%E8%A3%85%E9%94%81%E5%AE%9A%E6%B5%8F%E8%A7%88%E5%99%A8%E6%B5%81%E9%87%8F%E7%9A%84%E5%9B%BA%E6%9C%89%E4%BC%98%E5%8A%BF%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2F9to5mac.com%2F2026%2F12%2F30%2Fmozilla-says-europes-dma-helped-firefox-gain-8-million-users%2F">分享</a></div>
+    </article>
+    </section>
+
+    <section class="section" id="sec-film">
+      <h2 class="section-head">🎬 影视与文娱工业全景</h2>
+      <div class="badge-row"><span class="film-badge" style="background:#DCFCE7;color:#166534;">流媒体上线</span><span class="film-badge" style="background:#FEF3C7;color:#92400E;">颁奖/影展</span><span class="film-badge" style="background:#DBEAFE;color:#1E40AF;">北美定档</span></div>
+      
+    <article class="card">
+      
+      <h3 class="item-title">《Spider-Man: Brand New Day》加长版正式上线 Netflix</h3>
+      <div class="metric-pill">📊 加长版上线 Netflix</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>据 FanBolt 12 月 30 日消息，《Spider-Man: Brand New Day》加长版现已上线流媒体平台 Netflix；同日 Variety 也将该片列入 2026 年度现已登陆流媒体平台的值得观看影片片单。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">在岁末假期窗口释放加长版有望延长头部新片的长尾热度，因为新增内容既能吸引老观众二刷，也可借热门片单提升流媒体留存。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://www.fanbolt.com/194656/spider-man-brand-new-day-extended-cut-is-now-streaming-on-netflix/" target="_blank" rel="noopener noreferrer">FanBolt ↗</a><a class="src-link" href="https://variety.com/lists/best-movies-of-2026-streaming/" target="_blank" rel="noopener noreferrer">Variety ↗</a><a class="share-link" href="dailybriefing://share?title=%E3%80%8ASpider-Man%3A%20Brand%20New%20Day%E3%80%8B%E5%8A%A0%E9%95%BF%E7%89%88%E6%AD%A3%E5%BC%8F%E4%B8%8A%E7%BA%BF%20Netflix&amp;text=%E6%8D%AE%20FanBolt%2012%20%E6%9C%88%2030%20%E6%97%A5%E6%B6%88%E6%81%AF%EF%BC%8C%E3%80%8ASpider-Man%3A%20Brand%20New%20Day%E3%80%8B%E5%8A%A0%E9%95%BF%E7%89%88%E7%8E%B0%E5%B7%B2%E4%B8%8A%E7%BA%BF%E6%B5%81%E5%AA%92%E4%BD%93%E5%B9%B3%E5%8F%B0%20Netflix%EF%BC%9B%E5%90%8C%E6%97%A5%20Variety%20%E4%B9%9F%E5%B0%86%E8%AF%A5%E7%89%87%E5%88%97%E5%85%A5%202026%20%E5%B9%B4%E5%BA%A6%E7%8E%B0%E5%B7%B2%E7%99%BB%E9%99%86%E6%B5%81%E5%AA%92%E4%BD%93%E5%B9%B3%E5%8F%B0%E7%9A%84%E5%80%BC%E5%BE%97%E8%A7%82%E7%9C%8B%E5%BD%B1%E7%89%87%E7%89%87%E5%8D%95%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E5%9C%A8%E5%B2%81%E6%9C%AB%E5%81%87%E6%9C%9F%E7%AA%97%E5%8F%A3%E9%87%8A%E6%94%BE%E5%8A%A0%E9%95%BF%E7%89%88%E6%9C%89%E6%9C%9B%E5%BB%B6%E9%95%BF%E5%A4%B4%E9%83%A8%E6%96%B0%E7%89%87%E7%9A%84%E9%95%BF%E5%B0%BE%E7%83%AD%E5%BA%A6%EF%BC%8C%E5%9B%A0%E4%B8%BA%E6%96%B0%E5%A2%9E%E5%86%85%E5%AE%B9%E6%97%A2%E8%83%BD%E5%90%B8%E5%BC%95%E8%80%81%E8%A7%82%E4%BC%97%E4%BA%8C%E5%88%B7%EF%BC%8C%E4%B9%9F%E5%8F%AF%E5%80%9F%E7%83%AD%E9%97%A8%E7%89%87%E5%8D%95%E6%8F%90%E5%8D%87%E6%B5%81%E5%AA%92%E4%BD%93%E7%95%99%E5%AD%98%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fwww.fanbolt.com%2F194656%2Fspider-man-brand-new-day-extended-cut-is-now-streaming-on-netflix%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">2026 英国影评人协会奖揭晓，《The Odyssey》等片获主要大奖</h3>
+      <div class="metric-pill">📊 FCA UK 获奖名单</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>据 AwardsWatch 报道，2026 年英国影评人协会奖（FCA UK）于 12 月 30 日公布获奖结果，《The Odyssey》与《You Can See Everything》斩获主要大奖，最佳影片出现分票决定。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF9C3;color:#A16207;">[颁奖影展]</span>
+        <span class="lens-text">继佐治亚影评人协会后再获大奖有望稳固《The Odyssey》奖季声势，最佳影片出现分票决定或反映头部作品间竞争胶着。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://awardswatch.com/2026-film-critics-association-uk-fca-uk-awards-the-odyssey-you-can-see-everything-take-top-prizes/" target="_blank" rel="noopener noreferrer">AwardsWatch ↗</a><a class="share-link" href="dailybriefing://share?title=2026%20%E8%8B%B1%E5%9B%BD%E5%BD%B1%E8%AF%84%E4%BA%BA%E5%8D%8F%E4%BC%9A%E5%A5%96%E6%8F%AD%E6%99%93%EF%BC%8C%E3%80%8AThe%20Odyssey%E3%80%8B%E7%AD%89%E7%89%87%E8%8E%B7%E4%B8%BB%E8%A6%81%E5%A4%A7%E5%A5%96&amp;text=%E6%8D%AE%20AwardsWatch%20%E6%8A%A5%E9%81%93%EF%BC%8C2026%20%E5%B9%B4%E8%8B%B1%E5%9B%BD%E5%BD%B1%E8%AF%84%E4%BA%BA%E5%8D%8F%E4%BC%9A%E5%A5%96%EF%BC%88FCA%20UK%EF%BC%89%E4%BA%8E%2012%20%E6%9C%88%2030%20%E6%97%A5%E5%85%AC%E5%B8%83%E8%8E%B7%E5%A5%96%E7%BB%93%E6%9E%9C%EF%BC%8C%E3%80%8AThe%20Odyssey%E3%80%8B%E4%B8%8E%E3%80%8AYou%20Can%20See%20Everything%E3%80%8B%E6%96%A9%E8%8E%B7%E4%B8%BB%E8%A6%81%E5%A4%A7%E5%A5%96%EF%BC%8C%E6%9C%80%E4%BD%B3%E5%BD%B1%E7%89%87%E5%87%BA%E7%8E%B0%E5%88%86%E7%A5%A8%E5%86%B3%E5%AE%9A%E3%80%82%EF%BC%88%5B%E9%A2%81%E5%A5%96%E5%BD%B1%E5%B1%95%5D%20%E7%BB%A7%E4%BD%90%E6%B2%BB%E4%BA%9A%E5%BD%B1%E8%AF%84%E4%BA%BA%E5%8D%8F%E4%BC%9A%E5%90%8E%E5%86%8D%E8%8E%B7%E5%A4%A7%E5%A5%96%E6%9C%89%E6%9C%9B%E7%A8%B3%E5%9B%BA%E3%80%8AThe%20Odyssey%E3%80%8B%E5%A5%96%E5%AD%A3%E5%A3%B0%E5%8A%BF%EF%BC%8C%E6%9C%80%E4%BD%B3%E5%BD%B1%E7%89%87%E5%87%BA%E7%8E%B0%E5%88%86%E7%A5%A8%E5%86%B3%E5%AE%9A%E6%88%96%E5%8F%8D%E6%98%A0%E5%A4%B4%E9%83%A8%E4%BD%9C%E5%93%81%E9%97%B4%E7%AB%9E%E4%BA%89%E8%83%B6%E7%9D%80%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fawardswatch.com%2F2026-film-critics-association-uk-fca-uk-awards-the-odyssey-you-can-see-everything-take-top-prizes%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">是枝裕和执导真人版《Look Back》定档 1 月 1 日登陆北美院线</h3>
+      <div class="metric-pill">📊 1月1日 北美独立档期</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>Deadline 报道，GKids 发行的《Look Back》将于 1 月 1 日登陆北美跨年独立档期。Next Best Picture 显示，该片改编自 Tatsuki Fujimoto 2021 年漫画，由是枝裕和编剧、执导并剪辑。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FFE4E6;color:#BE123C;">[档期口碑]</span>
+        <span class="lens-text">选择在元旦切入独立档期有望承接年末口碑片余热，因为知名导演搭配日本漫画改编作品，在独立发行窗口内更容易聚拢核心影迷并控制宣发成本。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://deadline.com/2026/12/indie-film-preview-werwulf-the-debut-artifiical-pendulum-look-back-1237259980/" target="_blank" rel="noopener noreferrer">Deadline ↗</a><a class="src-link" href="https://nextbestpicture.com/the-next-best-picture-podcast-interview-with-look-back-filmmaker-hirokazu-kore-eda/" target="_blank" rel="noopener noreferrer">Next Best Picture ↗</a><a class="share-link" href="dailybriefing://share?title=%E6%98%AF%E6%9E%9D%E8%A3%95%E5%92%8C%E6%89%A7%E5%AF%BC%E7%9C%9F%E4%BA%BA%E7%89%88%E3%80%8ALook%20Back%E3%80%8B%E5%AE%9A%E6%A1%A3%201%20%E6%9C%88%201%20%E6%97%A5%E7%99%BB%E9%99%86%E5%8C%97%E7%BE%8E%E9%99%A2%E7%BA%BF&amp;text=Deadline%20%E6%8A%A5%E9%81%93%EF%BC%8CGKids%20%E5%8F%91%E8%A1%8C%E7%9A%84%E3%80%8ALook%20Back%E3%80%8B%E5%B0%86%E4%BA%8E%201%20%E6%9C%88%201%20%E6%97%A5%E7%99%BB%E9%99%86%E5%8C%97%E7%BE%8E%E8%B7%A8%E5%B9%B4%E7%8B%AC%E7%AB%8B%E6%A1%A3%E6%9C%9F%E3%80%82Next%20Best%20Picture%20%E6%98%BE%E7%A4%BA%EF%BC%8C%E8%AF%A5%E7%89%87%E6%94%B9%E7%BC%96%E8%87%AA%20Tatsuki%20Fujimoto%202021%20%E5%B9%B4%E6%BC%AB%E7%94%BB%EF%BC%8C%E7%94%B1%E6%98%AF%E6%9E%9D%E8%A3%95%E5%92%8C%E7%BC%96%E5%89%A7%E3%80%81%E6%89%A7%E5%AF%BC%E5%B9%B6%E5%89%AA%E8%BE%91%E3%80%82%EF%BC%88%5B%E6%A1%A3%E6%9C%9F%E5%8F%A3%E7%A2%91%5D%20%E9%80%89%E6%8B%A9%E5%9C%A8%E5%85%83%E6%97%A6%E5%88%87%E5%85%A5%E7%8B%AC%E7%AB%8B%E6%A1%A3%E6%9C%9F%E6%9C%89%E6%9C%9B%E6%89%BF%E6%8E%A5%E5%B9%B4%E6%9C%AB%E5%8F%A3%E7%A2%91%E7%89%87%E4%BD%99%E7%83%AD%EF%BC%8C%E5%9B%A0%E4%B8%BA%E7%9F%A5%E5%90%8D%E5%AF%BC%E6%BC%94%E6%90%AD%E9%85%8D%E6%97%A5%E6%9C%AC%E6%BC%AB%E7%94%BB%E6%94%B9%E7%BC%96%E4%BD%9C%E5%93%81%EF%BC%8C%E5%9C%A8%E7%8B%AC%E7%AB%8B%E5%8F%91%E8%A1%8C%E7%AA%97%E5%8F%A3%E5%86%85%E6%9B%B4%E5%AE%B9%E6%98%93%E8%81%9A%E6%8B%A2%E6%A0%B8%E5%BF%83%E5%BD%B1%E8%BF%B7%E5%B9%B6%E6%8E%A7%E5%88%B6%E5%AE%A3%E5%8F%91%E6%88%90%E6%9C%AC%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fdeadline.com%2F2026%2F12%2Findie-film-preview-werwulf-the-debut-artifiical-pendulum-look-back-1237259980%2F">分享</a></div>
+    </article>
+    <article class="card">
+      
+      <h3 class="item-title">《Wallace &amp; Gromit》主创 Nick Park 在英国 2027 新年授勋获封爵士</h3>
+      <div class="metric-pill">📊 2027 英国新年授勋</div>
+      <p class="fact-p"><span class="fact-label">【事实速递】</span>据 Variety 报道，奥斯卡获奖动画人 Nick Park 入选英国国王查尔斯 2027 年新年授勋名单并获封爵士头衔。他因创作定格动画双人角色《Wallace &amp; Gromit》而广为人知。</p>
+      <div class="lens-box">
+        <span class="lens-pill" style="background:#FEF9C3;color:#A16207;">[颁奖影展]</span>
+        <span class="lens-text">王室授勋抬高了传统定格动画创作者的行业能见度，有望为独立手工艺动画项目在资本与发行端赢得更多耐心，缓解长周期制作面临的商业回报压力。</span>
+      </div>
+      <div class="src-row"><a class="src-link" href="https://variety.com/2026/film/global/nick-park-knighted-in-uk-new-year-honors-list-1236986581/" target="_blank" rel="noopener noreferrer">Variety ↗</a><a class="share-link" href="dailybriefing://share?title=%E3%80%8AWallace%20%26%20Gromit%E3%80%8B%E4%B8%BB%E5%88%9B%20Nick%20Park%20%E5%9C%A8%E8%8B%B1%E5%9B%BD%202027%20%E6%96%B0%E5%B9%B4%E6%8E%88%E5%8B%8B%E8%8E%B7%E5%B0%81%E7%88%B5%E5%A3%AB&amp;text=%E6%8D%AE%20Variety%20%E6%8A%A5%E9%81%93%EF%BC%8C%E5%A5%A5%E6%96%AF%E5%8D%A1%E8%8E%B7%E5%A5%96%E5%8A%A8%E7%94%BB%E4%BA%BA%20Nick%20Park%20%E5%85%A5%E9%80%89%E8%8B%B1%E5%9B%BD%E5%9B%BD%E7%8E%8B%E6%9F%A5%E5%B0%94%E6%96%AF%202027%20%E5%B9%B4%E6%96%B0%E5%B9%B4%E6%8E%88%E5%8B%8B%E5%90%8D%E5%8D%95%E5%B9%B6%E8%8E%B7%E5%B0%81%E7%88%B5%E5%A3%AB%E5%A4%B4%E8%A1%94%E3%80%82%E4%BB%96%E5%9B%A0%E5%88%9B%E4%BD%9C%E5%AE%9A%E6%A0%BC%E5%8A%A8%E7%94%BB%E5%8F%8C%E4%BA%BA%E8%A7%92%E8%89%B2%E3%80%8AWallace%20%26%20Gromit%E3%80%8B%E8%80%8C%E5%B9%BF%E4%B8%BA%E4%BA%BA%E7%9F%A5%E3%80%82%EF%BC%88%5B%E9%A2%81%E5%A5%96%E5%BD%B1%E5%B1%95%5D%20%E7%8E%8B%E5%AE%A4%E6%8E%88%E5%8B%8B%E6%8A%AC%E9%AB%98%E4%BA%86%E4%BC%A0%E7%BB%9F%E5%AE%9A%E6%A0%BC%E5%8A%A8%E7%94%BB%E5%88%9B%E4%BD%9C%E8%80%85%E7%9A%84%E8%A1%8C%E4%B8%9A%E8%83%BD%E8%A7%81%E5%BA%A6%EF%BC%8C%E6%9C%89%E6%9C%9B%E4%B8%BA%E7%8B%AC%E7%AB%8B%E6%89%8B%E5%B7%A5%E8%89%BA%E5%8A%A8%E7%94%BB%E9%A1%B9%E7%9B%AE%E5%9C%A8%E8%B5%84%E6%9C%AC%E4%B8%8E%E5%8F%91%E8%A1%8C%E7%AB%AF%E8%B5%A2%E5%BE%97%E6%9B%B4%E5%A4%9A%E8%80%90%E5%BF%83%EF%BC%8C%E7%BC%93%E8%A7%A3%E9%95%BF%E5%91%A8%E6%9C%9F%E5%88%B6%E4%BD%9C%E9%9D%A2%E4%B8%B4%E7%9A%84%E5%95%86%E4%B8%9A%E5%9B%9E%E6%8A%A5%E5%8E%8B%E5%8A%9B%E3%80%82%EF%BC%89&amp;url=https%3A%2F%2Fvariety.com%2F2026%2Ffilm%2Fglobal%2Fnick-park-knighted-in-uk-new-year-honors-list-1236986581%2F">分享</a></div>
+    </article>
+      
+    </section>
+
+    <footer class="footer">
+      期号 2026-12-31-morning · 2.2 移动端精排 · 多源实抓（24 个信源） 实抓 120 条
+    </footer>
+  </div>
+</body>
+</html>

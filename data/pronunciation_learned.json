@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-30T00:27:29Z",
+  "updated_at": "2026-12-31T00:26:23Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -563,6 +563,7 @@
     {
       "term": "9to5Google",
       "aliases": [
+        "9to5Google",
         "to5Google"
       ],
       "ipa": "ˈnaɪn tə ˈfaɪv ˈɡuːɡəl",
@@ -576,6 +577,60 @@
       ],
       "ipa": "ˈvɛntʃərbiːt",
       "fish_text": "VentureBeat",
+      "category": "tech"
+    },
+    {
+      "term": "SiliconANGLE",
+      "aliases": [
+        "SiliconANGLE"
+      ],
+      "ipa": "ˈsɪlɪkən ˈæŋɡəl",
+      "fish_text": "Silicon Angle",
+      "category": "tech"
+    },
+    {
+      "term": "Fbi",
+      "aliases": [
+        "Fbi"
+      ],
+      "ipa": "ˌɛf biː ˈaɪ",
+      "fish_text": "FBI",
+      "category": "tech"
+    },
+    {
+      "term": "OpenBMB",
+      "aliases": [
+        "OpenBMB"
+      ],
+      "ipa": "ˈoʊpən ˌbiː ɛm ˈbiː",
+      "fish_text": "Open BMB",
+      "category": "ai"
+    },
+    {
+      "term": "Blass",
+      "aliases": [
+        "Blass"
+      ],
+      "ipa": "blæs",
+      "fish_text": "Blass",
+      "category": "tech"
+    },
+    {
+      "term": "Ces",
+      "aliases": [
+        "Ces"
+      ],
+      "ipa": "ˌsiː iː ˈɛs",
+      "fish_text": "CES",
+      "category": "tech"
+    },
+    {
+      "term": "HRV",
+      "aliases": [
+        "HRV"
+      ],
+      "ipa": "ˌeɪtʃ ɑːr ˈviː",
+      "fish_text": "HRV",
       "category": "tech"
     }
   ]

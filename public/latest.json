@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-30-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-30",
-  "updated_at": "2026-12-30T18:16:07+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-30",
+  "id": "2026-12-31-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2026-12-31",
+  "updated_at": "2026-12-31T08:21:04+08:00",
+  "title": "每日科技与影视早报 · 2026-12-31",
   "kpis": [
     {
       "label": "GitHub 今日飙升",
-      "value": "+2,508★",
-      "sub": "Decepticon"
+      "value": "+2,574★",
+      "sub": "plugins"
     },
     {
       "label": "HF 开源榜首",
-      "value": "2,361赞",
+      "value": "3,066赞",
       "sub": "TinyASR"
     },
     {
-      "label": "影坛与上线情报",
-      "value": "31条新讯",
-      "sub": "流媒体/预告/首波口碑"
+      "label": "奖季与十佳风向",
+      "value": "23条新讯",
+      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "Alphabet就圣诞节Gemini代码失窃定性为重大事件，同时不愿说明相关模型权重是否已一并被盗。",
-    "国家发改委和财政部明确，2027年手机与平板等数码产品不再列入全国统一补贴范围。",
-    "《Dune: Part Three》已获官方通知确认将按原定计划于12月31日在中国内地上映，结束近2周的不确定性。"
+    "基于 TypeScript 的 Cursor 插件规范与官方插件仓库 cursor/plugins 今日在 GitHub 趋势榜新增 2,574 个星标，累计总量达到 32,640 个。",
+    "Snapchat 就儿童安全诉讼达成 3.5 亿美元和解，同意为青少年新增每日 90 分钟使用上限与夜间限制。",
+    "2026 年英国影评人协会奖公布结果，《The Odyssey》与《You Can See Everything》斩获主要大奖，最佳影片评选出现分票决定。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-30-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-30-evening.m4a",
-  "audio_duration_sec": 347,
-  "audio_size_bytes": 7618975,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-31-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-31-morning.m4a",
+  "audio_duration_sec": 367,
+  "audio_size_bytes": 7933006,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 120
+      "start_sec": 130
     },
     {
       "title": "科技商业",
-      "start_sec": 173
+      "start_sec": 193
     },
     {
       "title": "影视文娱",
-      "start_sec": 238
+      "start_sec": 254
     }
   ]
 }
