@@ -262,6 +262,25 @@
         "博通为 OpenAI 自研芯片提供 157 亿美元融资",
         "A24 收购洛杉矶影院 Los Feliz 3 Theatre"
       ]
+    },
+    {
+      "id": "2027-01-01-evening",
+      "date": "2027-01-01",
+      "edition_key": "evening",
+      "topics": [
+        "mattpocock/skills 领跑 GitHub 今日飙升榜（+1,489 Stars，总 363,984）",
+        "River AI 开放权重推出 2.66T 基座模型 River-1-Base",
+        "HF 今日论文榜首 DreamOne 聚焦纯视频世界-动作模型（23 Upvotes）",
+        "Opus 5.5 激进校验许可证登 Hacker News 热榜（605 分）",
+        "三星 Galaxy S27 全系传将涨价 10%",
+        "三星 Galaxy Z Fold9 获第二份报告支持恢复 S Pen",
+        "美国《2026 年网联汽车安全法案》签署成法遭中国机电商会反对",
+        "中国移动拟采购 1,375 台搭载阿里平头哥 PPU 1.5 的 AI 服务器（1.1 万张卡）",
+        "《流浪地球3（上）》与《人逢喜事》定档 2027 年春节档",
+        "What's on Netflix 盘点 2027 年 1 月 8 部 Netflix 精选新片",
+        "2026 第 21 届俄克拉荷马影评人协会奖 OFCC 揭晓，You Can See Everything 获最佳影片",
+        "迪士尼前 CEO Bob Iger 正式退出公司董事会"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2027-01-01T00:28:42Z",
+  "updated_at": "2027-01-01T10:26:25Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -740,6 +740,24 @@
       "ipa": "ˈkrɪptoʊsleɪt",
       "fish_text": "CryptoSlate",
       "category": "tech"
+    },
+    {
+      "term": "Ppu",
+      "aliases": [
+        "Ppu"
+      ],
+      "ipa": "ˌpiː.piːˈjuː",
+      "fish_text": "PPU",
+      "category": "tech"
+    },
+    {
+      "term": "Denzel",
+      "aliases": [
+        "Denzel"
+      ],
+      "ipa": "dɛnˈzɛl",
+      "fish_text": "Denzel",
+      "category": "film"
     }
   ]
 }

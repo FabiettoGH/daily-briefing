@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T08:21:03+08:00",
+  "updated_at": "2027-01-01T18:16:00+08:00",
   "items": [
+    {
+      "id": "2027-01-01-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2027-01-01",
+      "updated_at": "2027-01-01T18:16:00+08:00",
+      "title": "每日科技与影视晚报 · 2027-01-01",
+      "lead": "面向真实工程师的技能库 mattpocock/skills 领跑 GitHub 今日飙升榜，单日新增 1,489 颗星标，累计星标数达 363,984。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2027-01-01-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2027-01-01-evening.m4a",
+      "audio_duration_sec": 350,
+      "audio_size_bytes": 7646006,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 127
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 182
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 248
+        }
+      ]
+    },
     {
       "id": "2027-01-01-morning",
       "edition": "早报",
@@ -402,37 +433,6 @@
         {
           "title": "影视文娱",
           "start_sec": 217
-        }
-      ]
-    },
-    {
-      "id": "2026-12-25-evening",
-      "edition": "晚报",
-      "edition_key": "evening",
-      "date": "2026-12-25",
-      "updated_at": "2026-12-25T18:15:52+08:00",
-      "title": "每日科技与影视晚报 · 2026-12-25",
-      "lead": "跨平台界面设计智能开源项目ui-ux-pro-max-skill今日登上GitHub趋势榜，单日新增1251星且总星数已达170950。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-25-evening.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-25-evening.m4a",
-      "audio_duration_sec": 433,
-      "audio_size_bytes": 9372718,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 108
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 195
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 224
         }
       ]
     }

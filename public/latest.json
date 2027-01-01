@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "id": "2027-01-01-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2027-01-01-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2027-01-01",
-  "updated_at": "2027-01-01T08:21:03+08:00",
-  "title": "每日科技与影视早报 · 2027-01-01",
+  "updated_at": "2027-01-01T18:16:00+08:00",
+  "title": "每日科技与影视晚报 · 2027-01-01",
   "kpis": [
     {
       "label": "GitHub 今日飙升",
@@ -14,24 +14,24 @@
     },
     {
       "label": "HF 开源榜首",
-      "value": "3,729赞",
+      "value": "3,875赞",
       "sub": "TinyASR"
     },
     {
-      "label": "奖季与十佳风向",
-      "value": "13条新讯",
-      "sub": "影评协会/电影节榜单"
+      "label": "影坛与上线情报",
+      "value": "31条新讯",
+      "sub": "流媒体/预告/首波口碑"
     }
   ],
   "highlights": [
-    "Grok 5在AA智能指数获60分，落后于OpenAI和Anthropic。",
-    "OpenAI自研芯片获博通157亿美元融资，外媒称AMD面临重大挑战。",
-    "A24收购洛杉矶Los Feliz 3影院，该影院将继续开放至2027年秋。"
+    "面向真实工程师的技能库 mattpocock/skills 领跑 GitHub 今日飙升榜，单日新增 1,489 颗星标，累计星标数达 363,984。",
+    "中国移动拟集中采购 1,375 台搭载阿里平头哥加速卡的人工智能服务器，总规模达 1.1 万张。",
+    "据搜狐网报道，《流浪地球3（上）》与《人逢喜事》这两部华语新片现已定档 2027 年春节档。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2027-01-01-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2027-01-01-morning.m4a",
-  "audio_duration_sec": 351,
-  "audio_size_bytes": 7682493,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2027-01-01-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2027-01-01-evening.m4a",
+  "audio_duration_sec": 350,
+  "audio_size_bytes": 7646006,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 104
+      "start_sec": 127
     },
     {
       "title": "科技商业",
-      "start_sec": 199
+      "start_sec": 182
     },
     {
       "title": "影视文娱",
-      "start_sec": 224
+      "start_sec": 248
     }
   ]
 }

@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2027-01-01</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2027-01-01-evening.html</link>
+      <guid isPermaLink="false">2027-01-01-evening</guid>
+      <pubDate>Fri, 01 Jan 2027 18:16:00 +0800</pubDate>
+      <description>面向真实工程师的技能库 mattpocock/skills 领跑 GitHub 今日飙升榜，单日新增 1,489 颗星标，累计星标数达 363,984。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2027-01-01-evening.m4a" length="7646006" type="audio/mp4" />
+      <itunes:duration>05:50</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2027-01-01</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2027-01-01-morning.html</link>
       <guid isPermaLink="false">2027-01-01-morning</guid>
@@ -137,16 +147,6 @@
       <description>dsh-Go今日增2,375星达77,615星，称可将多款智能体装进手机。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-morning.m4a" length="7827441" type="audio/mp4" />
       <itunes:duration>06:05</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视晚报 · 2026-12-25</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-25-evening.html</link>
-      <guid isPermaLink="false">2026-12-25-evening</guid>
-      <pubDate>Fri, 25 Dec 2026 18:15:52 +0800</pubDate>
-      <description>跨平台界面设计智能开源项目ui-ux-pro-max-skill今日登上GitHub趋势榜，单日新增1251星且总星数已达170950。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-25-evening.m4a" length="9372718" type="audio/mp4" />
-      <itunes:duration>07:13</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
