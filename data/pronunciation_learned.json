@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-31T10:22:44Z",
+  "updated_at": "2027-01-01T00:28:42Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -686,6 +686,60 @@
       "ipa": "rʊk",
       "fish_text": "",
       "category": "film"
+    },
+    {
+      "term": "Arri",
+      "aliases": [
+        "Arri"
+      ],
+      "ipa": "ˈɑːri",
+      "fish_text": "ARRI",
+      "category": "film"
+    },
+    {
+      "term": "Tikr",
+      "aliases": [
+        "Tikr"
+      ],
+      "ipa": "ˈtɪkər",
+      "fish_text": "TIKR",
+      "category": "tech"
+    },
+    {
+      "term": "Pocock",
+      "aliases": [
+        "Pocock"
+      ],
+      "ipa": "ˈpoʊkɑːk",
+      "fish_text": "Pocock",
+      "category": "tech"
+    },
+    {
+      "term": "Admt",
+      "aliases": [
+        "Admt"
+      ],
+      "ipa": "ˌeɪ diː ɛm ˈtiː",
+      "fish_text": "ADMT",
+      "category": "tech"
+    },
+    {
+      "term": "Mooth",
+      "aliases": [
+        "Mooth"
+      ],
+      "ipa": "muːθ",
+      "fish_text": "Mooth",
+      "category": "tech"
+    },
+    {
+      "term": "CryptoSlate",
+      "aliases": [
+        "CryptoSlate"
+      ],
+      "ipa": "ˈkrɪptoʊsleɪt",
+      "fish_text": "CryptoSlate",
+      "category": "tech"
     }
   ]
 }

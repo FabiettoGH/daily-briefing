@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视早报 · 2027-01-01</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2027-01-01-morning.html</link>
+      <guid isPermaLink="false">2027-01-01-morning</guid>
+      <pubDate>Fri, 01 Jan 2027 08:21:03 +0800</pubDate>
+      <description>Grok 5在AA智能指数获60分，落后于OpenAI和Anthropic。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2027-01-01-morning.m4a" length="7682493" type="audio/mp4" />
+      <itunes:duration>05:51</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视晚报 · 2026-12-31</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-31-evening.html</link>
       <guid isPermaLink="false">2026-12-31-evening</guid>
@@ -137,16 +147,6 @@
       <description>跨平台界面设计智能开源项目ui-ux-pro-max-skill今日登上GitHub趋势榜，单日新增1251星且总星数已达170950。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-25-evening.m4a" length="9372718" type="audio/mp4" />
       <itunes:duration>07:13</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视早报 · 2026-12-25</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-25-morning.html</link>
-      <guid isPermaLink="false">2026-12-25-morning</guid>
-      <pubDate>Fri, 25 Dec 2026 08:21:03 +0800</pubDate>
-      <description>机器人编队工具 orca 登上 GitHub 今日趋势榜，支持用自有订阅多端运行，单日新增 3,035 星标，总计达 210,737。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-25-morning.m4a" length="7614141" type="audio/mp4" />
-      <itunes:duration>05:56</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

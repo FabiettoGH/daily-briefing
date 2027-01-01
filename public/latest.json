@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2026-12-31-evening",
-  "edition": "晚报",
-  "edition_key": "evening",
-  "date": "2026-12-31",
-  "updated_at": "2026-12-31T18:16:00+08:00",
-  "title": "每日科技与影视晚报 · 2026-12-31",
+  "id": "2027-01-01-morning",
+  "edition": "早报",
+  "edition_key": "morning",
+  "date": "2027-01-01",
+  "updated_at": "2027-01-01T08:21:03+08:00",
+  "title": "每日科技与影视早报 · 2027-01-01",
   "kpis": [
     {
+      "label": "GitHub 今日飙升",
+      "value": "+1,489★",
+      "sub": "skills"
+    },
+    {
       "label": "HF 开源榜首",
-      "value": "3,407赞",
+      "value": "3,729赞",
       "sub": "TinyASR"
     },
     {
-      "label": "影坛与上线情报",
-      "value": "25条新讯",
-      "sub": "流媒体/预告/首波口碑"
-    },
-    {
       "label": "奖季与十佳风向",
-      "value": "18条新讯",
+      "value": "13条新讯",
       "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "Rust开源项目impeccable登GitHub今日飙升榜，总134,408星、日增1,065星，项目称可在交付前审查并拦截AI粗劣产出。",
-    "长江存储控股科创板IPO因财报更新中止审核，其拟募资330亿元，属程序性安排而非终止。",
-    "2026波特兰影评人协会揭晓年度提名，《The Odyssey》斩获15项提名领跑全场，最终获奖名单将于1月8日公布。"
+    "Grok 5在AA智能指数获60分，落后于OpenAI和Anthropic。",
+    "OpenAI自研芯片获博通157亿美元融资，外媒称AMD面临重大挑战。",
+    "A24收购洛杉矶Los Feliz 3影院，该影院将继续开放至2027年秋。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-31-evening.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-31-evening.m4a",
-  "audio_duration_sec": 366,
-  "audio_size_bytes": 7858668,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2027-01-01-morning.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2027-01-01-morning.m4a",
+  "audio_duration_sec": 351,
+  "audio_size_bytes": 7682493,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 138
+      "start_sec": 104
     },
     {
       "title": "科技商业",
-      "start_sec": 204
+      "start_sec": 199
     },
     {
       "title": "影视文娱",
-      "start_sec": 271
+      "start_sec": 224
     }
   ]
 }
