@@ -10,6 +10,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology" />
     <item>
+      <title>每日科技与影视晚报 · 2027-01-02</title>
+      <link>https://fabiettogh.github.io/daily-briefing/archive/2027-01-02-evening.html</link>
+      <guid isPermaLink="false">2027-01-02-evening</guid>
+      <pubDate>Sat, 02 Jan 2027 18:16:12 +0800</pubDate>
+      <description>今日HF论文榜中MetaEnv获47赞位列榜首，聚焦面向智能体原生世界的学习与构建研究。</description>
+      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2027-01-02-evening.m4a" length="7697637" type="audio/mp4" />
+      <itunes:duration>05:56</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>每日科技与影视早报 · 2027-01-02</title>
       <link>https://fabiettogh.github.io/daily-briefing/archive/2027-01-02-morning.html</link>
       <guid isPermaLink="false">2027-01-02-morning</guid>
@@ -137,16 +147,6 @@
       <description>据外媒报道，OpenAI 正向精选合作伙伴测试全新 Sol 模型，具体参数、定价与开放时间暂未公布。</description>
       <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-27-morning.m4a" length="7793728" type="audio/mp4" />
       <itunes:duration>05:59</itunes:duration>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>每日科技与影视晚报 · 2026-12-26</title>
-      <link>https://fabiettogh.github.io/daily-briefing/archive/2026-12-26-evening.html</link>
-      <guid isPermaLink="false">2026-12-26-evening</guid>
-      <pubDate>Sat, 26 Dec 2026 18:15:58 +0800</pubDate>
-      <description>开源项目dsh-Go单日飙升2,375 Stars，将多款顶尖AI智能体封装进手机本机运行并可遥控电脑。</description>
-      <enclosure url="https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-evening.m4a" length="7469876" type="audio/mp4" />
-      <itunes:duration>05:44</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

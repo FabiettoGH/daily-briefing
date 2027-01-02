@@ -1,37 +1,37 @@
 {
   "schema_version": 1,
-  "id": "2027-01-02-morning",
-  "edition": "早报",
-  "edition_key": "morning",
+  "id": "2027-01-02-evening",
+  "edition": "晚报",
+  "edition_key": "evening",
   "date": "2027-01-02",
-  "updated_at": "2027-01-02T08:20:53+08:00",
-  "title": "每日科技与影视早报 · 2027-01-02",
+  "updated_at": "2027-01-02T18:16:12+08:00",
+  "title": "每日科技与影视晚报 · 2027-01-02",
   "kpis": [
     {
-      "label": "GitHub 今日飙升",
-      "value": "+1,564★",
-      "sub": "nv-uefi-unlock"
-    },
-    {
       "label": "HF 开源榜首",
-      "value": "4,205赞",
+      "value": "4,361赞",
       "sub": "TinyASR"
     },
     {
       "label": "影坛与上线情报",
-      "value": "36条新讯",
+      "value": "31条新讯",
       "sub": "流媒体/预告/首波口碑"
+    },
+    {
+      "label": "奖季与十佳风向",
+      "value": "18条新讯",
+      "sub": "影评协会/电影节榜单"
     }
   ],
   "highlights": [
-    "Anthropic披露逾2年误将Claude对话标题与位置数据发至Sift。",
-    "谷歌开年上调Pixel 11全系售价，美英欧印四地最高涨350美元。",
-    "《Blackmere》定档2月11日上线Netflix，新增13名演员阵容。"
+    "今日HF论文榜中MetaEnv获47赞位列榜首，聚焦面向智能体原生世界的学习与构建研究。",
+    "欧盟委员会科技负责人表示计划修订版权法，增强权利人在作品用于AI训练时的议价能力。",
+    "《复仇者联盟5：毁灭之日》内地上映仅17天，超30GB高清完整版片源已在多数主流PT站流出。"
   ],
-  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2027-01-02-morning.html",
-  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2027-01-02-morning.m4a",
-  "audio_duration_sec": 353,
-  "audio_size_bytes": 7565669,
+  "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2027-01-02-evening.html",
+  "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2027-01-02-evening.m4a",
+  "audio_duration_sec": 356,
+  "audio_size_bytes": 7697637,
   "audio_chapters": [
     {
       "title": "AI 前沿",
@@ -39,15 +39,15 @@
     },
     {
       "title": "智能终端",
-      "start_sec": 118
+      "start_sec": 113
     },
     {
       "title": "科技商业",
-      "start_sec": 178
+      "start_sec": 172
     },
     {
       "title": "影视文娱",
-      "start_sec": 237
+      "start_sec": 230
     }
   ]
 }

@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-02T08:20:53+08:00",
+  "updated_at": "2027-01-02T18:16:12+08:00",
   "items": [
+    {
+      "id": "2027-01-02-evening",
+      "edition": "晚报",
+      "edition_key": "evening",
+      "date": "2027-01-02",
+      "updated_at": "2027-01-02T18:16:12+08:00",
+      "title": "每日科技与影视晚报 · 2027-01-02",
+      "lead": "今日HF论文榜中MetaEnv获47赞位列榜首，聚焦面向智能体原生世界的学习与构建研究。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2027-01-02-evening.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2027-01-02-evening.m4a",
+      "audio_duration_sec": 356,
+      "audio_size_bytes": 7697637,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 113
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 172
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 230
+        }
+      ]
+    },
     {
       "id": "2027-01-02-morning",
       "edition": "早报",
@@ -402,37 +433,6 @@
         {
           "title": "影视文娱",
           "start_sec": 225
-        }
-      ]
-    },
-    {
-      "id": "2026-12-26-evening",
-      "edition": "晚报",
-      "edition_key": "evening",
-      "date": "2026-12-26",
-      "updated_at": "2026-12-26T18:15:58+08:00",
-      "title": "每日科技与影视晚报 · 2026-12-26",
-      "lead": "开源项目dsh-Go单日飙升2,375 Stars，将多款顶尖AI智能体封装进手机本机运行并可遥控电脑。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-26-evening.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-evening.m4a",
-      "audio_duration_sec": 344,
-      "audio_size_bytes": 7469876,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 101
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 180
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 218
         }
       ]
     }

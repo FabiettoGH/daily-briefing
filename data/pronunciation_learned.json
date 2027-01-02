@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2027-01-01T10:26:25Z",
+  "updated_at": "2027-01-02T10:25:31Z",
   "entries": [
     {
       "term": "Hindustan",
@@ -758,6 +758,60 @@
       "ipa": "dɛnˈzɛl",
       "fish_text": "Denzel",
       "category": "film"
+    },
+    {
+      "term": "Env",
+      "aliases": [
+        "Env"
+      ],
+      "ipa": "ɛnv",
+      "fish_text": "Env",
+      "category": "tech"
+    },
+    {
+      "term": "Recon",
+      "aliases": [
+        "Recon"
+      ],
+      "ipa": "ˈriːkɑːn",
+      "fish_text": "Recon",
+      "category": "tech"
+    },
+    {
+      "term": "Keygraph",
+      "aliases": [
+        "Keygraph"
+      ],
+      "ipa": "ˈkiːɡræf",
+      "fish_text": "Keygraph",
+      "category": "tech"
+    },
+    {
+      "term": "Asr",
+      "aliases": [
+        "Asr"
+      ],
+      "ipa": "ˌeɪˌɛsˈɑːr",
+      "fish_text": "ASR",
+      "category": "ai"
+    },
+    {
+      "term": "Willison",
+      "aliases": [
+        "Willison"
+      ],
+      "ipa": "ˈwɪlɪsən",
+      "fish_text": "Willison",
+      "category": "tech"
+    },
+    {
+      "term": "Y700",
+      "aliases": [
+        "Y700"
+      ],
+      "ipa": "waɪ ˈsɛvən ˈhʌndrəd",
+      "fish_text": "Y七百",
+      "category": "tech"
     }
   ]
 }
