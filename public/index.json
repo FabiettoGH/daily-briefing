@@ -1,7 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T18:16:00+08:00",
+  "updated_at": "2027-01-02T08:20:53+08:00",
   "items": [
+    {
+      "id": "2027-01-02-morning",
+      "edition": "早报",
+      "edition_key": "morning",
+      "date": "2027-01-02",
+      "updated_at": "2027-01-02T08:20:53+08:00",
+      "title": "每日科技与影视早报 · 2027-01-02",
+      "lead": "Anthropic披露逾2年误将Claude对话标题与位置数据发至Sift。",
+      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2027-01-02-morning.html",
+      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2027-01-02-morning.m4a",
+      "audio_duration_sec": 353,
+      "audio_size_bytes": 7565669,
+      "audio_chapters": [
+        {
+          "title": "AI 前沿",
+          "start_sec": 0
+        },
+        {
+          "title": "智能终端",
+          "start_sec": 118
+        },
+        {
+          "title": "科技商业",
+          "start_sec": 178
+        },
+        {
+          "title": "影视文娱",
+          "start_sec": 237
+        }
+      ]
+    },
     {
       "id": "2027-01-01-evening",
       "edition": "晚报",
@@ -402,37 +433,6 @@
         {
           "title": "影视文娱",
           "start_sec": 218
-        }
-      ]
-    },
-    {
-      "id": "2026-12-26-morning",
-      "edition": "早报",
-      "edition_key": "morning",
-      "date": "2026-12-26",
-      "updated_at": "2026-12-26T08:20:59+08:00",
-      "title": "每日科技与影视早报 · 2026-12-26",
-      "lead": "dsh-Go今日增2,375星达77,615星，称可将多款智能体装进手机。",
-      "html_url": "https://fabiettogh.github.io/daily-briefing/archive/2026-12-26-morning.html",
-      "audio_url": "https://fabiettogh.github.io/daily-briefing/audio/2026-12-26-morning.m4a",
-      "audio_duration_sec": 365,
-      "audio_size_bytes": 7827441,
-      "audio_chapters": [
-        {
-          "title": "AI 前沿",
-          "start_sec": 0
-        },
-        {
-          "title": "智能终端",
-          "start_sec": 96
-        },
-        {
-          "title": "科技商业",
-          "start_sec": 174
-        },
-        {
-          "title": "影视文娱",
-          "start_sec": 217
         }
       ]
     }
